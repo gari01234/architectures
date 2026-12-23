@@ -321,14 +321,14 @@ const OBRA = (function () {
   function firma(p) { return p.map(function (x, i) { return x + p[(i + 1) % 5]; }); }
   function amplitud(p) { const f = firma(p); return Math.max.apply(null, f) - Math.min.apply(null, f); }
 
-  /* ── EL GIRO ── Una vuelta dura 2^((39 − 3·amplitud) / 5) segundos: una potencia
-     de la raíz quinta de dos, como los pasos de las manecillas. La razón entre dos
-     de estas cinco duraciones es siempre irracional, así que una escena con dos
-     amplitudes distintas no vuelve nunca a un estado anterior.
+  /* ── EL GIRO ── La firma determina la velocidad: 0,001 radianes por fotograma
+     cuando su amplitud es 2, la menor de las 120; 0,005 cuando es 6, la mayor. A
+     sesenta fotogramas por segundo, una vuelta dura entre 105 y 21 segundos.
      El ángulo no se acumula: se calcula del instante, contado desde el origen del
      reloj. Quien entra encuentra la escena donde está. */
-  function vuelta(p) { return Math.pow(2, (39 - 3 * amplitud(p)) / 5); }
-  function angulo(p, s) { const v = s / vuelta(p); return 2 * Math.PI * (v - Math.floor(v)); }
+  const FOTOGRAMAS = 60;                                    // por segundo
+  function velocidad(p) { return 0.001 + (amplitud(p) - 2) * (0.005 - 0.001) / (6 - 2); }
+  function angulo(p, s) { return (velocidad(p) * FOTOGRAMAS * s) % (2 * Math.PI); }
 
   /* ── EL CUBO ── Treinta unidades por lado, la suma de toda firma, en 5 × 5 × 5
      celdas de seis. El glifo es una placa; su alto sale de una cifra. */
@@ -412,7 +412,7 @@ const OBRA = (function () {
 
   return {
     titulo: "Dear: Thoughts", reloj: reloj, LECTURAS: LECTURAS, LADO: LADO, ANCHO: ANCHO, ESPESOR: ESPESOR,
-    firma: firma, amplitud: amplitud, vuelta: vuelta, angulo: angulo, admisible: admisible, pieza: pieza, escena: escena
+    firma: firma, amplitud: amplitud, velocidad: velocidad, angulo: angulo, admisible: admisible, pieza: pieza, escena: escena
   };
 })();
 </script>

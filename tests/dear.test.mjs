@@ -68,19 +68,21 @@ test("Words: nace con el diccionario entero y ninguna palabra sale dos veces", (
   assert.equal(dia(RELOJ, RELOJ.ORIGEN + [...OBRA.reloj.nacimientos(0, 25 * 365.25 * 86400)][640] * 1000), "JAN.22.2048");
 });
 
-test("Thoughts: el giro sale del instante y no se repite", () => {
+test("Thoughts: la velocidad la fija la firma; el ángulo, el instante", () => {
   const { OBRA, RELOJ } = obra("dear_thoughts.html");
+  /* Las cinco velocidades de siempre, en radianes por fotograma. No se cambian. */
+  const v = {};
+  for (const p of RELOJ.P120) v[OBRA.amplitud(p)] = Number(OBRA.velocidad(p).toFixed(6));
+  assert.deepEqual(v, { 2: 0.001, 3: 0.002, 4: 0.003, 5: 0.004, 6: 0.005 });
+  /* El ángulo es el que daría sumar un paso por fotograma, a 60 por segundo, desde
+     el origen del reloj; pero se calcula, no se suma. */
   assert.doesNotMatch(leer("dear_thoughts.html"), /rotation\.y\s*\+=/);
-  const vueltas = {};
-  for (const p of RELOJ.P120) vueltas[OBRA.amplitud(p)] = OBRA.vuelta(p);
-  assert.deepEqual(Object.keys(vueltas), ["2", "3", "4", "5", "6"]);
-  /* 2^(k/5) con k no múltiplo de 5 es irracional: ninguna pareja es conmensurable. */
-  const k = Object.values(vueltas).map((v) => Math.round(5 * Math.log2(v)));
-  assert.deepEqual(k, [33, 30, 27, 24, 21]);
-  for (const a of k) for (const b of k) if (a !== b) assert.notEqual((a - b) % 5, 0);
-  const p = RELOJ.P120[86], v = OBRA.vuelta(p);
-  assert.equal(OBRA.angulo(p, 0), 0);
-  assert.ok(Math.abs(OBRA.angulo(p, 1e7 + v) - OBRA.angulo(p, 1e7)) < 1e-6);
+  for (const p of RELOJ.P120) {
+    let suma = 0;
+    for (let i = 0; i < 20000; i++) suma += OBRA.velocidad(p);
+    const d = Math.abs(OBRA.angulo(p, 20000 / 60) - suma % (2 * Math.PI));
+    assert.ok(Math.min(d, 2 * Math.PI - d) < 1e-6);
+  }
 });
 
 test("Poems: ciento veinte permutaciones, ciento veinte poemas", () => {

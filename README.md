@@ -17,5 +17,5 @@ Seis obras y un reloj: Thoughts, Poems, Words, Letters, White, Time.
 1. Lo nacido no cambia. Una pieza es su semilla (`genoma#número`) y una regla fija; `tests/` guarda la huella de todas, también de las que faltan por nacer.
 2. Hay un solo reloj. Se edita en `fuente/reloj.js`, nunca dentro de una página.
 3. Words nace con sus 8.066 palabras y ninguna sale dos veces: no tiene piezas prenatales.
-4. El giro de Thoughts se calcula del instante. No se acumula por fotograma ni empieza al entrar.
+4. La velocidad de cada glifo de Thoughts la determina su firma, de 0,001 a 0,005 radianes por fotograma: no se cambia. El ángulo se calcula del instante, contado desde el origen; no se acumula ni empieza al entrar.
 5. La composición no depende de la letra instalada: los anchos están en `fuente/letra.js`.
