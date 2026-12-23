@@ -154,9 +154,11 @@ const RELOJ = (function () {
 
   /* 1 · MOTOR
      Un texto da un número (FNV-1a) y el número, una secuencia (mulberry32).
-     No hay azar: el mismo texto da siempre la misma secuencia. */
-  function hash(texto) {
-    let h = 2166136261 >>> 0;
+     No hay azar: el mismo texto da siempre la misma secuencia. Con `previo`, el
+     cálculo sigue donde lo dejó otro texto: hash(b, hash(a)) es hash(a + b). */
+  function hash(texto, previo) {
+    let h = previo === undefined ? 2166136261 : previo;
+    texto = String(texto);
     for (let i = 0; i < texto.length; i++) {
       h ^= texto.charCodeAt(i);
       h = Math.imul(h, 16777619);

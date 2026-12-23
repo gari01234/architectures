@@ -104,9 +104,11 @@ const RELOJ = (function () {
 
   /* 1 · MOTOR
      Un texto da un número (FNV-1a) y el número, una secuencia (mulberry32).
-     No hay azar: el mismo texto da siempre la misma secuencia. */
-  function hash(texto) {
-    let h = 2166136261 >>> 0;
+     No hay azar: el mismo texto da siempre la misma secuencia. Con `previo`, el
+     cálculo sigue donde lo dejó otro texto: hash(b, hash(a)) es hash(a + b). */
+  function hash(texto, previo) {
+    let h = previo === undefined ? 2166136261 : previo;
+    texto = String(texto);
     for (let i = 0; i < texto.length; i++) {
       h ^= texto.charCodeAt(i);
       h = Math.imul(h, 16777619);
@@ -610,15 +612,18 @@ const OBRA = (function () {
     const puestas = [];
     for (let i = 0; i < textos.length; i++) {
       const w = LETRA.ancho(textos[i]) * CUERPO + HOLGURA, h = LETRA.alto * CUERPO + HOLGURA;
-      const probar = function (clave, aire) {
-        const sec = RELOJ.desde(semilla + ":" + i + clave);
-        const c = { texto: textos[i], x: A + w / 2 + sec() * (B - A - w), y: A + h / 2 + sec() * (B - A - h), w: w, h: h };
-        return tocaColumna(c) || puestas.some(function (q) { return tocan(c, q, aire); }) ? null : c;
+      const buscar = function (clave, veces, aire) {
+        const raiz = RELOJ.hash(semilla + ":" + i + clave);
+        for (let k = 0; k < veces; k++) {
+          const sec = RELOJ.secuencia(RELOJ.hash(k, raiz));
+          const c = { texto: textos[i], x: A + w / 2 + sec() * (B - A - w), y: A + h / 2 + sec() * (B - A - h), w: w, h: h };
+          if (!(tocaColumna(c) || puestas.some(function (q) { return tocan(c, q, aire); }))) return c;
+        }
+        return null;
       };
-      let c = null;
-      for (let k = 0; k < 800 && !c; k++) c = probar(":" + k, AIRE);
+      let c = buscar(":", 800, AIRE);
       for (let r = 7; r >= 0 && !c; r--)                    // el aire entre letras se reduce por décimas
-        for (let k = 0; k < 200 && !c; k++) c = probar(":relax:" + (r / 10).toFixed(1) + ":" + k, AIRE * r / 10);
+        c = buscar(":relax:" + (r / 10).toFixed(1) + ":", 200, AIRE * r / 10);
       if (!c) return null;
       puestas.push(c);
     }

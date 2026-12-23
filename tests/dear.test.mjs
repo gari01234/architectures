@@ -42,7 +42,7 @@ test("cada obra nace cuando le toca", () => {
 test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   const HUELLAS = {
     "dear_poems.html": { "1..27": "7aa5f5b4c29eb01c612e0354f3ab82cd", "28..400": "0035ff58371b6a7b8adfb2d63ab02e14" },
-    "dear_words.html": { "1..47": "e4d974e0e1bc03659ac8552a21f95f2f", "48..641": "091c51ee9e817e8e025a20aa167deb80" },
+    "dear_words.html": { "1..47": "7935c903ac8f2a3b0962c90e36728eca", "48..637": "8f3c1e429e86bfe8c0396c353643d16f" },
     "dear_letters.html": { "-71..0": "98e9b7aade1519ad4d698f91a596bfff", "1..400": "312a59c863f5418b34f93a65de3cc528" },
     "dear_thoughts.html": { "-29..0": "ea22cf3fec6cf7f98c57a57cc35ff53f", "1..120": "0205a7c82f8a6b8dbb6043440dbe8769" }
   };
@@ -57,15 +57,15 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
 
 test("Words: nace con el diccionario entero y ninguna palabra sale dos veces", () => {
   const { OBRA, RELOJ } = obra("dear_words.html"), vistas = new Set();
-  assert.equal(OBRA.ORDEN.length, 8066);
+  assert.equal(OBRA.ORDEN.length, 7975);
   let n = 1, total = 0;
   for (; OBRA.palabras(n).length; n++) for (const p of OBRA.palabras(n)) { vistas.add(p); total++; }
-  assert.equal(total, 8066);
-  assert.equal(vistas.size, 8066);
-  assert.equal(n - 1, 641);
+  assert.equal(total, 7975);
+  assert.equal(vistas.size, 7975);
+  assert.equal(n - 1, 637);
   assert.equal(OBRA.leidas(1), 0);
   assert.equal(OBRA.reloj.piezas(Date.UTC(2026, 11, 23))[0].n, 1);
-  assert.equal(dia(RELOJ, RELOJ.ORIGEN + [...OBRA.reloj.nacimientos(0, 25 * 365.25 * 86400)][640] * 1000), "JAN.22.2048");
+  assert.equal(dia(RELOJ, RELOJ.ORIGEN + [...OBRA.reloj.nacimientos(0, 25 * 365.25 * 86400)][636] * 1000), "JAN.21.2048");
 });
 
 test("Thoughts: la velocidad la fija la firma; el ángulo, el instante", () => {
