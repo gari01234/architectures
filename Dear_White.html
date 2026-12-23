@@ -18,11 +18,11 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 #pantalla {
   position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
-  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s; -webkit-tap-highlight-color: transparent;
+  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s; -webkit-tap-highlight-color: transparent;
 }
 #pantalla svg { display: block; width: 13px; height: 13px; }
 #punto {
-  position: fixed; z-index: 300; width: 7px; height: 7px; border-radius: 50%;
+  position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
   background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
 .quieto #punto, .sola #pantalla { display: none !important; }
@@ -33,6 +33,7 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 <style>
 html, body { cursor: none; }
 #pantalla { color: rgba(0,0,0,.28); }
+.quieto #pantalla { opacity: 0; }                              /* en reposo, la pantalla entera tiene un solo valor */
 #punto { opacity: .35; }
 </style>
 </head>
@@ -225,20 +226,25 @@ const RELOJ = (function () {
     });
   }
 
-  /* ── Puntero ── Donde la obra lleva el suyo (#punto), lo sigue. Desaparece tras
-     tres segundos quieto y al salir de la ventana: nada queda encima de la obra. */
+  /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
+     ventana, y no queda nada encima de la obra. Donde esta lleva su propio
+     puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;
   function ocultar() { raiz.classList.add("quieto"); }
-  window.addEventListener("pointermove", function (e) {
-    if (e.pointerType === "touch") return;
-    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+  function despertar() {
     raiz.classList.remove("quieto");
     clearTimeout(reposo);
     reposo = setTimeout(ocultar, 3000);
+  }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+    despertar();
   });
+  window.addEventListener("pointerdown", despertar);
   raiz.addEventListener("mouseleave", ocultar);
-  if (punto) ocultar();
+  despertar();
 
   /* Un botón pulsado con el puntero no se queda marcado. */
   d.addEventListener("click", function (e) { if (e.detail && d.activeElement && d.activeElement.tagName === "BUTTON") d.activeElement.blur(); });
@@ -260,8 +266,9 @@ const OBRA = (function () {
   /* El mínimo de luz: valor 149 en la pantalla. Penumbra alta, nunca oscuridad. */
   const MINIMO = 0.3005;
 
-  /* Nace en su plenitud, baja hasta el mínimo a media vuelta y vuelve. La luz se
-     codifica en sRGB, para que la bajada y la subida sean simétricas al ojo. */
+  /* Nace en su plenitud, baja hasta el mínimo a media vuelta y vuelve. La pantalla
+     no emite en proporción al valor que recibe: el valor se corrige (sRGB) para que
+     emita justo la luz calculada. */
   function luz(s) {
     if (s < 0) return 0;                                    // antes del origen no hay luz
     const l = MINIMO + (1 - MINIMO) * (1 + Math.cos(2 * Math.PI * s / VUELTA)) / 2;

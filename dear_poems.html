@@ -18,11 +18,11 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 #pantalla {
   position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
-  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s; -webkit-tap-highlight-color: transparent;
+  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s; -webkit-tap-highlight-color: transparent;
 }
 #pantalla svg { display: block; width: 13px; height: 13px; }
 #punto {
-  position: fixed; z-index: 300; width: 7px; height: 7px; border-radius: 50%;
+  position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
   background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
 .quieto #punto, .sola #pantalla { display: none !important; }
@@ -362,20 +362,25 @@ const LETRA = (function () {
     });
   }
 
-  /* ── Puntero ── Donde la obra lleva el suyo (#punto), lo sigue. Desaparece tras
-     tres segundos quieto y al salir de la ventana: nada queda encima de la obra. */
+  /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
+     ventana, y no queda nada encima de la obra. Donde esta lleva su propio
+     puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;
   function ocultar() { raiz.classList.add("quieto"); }
-  window.addEventListener("pointermove", function (e) {
-    if (e.pointerType === "touch") return;
-    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+  function despertar() {
     raiz.classList.remove("quieto");
     clearTimeout(reposo);
     reposo = setTimeout(ocultar, 3000);
+  }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+    despertar();
   });
+  window.addEventListener("pointerdown", despertar);
   raiz.addEventListener("mouseleave", ocultar);
-  if (punto) ocultar();
+  despertar();
 
   /* Un botón pulsado con el puntero no se queda marcado. */
   d.addEventListener("click", function (e) { if (e.detail && d.activeElement && d.activeElement.tagName === "BUTTON") d.activeElement.blur(); });
@@ -570,16 +575,15 @@ const OBRA = (function () {
   "use strict";
   const reloj = RELOJ.obra("Dear: Poems"), rango = RELOJ.rango;
 
-  /* ── EL RECINTO ── Una lectura asigna las cinco cifras de la permutación a tipo,
-     ancho, alto y posición. La posición se desplaza con toda la planta; lo que
-     excede la retícula de 5 × 5 se recorta en el borde. El tipo se calcula y no
-     se dibuja: la planta no dice cuál es cocina ni cuál dormitorio. */
-  const TIPOS = ["bath", "kitchen", "living", "bedroom", "dining"];
+  /* ── EL RECINTO ── Una lectura asigna cuatro de las cinco cifras de la permutación
+     a ancho, alto y posición. La posición se desplaza con toda la planta; lo que
+     excede la retícula de 5 × 5 se recorta en el borde. La cifra que queda libre no
+     nombra nada: los recintos no tienen nombre. */
   const LECTURAS = RELOJ.P120.map(function (p) { return p.map(function (x) { return x - 1; }); });
   function recinto(p, lectura, giro) {
     const x = (p[lectura[3]] - 1 + giro % 5) % 5, y = (p[lectura[4]] - 1 + Math.floor(giro / 5)) % 5;
     return {
-      perm: p, tipo: TIPOS[(p[lectura[0]] - 1 + rango(p)) % 5], x: x, y: y,
+      perm: p, x: x, y: y,
       w: Math.min(p[lectura[1]], 5 - x), h: Math.min(p[lectura[2]], 5 - y)
     };
   }
@@ -719,7 +723,7 @@ const OBRA = (function () {
         ["piece", p.n], ["opened", RELOJ.fecha(p.ms).texto], ["until", siguiente ? RELOJ.fecha(siguiente.ms).texto : "now"],
         ["seed", actual.semilla], ["rooms", actual.recintos.length + " of " + actual.propuestos + " proposed"], ["reading", (actual.lectura + 1) + " of 120"]
       ].concat(actual.recintos.map(function (r) {
-        return [r.perm.join(","), r.tipo + " · " + r.w + " × " + r.h + " at " + (r.x + 1) + "," + (r.y + 1)];
+        return [r.perm.join(","), r.w + " × " + r.h + " at " + (r.x + 1) + "," + (r.y + 1)];
       })));
     }
   });

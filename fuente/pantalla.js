@@ -24,20 +24,25 @@
     });
   }
 
-  /* ── Puntero ── Donde la obra lleva el suyo (#punto), lo sigue. Desaparece tras
-     tres segundos quieto y al salir de la ventana: nada queda encima de la obra. */
+  /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
+     ventana, y no queda nada encima de la obra. Donde esta lleva su propio
+     puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;
   function ocultar() { raiz.classList.add("quieto"); }
-  window.addEventListener("pointermove", function (e) {
-    if (e.pointerType === "touch") return;
-    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+  function despertar() {
     raiz.classList.remove("quieto");
     clearTimeout(reposo);
     reposo = setTimeout(ocultar, 3000);
+  }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+    despertar();
   });
+  window.addEventListener("pointerdown", despertar);
   raiz.addEventListener("mouseleave", ocultar);
-  if (punto) ocultar();
+  despertar();
 
   /* Un botón pulsado con el puntero no se queda marcado. */
   d.addEventListener("click", function (e) { if (e.detail && d.activeElement && d.activeElement.tagName === "BUTTON") d.activeElement.blur(); });
