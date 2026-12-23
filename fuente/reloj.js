@@ -97,8 +97,9 @@ const RELOJ = (function () {
      El título de una obra da su genoma: una permutación. La obra engendra una
      pieza cada vez que las cuatro manecillas lentas marcan las cifras segunda
      a quinta del genoma. La primera, que da una vuelta cada seis segundos,
-     pasa por la cifra que falta dentro de ese mismo estado. */
-  function obra(titulo) {
+     pasa por la cifra que falta dentro de ese mismo estado. Una obra que se acaba
+     no engendra más: `ultima` es el número de su última pieza. */
+  function obra(titulo, ultima) {
     const genoma = P120[Math.floor(desde(titulo)() * 120)];
     const L = rango(genoma);
 
@@ -112,19 +113,28 @@ const RELOJ = (function () {
       }
     }
     /* Instantes de nacimiento en [a, b), en segundos desde el origen. */
+    let fin = Infinity;
     function* nacimientos(a, b) {
       for (const n3 of tramos(2, a, b))
         for (const n2 of tramos(1, n3[0], n3[1]))
           for (const n5 of tramos(4, n2[0], n2[1]))
-            for (const n4 of tramos(3, n5[0], n5[1])) yield n4[0];
+            for (const n4 of tramos(3, n5[0], n5[1])) {
+              if (n4[0] > fin) return;
+              yield n4[0];
+            }
+    }
+    if (ultima) {
+      let n = 0;
+      for (const s of nacimientos(0, Infinity)) if (++n === ultima) { fin = s; break; }
     }
     /* Las piezas que existen en el instante ms. Antes de nacer la primera, las
-       prenatales (n ≤ 0): la estación anterior al origen, calculada hacia atrás
-       con la misma regla. Desde que nace la primera, solo las vivas. */
+       prenatales: la estación anterior al origen, calculada hacia atrás con la misma
+       regla. Desde que nace la primera, solo las vivas. Las vivas se cuentan 1, 2, 3…;
+       las prenatales, −1, −2, −3…, desde la más próxima. No hay pieza 0. */
     function piezas(ms) {
       const vivas = Array.from(nacimientos(0, segundos(ms)));
       const lista = vivas.length ? vivas : Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0));
-      const primera = vivas.length ? 1 : 1 - lista.length;
+      const primera = vivas.length ? 1 : -lista.length;
       return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
     }
     /* Instante del primer nacimiento posterior a ms. */
@@ -137,7 +147,7 @@ const RELOJ = (function () {
     return {
       titulo: titulo, genoma: genoma, L: L,
       nacimientos: nacimientos, piezas: piezas, proxima: proxima,
-      phi: function (n) { return 1 + (((L + n) % 24) + 24) % 24; },          // Φ, de 1 a 24
+      phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
       semilla: function (n) { return genoma.join(",") + "#" + n; }
     };
   }

@@ -31,8 +31,8 @@ function UMBRAL(obra) {
 
   function marcar() {
     const p = piezas[aqui];
-    titulo.textContent = document.title = obra.titulo + " — piece " + p.n +
-      (p.n <= 0 ? " (prenatal)" : "") + " · " + RELOJ.fecha(p.ms).texto;
+    titulo.textContent = document.title = obra.titulo + " — piece " + String(p.n).replace(/^-/, "−") +
+      (p.n < 0 ? " (prenatal)" : "") + " · " + RELOJ.fecha(p.ms).texto;
     atras.classList.toggle("fin", aqui === 0);
     adelante.classList.toggle("fin", aqui === piezas.length - 1);
   }

@@ -64,6 +64,9 @@ const LETRA = (function () {
     return t;
   }
 
+  /* Lo mismo, con el centro de las mayúsculas en (x, y): lo que se ve, no su caja. */
+  function centrar(svg, texto, x, y, cuerpo) { return escribir(svg, texto, x, y + (ALTURA / 2 - BASE) * cuerpo / 1000, cuerpo); }
+
   /* La reserva se carga desde el propio archivo; al estar lista, se redibuja. */
   function alEstarLista(redibujar) {
     if (typeof FontFace === "undefined") return;
@@ -74,5 +77,5 @@ const LETRA = (function () {
     }, function () {});
   }
 
-  return { ancho: ancho, alto: CAJA / 1000, escribir: escribir, alEstarLista: alEstarLista, PILA: PILA, RESERVA: RESERVA };
+  return { ancho: ancho, altura: ALTURA / 1000, escribir: escribir, centrar: centrar, alEstarLista: alEstarLista, PILA: PILA, RESERVA: RESERVA };
 })();

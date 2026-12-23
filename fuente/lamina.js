@@ -24,7 +24,7 @@ function LAMINA(obra) {
     dl.textContent = "";
     pares.forEach(function (par) {
       const dt = document.createElement("dt"), dd = document.createElement("dd");
-      dt.textContent = par[0]; dd.textContent = par[1];
+      dt.textContent = par[0]; dd.textContent = String(par[1]).replace(/^-/, "−");
       dl.append(dt, dd);
     });
   }

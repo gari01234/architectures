@@ -1,4 +1,4 @@
-/* Carga las reglas de una obra sin navegador: el reloj, la letra y la obra. */
+/* Carga las reglas de una obra sin navegador: el reloj, la curva, la letra y la obra. */
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -9,10 +9,8 @@ export const paginas = readdirSync(raiz).filter((f) => f.endsWith(".html"));
 export const leer = (f) => readFileSync(raiz + f, "utf8");
 
 export function obra(archivo) {
-  const reglas = [...leer(archivo).matchAll(/<script (?:data-modulo="(?:reloj|letra)\.js"|id="obra")>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  const contexto = vm.createContext({ Intl });
-  vm.runInContext(reglas.join("\n") + "\n;globalThis.OBRA = OBRA; globalThis.RELOJ = RELOJ;", contexto);
-  return contexto;
+  const reglas = [...leer(archivo).matchAll(/<script (?:data-modulo="(?:reloj|curva|letra)\.js"|id="obra")>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  return vm.runInThisContext("(function () {" + reglas.join("\n") + "\n;return { OBRA: OBRA, RELOJ: RELOJ, CURVA: typeof CURVA === 'undefined' ? null : CURVA }; })()");
 }
 
 /* La huella de una lista de piezas: cambia si cambia una sola letra, un color o
@@ -26,5 +24,5 @@ export const ver = {
   "dear_poems.html": (o, n) => { const p = o.pieza(n); return [p.recintos.map((r) => [r.x, r.y, r.w, r.h, o.poema(r.perm)]), p.puertas.map((d) => [d.vertical, d.muro, d.centro])]; },
   "dear_words.html": (o, n) => { const p = o.pieza(n); return [p.aberturas, p.palabras.map((c) => [c.texto, c.x, c.y])]; },
   "dear_letters.html": (o, n) => o.pieza(n).letras.map((c) => [c.texto, c.x, c.y]),
-  "dear_thoughts.html": (o, n) => { const p = o.pieza(n); return [0, 57, 119].map((i) => { const e = o.escena(p, i); return [e.fondo, e.cubo, e.glifos.map((g) => [g.perm, g.x, g.y, g.z, g.alto, g.color])]; }); }
+  "dear_thoughts.html": (o, n) => { const p = o.pieza(n); return [0, 57, 119].map((i) => { const e = o.escena(p, i); return [e.fondo, e.cubo, e.glifos.map((g) => [g.perm, g.lectura, g.x, g.y, g.z, g.alto, g.color])]; }); }
 };

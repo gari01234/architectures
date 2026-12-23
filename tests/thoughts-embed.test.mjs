@@ -29,9 +29,12 @@ test("el ángulo se calcula en cada fotograma del instante, no se acumula", () =
   assert.doesNotMatch(html, /rotation\.y\s*[+-]=/);
 });
 
-test("la regla que decide qué escenas existen sigue siendo la misma", () => {
-  assert.match(html, /for \(let k = 0; k < 400; k\+\+\)/);
-  const { OBRA, RELOJ } = obra("dear_thoughts.html");
+/* Desde el 23 de diciembre de 2026, por decisión del autor, las escenas no salen del
+   generador sino de la curva del genoma: 120 permutaciones × 120 lecturas. */
+test("la curva decide qué glifos conviven; el que no cabe espera", () => {
+  assert.match(html, /CURVA\.fila\(viene, CURVA\.losQueCaben\(reloj\.phi/);
+  assert.doesNotMatch(html, /RELOJ\.elegir|RELOJ\.desde/);
+  const { OBRA } = obra("dear_thoughts.html");
   assert.equal(OBRA.LECTURAS.length, 120);
-  assert.ok(OBRA.admisible([RELOJ.P120[0]]));
+  assert.ok(OBRA.admisible([OBRA.glifo(0, 0)]));
 });
