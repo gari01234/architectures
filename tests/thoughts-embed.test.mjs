@@ -1,36 +1,37 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {Script} from 'node:vm';
-const src=readFileSync(new URL('../dear_thoughts.html',import.meta.url),'utf8');
-test('all inline Thoughts scripts have valid JavaScript syntax',()=>{
-  const scripts=[...src.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
-  assert.ok(scripts.length>2);
-  for(const [i,s] of scripts.entries())if(s[1].trim())new Script(s[1],{filename:'dear_thoughts.html#'+i});
+/* Thoughts dentro de otra página (MINDS la abre en un marco con ?hide=1) y su giro.
+   El giro sale del reloj por decisión del autor, 23 de diciembre de 2026: la escena no
+   arranca al entrar, está donde está. Sustituye a la rotación por fotograma. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { leer, obra } from "./cargar.mjs";
+
+const html = leer("dear_thoughts.html");
+
+test("se abre limpia: el panel nace cerrado y solo lo abre su botón", () => {
+  assert.doesNotMatch(html, /<body[^>]*class="[^"]*\bui\b/);
+  assert.equal((html.match(/classList\.(?:add|toggle)\("ui"/g) || []).length, 1);
+  assert.match(html, /\$\("mostrar"\)\.addEventListener\("click"[\s\S]{0,120}classList\.toggle\("ui"\)/);
 });
-test('embedded hide=1 remains a clean scene without toggling twice',()=>{
-  assert.match(src,/if\(p\.get\('hide'\)==='1' && textsVisible\) toggleTexts\(\);/);
-  assert.match(src,/generateCycleScene\(today\);\s*\/\/[^\n]*\n\s*if\(textsVisible\) toggleTexts\(\);/);
-  assert.match(src,/const ids = \[\s*'controls'/);
-  assert.ok(src.includes("const miniBtns = ['permNextButton']"));
+
+test("no necesita permisos del marco: ni almacenamiento, ni mensajes, ni cookies", () => {
+  assert.doesNotMatch(html, /localStorage|sessionStorage|document\.cookie|postMessage/);
 });
-test('the original per-frame rotation and animation lifecycle are preserved',()=>{
-  const start=src.indexOf('    function animate(){');
-  const end=src.indexOf('\n \n \n \n      init();',start);
-  assert.ok(start>=0&&end>start);
-  const body=src.slice(start,end);
-  assert.ok(body.includes('requestAnimationFrame(animate);'));
-  assert.ok(body.includes('if (!isPaused){'));
-  assert.ok(body.includes('o.rotation.y += o.userData.rotationSpeed;'));
-  assert.ok(body.includes('renderer.render(scene, camera);'));
-  assert.ok(src.includes('      animate();'));
-  assert.ok(!src.includes('frameScale'));
-  assert.ok(!src.includes('lastAnimationAt'));
-  assert.ok(!src.includes("document.addEventListener('visibilitychange'"));
+
+test("la biblioteca 3D va con la obra; la red es solo la reserva", () => {
+  assert.match(html, /<script src="lib\/three-0\.128\.0\.min\.js">/);
+  assert.match(html, /<script src="lib\/OrbitControls-0\.128\.0\.js">/);
+  assert.match(leer("lib/three-0.128.0.min.js"), /Three\.js Authors/);
 });
-test('canonical combinatorial engine remains present',()=>{
-  assert.match(src,/const P120 = cperms\(\[1,2,3,4,5\]\)/);
-  assert.match(src,/function isUniversallyAdmissible\(perms\)/);
-  assert.match(src,/const TRIES_PER_N = 400;/);
-  assert.match(src,/Math\.pow\(2,\(119-clehmer\(p\)\)\/5\)/);
+
+test("el ángulo se calcula en cada fotograma del instante, no se acumula", () => {
+  assert.match(html, /m\.rotation\.y = OBRA\.angulo\(m\.userData\.perm, s\)/);
+  assert.match(html, /const s = RELOJ\.segundos\(Date\.now\(\)\)/);
+  assert.doesNotMatch(html, /rotation\.y\s*[+-]=/);
+});
+
+test("la regla que decide qué escenas existen sigue siendo la misma", () => {
+  assert.match(html, /for \(let k = 0; k < 400; k\+\+\)/);
+  const { OBRA, RELOJ } = obra("dear_thoughts.html");
+  assert.equal(OBRA.LECTURAS.length, 120);
+  assert.ok(OBRA.admisible([RELOJ.P120[0]]));
 });

@@ -1,968 +1,676 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dear: Letters</title>
+<meta name="description" content="Una arquitectura para las letras">
+<meta property="og:title" content="Dear: Letters">
+<meta property="og:description" content="Una arquitectura para las letras">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dear: Letters</title>
- 
-  <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; }
- 
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #ffffff;
-      color: #111111;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-weight: 200;
-      font-size: 12px;
-    }
- 
-    #app {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
- 
-    svg#plan {
-      width: 100vmin;
-      height: 100vmin;
-      max-width: 96vw;
-      max-height: 96vh;
-    }
- 
-    button {
-      position: fixed;
-      z-index: 260;
-      border: none;
-      border-radius: 4px;
-      padding: 8px 12px;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-weight: 200;
-      font-size: 12px;
-      line-height: 1;
-      color: #111111;
-      background: rgba(0,0,0,0.08);
-      cursor: pointer;
-      transition: background .2s;
-    }
- 
-    button:hover { background: rgba(0,0,0,0.14); }
- 
-    #dayTitle {
-      position: fixed;
-      top: 16px;
-      left: 0;
-      right: 0;
-      text-align: center;
-      z-index: 200;
-      pointer-events: none;
-      user-select: none;
-    }
- 
-    #pieceTitle {
-      font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-      font-weight: 400;
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      color: rgba(0,0,0,0.32);
-    }
- 
-    #toggleUIButton {
-      left: 10px;
-      bottom: 10px;
-      background: transparent;
-      border-radius: 0;
-      padding: 8px 4px;
-      font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-      font-weight: 400;
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      color: rgba(0,0,0,0.55);
-      text-transform: none;
-      transition: color 0.2s;
-    }
- 
-    #toggleUIButton:hover {
-      background: transparent;
-      color: #111111;
-    }
- 
-    #uiPanel {
-      position: fixed;
-      left: 10px;
-      bottom: 50px;
-      z-index: 250;
-      width: 320px;
-      max-height: min(78vh, 720px);
-      overflow-y: auto;
-      overflow-x: hidden;
-      display: none;
-      padding: 14px 16px 16px;
-      background: rgba(255,255,255,0.92);
-      border: 1px solid rgba(0,0,0,0.10);
-      border-radius: 6px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
-      backdrop-filter: blur(8px);
-    }
- 
-    #uiPanel.open { display: block; }
- 
-    #uiPanel details {
-      margin-bottom: 12px;
-    }
- 
-    #uiPanel summary {
-      cursor: pointer;
-      font-weight: 200;
-      font-size: 12px;
-      padding: 4px 0;
-      color: #111111;
-    }
- 
-    #uiPanel summary:hover { color: #444; }
- 
-    #uiPanel .row {
-      margin: 8px 0;
-    }
- 
-    #uiPanel label {
-      display: block;
-      font-size: 11px;
-      color: rgba(0,0,0,0.7);
-      margin-bottom: 4px;
-    }
- 
-    #uiPanel input[type="date"] {
-      width: 100%;
-      padding: 7px 8px;
-      border: 1px solid rgba(0,0,0,0.22);
-      background: rgba(255,255,255,0.55);
-      font: inherit;
-      font-size: 12px;
-      border-radius: 2px;
-    }
- 
-    .panelButton {
-      position: static;
-      display: block;
-      width: 100%;
-      margin-top: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      background: rgba(0,0,0,0.06);
-      cursor: pointer;
-    }
- 
-    .panelButton:hover { background: rgba(0,0,0,0.12); }
- 
-    .stats {
-      font-size: 11px;
-      color: rgba(0,0,0,0.68);
-      line-height: 1.5;
-      word-break: break-word;
-    }
- 
-    .stats .k {
-      display: inline-block;
-      width: 110px;
-      color: rgba(0,0,0,0.45);
-    }
-  </style>
+<style data-modulo="pantalla.css">
+/* ── LA PANTALLA ── */
+:root { --tinta: 0,0,0; }
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#pantalla {
+  position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
+  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s; -webkit-tap-highlight-color: transparent;
+}
+#pantalla svg { display: block; width: 13px; height: 13px; }
+#punto {
+  position: fixed; z-index: 300; width: 7px; height: 7px; border-radius: 50%;
+  background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
+}
+.quieto #punto, .sola #pantalla { display: none !important; }
+.quieto, .quieto * { cursor: none !important; }
+@media (hover: none), (pointer: coarse) { #punto { display: none; } }
+@media (hover: hover) { #pantalla:hover { color: rgba(var(--tinta), .8); } }
+</style>
+<style data-modulo="umbral.css">
+/* ── EL UMBRAL ── lo que rodea a la obra y no es la obra ── */
+#mostrar, #titulo {
+  position: fixed; z-index: 260;
+  font: 400 10px/1 Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
+  letter-spacing: .18em;
+}
+#mostrar, #flechas button {
+  border: 0; border-radius: 0; background: transparent; cursor: pointer; transition: color .2s;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+#mostrar { top: 10px; left: 12px; padding: 8px 4px; color: rgba(var(--tinta), .55); }
+#titulo {
+  top: 16px; left: 0; right: 0; line-height: 1.4; text-align: center;
+  color: rgba(var(--tinta), .32); pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+#serie {
+  position: fixed; z-index: 260; top: 14px; right: 16px;
+  font: 13px Georgia, serif; letter-spacing: .12em; text-decoration: none; color: rgba(var(--tinta), .4);
+}
+#flechas { position: fixed; z-index: 260; left: 8px; bottom: 6px; display: flex; gap: 6px; }
+#flechas button { padding: 10px; font: 24px/1 Georgia, serif; color: rgba(var(--tinta), .35); }
+#flechas button.fin { color: rgba(var(--tinta), .12); }
+@media (hover: hover) { #mostrar:hover, #serie:hover, #flechas button:not(.fin):hover { color: rgba(var(--tinta), .8); } }
+/* El título y el enlace a la serie solo aparecen con el panel abierto. */
+body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
+/* En pantalla completa, solo la obra. */
+.sola #mostrar, .sola #titulo, .sola #serie, .sola #flechas { display: none !important; }
+/* En el teléfono el título baja a su propia línea y puede partirse en dos. */
+@media (max-width: 820px) { #titulo { top: 44px; left: 16px; right: 16px; line-height: 1.8; } }
+</style>
+<style data-modulo="lamina.css">
+/* ── LA LÁMINA ── el panel de la obra ── */
+body { background: #ffffff; }
+#app { position: fixed; inset: 0; display: grid; place-items: center; }
+#plan { display: block; width: 96%; height: 96%; }                 /* el cuadrado cabe siempre en lo que se ve */
+#panel {
+  position: fixed; left: 10px; bottom: 50px; z-index: 250; display: none;
+  width: 320px; max-width: calc(100vw - 20px); max-height: min(78vh, 720px); overflow: hidden auto;
+  padding: 14px 16px 16px; border: 1px solid rgba(0,0,0,.10); border-radius: 6px;
+  background: rgba(255,255,255,.92); box-shadow: 0 4px 16px rgba(0,0,0,.05);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font: 200 12px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111111;
+}
+.ui #panel { display: block; }
+.sola #panel { display: none; }
+#panel h2 { margin: 0 0 10px; font: inherit; }
+#panel button {
+  display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px;
+  font: inherit; line-height: 1; color: inherit; background: rgba(0,0,0,.06); cursor: pointer;
+}
+#panel button:hover { background: rgba(0,0,0,.12); }
+#panel button:disabled { opacity: .4; }
+#panel details { margin-top: 12px; }
+#panel summary { cursor: pointer; }
+#panel dl { display: grid; grid-template-columns: 88px 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 11px; }
+#panel dt { color: rgba(0,0,0,.45); }
+#panel dd { margin: 0; color: rgba(0,0,0,.68); overflow-wrap: anywhere; }
+</style>
 </head>
 <body>
-  <header id="dayTitle">
-    <div id="pieceTitle">Dear: Letters</div>
-  </header>
- 
-  <main id="app">
-    <svg id="plan" viewBox="0 0 1600 1600" role="img" aria-label="Field of letters"></svg>
-  </main>
- 
-  <button id="toggleUIButton" type="button">Show UI</button>
- 
-  <aside id="uiPanel">
-    <details open>
-      <summary>Dear: Letters</summary>
- 
-      <div class="row">
-        <label for="dateInput">date</label>
-        <input id="dateInput" type="date" />
-      </div>
- 
-      <button id="todayButton" class="panelButton" type="button">today</button>
-      <button id="exportButton" class="panelButton" type="button">export A3 (PNG)</button>
-    </details>
- 
-    <details>
-      <summary>structure</summary>
-      <div class="stats" id="stats"></div>
-    </details>
-  </aside>
- 
-  <script>
-  (function() {
-    "use strict";
- 
-    // ════════════════════════════════════════════════════════════════
-    //  Dear: Letters
-    //
-    //  Una pieza de Dear: Architectures.
-    //
-    //  Cada pieza, un campo nuevo. La arquitectura se ha
-    //  reducido a su grado mínimo: 36 columnas (círculos negros)
-    //  en las intersecciones de la grilla 5×5. Ya no hay muros.
-    //  Las paredes que cerraban el espacio en Phrases y se redujeron
-    //  a cerramiento perimetral en Words, aquí se han desmaterializado
-    //  por completo. Solo quedan sus extremos puntuales.
-    //
-    //  Entre las columnas, las letras del alfabeto inglés (mayúsculas)
-    //  flotan en posiciones libres, derivadas determinísticamente de
-    //  la semilla del ciclo. Sin orden visible. Sin formación.
-    //  Movimiento libre dentro del campo: las columnas son obstáculos
-    //  que las letras deben evitar, igual que en Words las palabras
-    //  se evitan entre sí.
-    //
-    //  Cada pieza toma Φ letras del alfabeto, de 1 a 24, sin
-    //  repetición dentro de la pieza. Entre piezas las letras pueden
-    //  repetirse libremente: el alfabeto es lo que hay.
-    //
-    //  Fecha de referencia: 16 de mayo de 2026. Origen del reloj: 22
-    //  de junio de 2026.
-    //
-    //  Letra es a palabra lo que columna es a muro: la unidad
-    //  mínima del soporte. Las palabras son arquitectura del
-    //  lenguaje; las letras son los elementos mínimos del lenguaje.
-    //  Los muros son arquitectura del espacio; las columnas son los
-    //  elementos mínimos del soporte espacial. La serie cierra aquí.
-    // ════════════════════════════════════════════════════════════════
- 
-    // ── Constantes del sistema ─────────────────────────────────────
-    const GRID = 5;
-    const EPOCH = new Date(2026, 4, 16);     // 16 mayo 2026
-    const CYCLE_DAYS = 30;
- 
-    /* ═══════════ EL RELOJ DE DEAR: (módulo canónico, autocontenido) ═══════════
-       Esta obra ya no lee el calendario del mundo: lee el reloj (Dear: Time).
-       Big Bang: 22 jun 2026 00:00 — la Gran Conjunción (todas las manecillas en 1).
-       La obra tiene un GENOMA: la permutación nacida de su título por el motor
-       canónico. Es llamada (engendra una pieza) cada vez que las 4 manecillas
-       lentas del reloj entran al estado exacto de su genoma (época fina); N1,
-       el segundero, deletrea el genoma completo dentro de cada época.
-       Piezas prenatales (n ≤ 0): el reloj proléptico — la última temporada
-       anterior al Big Bang, navegable; ceden el lugar cuando llega la vida.
-       Semilla de la pieza n: hash(genoma + '#' + n). Fertilidad: la escalera
-       Φ = 1 + ((L + n) mod 24), continua a través del nacimiento. */
-    const CLK = (function(){
-      // Un solo tiempo: el origen es un instante absoluto —la medianoche del
-      // 22 jun 2026 en Alemania (UTC+2)—, el mismo en cualquier lugar.
-      const BIRTH_MS = Date.UTC(2026, 5, 21, 22, 0, 0, 0);
-      const TITLE = "Dear: Letters";
-      function chash(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
-      function crng(seed){ let a=seed>>>0; return function(){ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
-      function cperms(arr){ if(arr.length<=1) return [arr]; const out=[]; for(let i=0;i<arr.length;i++){ const c=arr[i], rest=arr.slice(0,i).concat(arr.slice(i+1)); for(const p of cperms(rest)) out.push([c].concat(p)); } return out; }
-      const P120 = cperms([1,2,3,4,5]);
-      function clehmer(p){ const F=[1,1,2,6,24,120]; let r=0; for(let i=0;i<p.length;i++){ let c=0; for(let j=i+1;j<p.length;j++) if(p[j]<p[i]) c++; r+=c*F[p.length-1-i]; } return r; }
-      function firstPerm(seedStr){ const g=crng(chash(seedStr)); return P120[Math.floor(g()*120)]; }
-      // Manecillas natales de Time (idéntico a dear_time: seed "JUN.22.2026")
-      const natal = (function(){ const g=crng(chash("JUN.22.2026")); const idx=[], u=new Set();
-        while(idx.length<5){ const i=Math.floor(g()*120); if(!u.has(i)){ u.add(i); idx.push(i);} }
-        return idx.map(i=>{ const p=P120[i]; return Math.pow(2,(119-clehmer(p))/5); }); })();
-      // Períodos en segundos de N2..N5 (las 4 lentas; natal[0] es N1, el segundero)
-      const PER = [natal[1], natal[2], natal[3], natal[4]];
-      const GENOME = firstPerm(TITLE);
-      const L = clehmer(GENOME);
-      const TGT = [GENOME[1], GENOME[2], GENOME[3], GENOME[4]];
-      function hand(t, per){ const s=Math.floor(t/per); return ((s%5)+5)%5+1; }
-      // Épocas propias: aperturas del estado (N2..N5) = genoma, desde el inicio
-      // de la temporada prenatal de la obra hasta ahora.
-      const P_N3 = PER[1];
-      const backT = -(6 - GENOME[2]) * P_N3;         // inicio del preestreno (s)
-      function computeTimes(){
-        const nowT = (Date.now() - BIRTH_MS)/1000;
-        const evts = [backT];
-        for(const per of PER){
-          let t = Math.ceil(backT/per)*per;
-          if(t<=backT) t+=per;
-          for(; t<=nowT; t+=per) evts.push(t);
-        }
-        evts.sort(function(a,b){return a-b;});
-        const times=[]; let inState=false;
-        for(let i=0;i<evts.length;i++){
-          const t=evts[i]+1e-3;
-          const ok = hand(t,PER[0])===TGT[0] && hand(t,PER[1])===TGT[1] &&
-                     hand(t,PER[2])===TGT[2] && hand(t,PER[3])===TGT[3];
-          if(ok && !inState) times.push(BIRTH_MS + evts[i]*1000);
-          inState = ok;
-        }
-        return times;
-      }
-      const times = computeTimes();
-      let preCount = 0; for(const t of times) if(t < BIRTH_MS) preCount++;
-      function ord(i){ return i - preCount + 1; }
-      function phi(i){ return 1 + ((((L + ord(i)) % 24) + 24) % 24); }
-      function seedStr(i){ return GENOME.join(',') + '#' + ord(i); }
-      function idxAt(ms){
-        if(!times.length) return 0;
-        let lo=0, hi=times.length-1, ans=0;
-        if(ms < times[0]) return 0;
-        while(lo<=hi){ const m=(lo+hi)>>1; if(times[m]<=ms){ ans=m; lo=m+1; } else hi=m-1; }
-        return ans;
-      }
-      // Nacimientos con la página abierta: cuando las manecillas alcanzan de
-      // nuevo el genoma, la pieza se añade a la lista sin recargar.
-      function nextAfter(ms){
-        const a=(ms-BIRTH_MS)/1000, b=a+15*P_N3;      // horizonte: tres años-grandes
-        const ok=function(t){ return hand(t,PER[0])===TGT[0] && hand(t,PER[1])===TGT[1] &&
-                                     hand(t,PER[2])===TGT[2] && hand(t,PER[3])===TGT[3]; };
-        const evts=[];
-        for(const per of PER){ for(let t=(Math.floor(a/per)+1)*per; t<=b; t+=per) evts.push(t); }
-        evts.sort(function(x,y){return x-y;});
-        let inState=ok(a+1e-3);
-        for(let i=0;i<evts.length;i++){ const now=ok(evts[i]+1e-3); if(now && !inState) return BIRTH_MS+evts[i]*1000; inState=now; }
-        return Infinity;
-      }
-      let next=null;
-      function grow(ms){
-        if(next===null) next=nextAfter(times.length ? times[times.length-1] : BIRTH_MS);
-        let added=0;
-        while(ms>=next){ times.push(next); next=nextAfter(next); added++; }
-        return added;
-      }
-      return { times:times, get count(){ return times.length; }, preCount:preCount, grow:grow,
-               GENOME:GENOME, L:L, ord:ord, phi:phi, seedStr:seedStr, idxAt:idxAt,
-               BIRTH_MS:BIRTH_MS };
-    })();
- 
-    const MAX_LETTERS_PER_CYCLE = 25;
-    const MIN_LETTERS_PER_CYCLE = 1;
- 
-    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
- 
-    const MONTH_NAMES = [
-      "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-      "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
-    ];
- 
-    // ── Hash y RNG (determinismo) ──────────────────────────────────
-    function hashString(s) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < s.length; i++) {
-        h ^= s.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
-    }
- 
-    function mulberry32(seed) {
-      let t = seed >>> 0;
-      return function() {
-        t += 0x6D2B79F5;
-        let r = Math.imul(t ^ (t >>> 15), 1 | t);
-        r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
-        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-      };
-    }
- 
-    // ── Fechas ─────────────────────────────────────────────────────
-    // La fecha de una pieza se escribe en la hora del origen (Alemania), no en la
-    // del aparato: la misma pieza lleva la misma fecha en todas partes.
-    function formatBorn(date) {
-      const p = {};
-      new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin",
-        year: "numeric", month: "numeric", day: "numeric" })
-        .formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
-      return MONTH_NAMES[p.month - 1] + "." + parseInt(p.day, 10) + "." + p.year;
-    }
+<main id="app"><svg id="plan" viewBox="0 0 1600 1600" role="img" aria-label="Letters among thirty-six columns"></svg></main>
+<script data-modulo="reloj.js">
+/* ══════════════════════════════════════════════════════════════════════
+   EL RELOJ DE DEAR:
 
-    function formatDateSeed(date) {
-      const m = MONTH_NAMES[date.getMonth()];
-      const d = date.getDate();
-      const y = date.getFullYear();
-      return m + "." + d + "." + y;
+   Hay un solo reloj. Cada página de la serie lleva una copia idéntica de
+   este módulo (fuente/reloj.js); tests/ comprueba que ninguna se aparta.
+   ══════════════════════════════════════════════════════════════════════ */
+const RELOJ = (function () {
+  "use strict";
+
+  /* 1 · MOTOR
+     Un texto da un número (FNV-1a) y el número, una secuencia (mulberry32).
+     No hay azar: el mismo texto da siempre la misma secuencia. */
+  function hash(texto) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 16777619);
     }
- 
-    function formatDateISO(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return y + "-" + m + "-" + d;
-    }
- 
-    function parseDateISO(s) {
-      const parts = s.split("-");
-      return new Date(parseInt(parts[0], 10),
-                      parseInt(parts[1], 10) - 1,
-                      parseInt(parts[2], 10));
-    }
- 
-    function dayDiff(a, b) {
-      const A = new Date(a.getFullYear(), a.getMonth(), a.getDate());
-      const B = new Date(b.getFullYear(), b.getMonth(), b.getDate());
-      return Math.round((A.getTime() - B.getTime()) / 86400000);
-    }
- 
-    function dateIsAfter(a, b) { return dayDiff(a, b) > 0; }
-    function dateIsBefore(a, b) { return dayDiff(a, b) < 0; }
- 
-    // ── Régimen de ciclos ──────────────────────────────────────────
-    //
-    //   "Ciclo" K = índice de la pieza en la lista del reloj.
-    function cycleNumberOf(date) {
-      const _i = CLK.idxAt(date.getTime()); window.CLK_CUR = _i; return _i;
-    }
- 
-    function cycleStartDate(k) {
-      const i = Math.max(0, Math.min(k, CLK.count - 1));
-      return new Date(CLK.times[i]);
-    }
- 
-    function cycleSeedString(k) {
-      return CLK.seedStr(k);
-    }
- 
-    // ── Regla canónica de fertilidad (Q3) ──────────────────────────
-    //
-    //   Cuántas permutaciones engendra una fecha. Universal a las cinco
-    //   obras de Dear:. Nace de la fecha misma (no de un oráculo):
-    //
-    //     fertilidad = 1 + ( [ rdig(día)·rdig(mes)·rdig(sumaCifrasAño)
-    //                          + día + mes ] mod 24 )
-    //
-    //   rdig = raíz digital (reducir a un dígito sumando cifras).
-    function rdig(n) { n = Math.abs(n); if (n === 0) return 0; const r = n % 9; return r === 0 ? 9 : r; }
-    function sumaCifrasAnio(y) { return String(y).split('').reduce((a, b) => a + (+b), 0); }
-    function fertility(date) {
-      const dia = date.getDate(), mes = date.getMonth() + 1;
-      const sY = sumaCifrasAnio(date.getFullYear());
-      const k = rdig(dia) * rdig(mes) * rdig(sY) + dia + mes;
-      return 1 + (((k % 24) + 24) % 24);
-    }
- 
-    // ── Selección de letras del ciclo ──────────────────────────────
-    //
-    //   N = Φ letras, entre 1 y 24, sin repetición dentro de la pieza.
-    //   Se selecciona N determinísticamente, luego se barajan las 26
-    //   letras del alfabeto y se toman las primeras N.
-    function lettersForCycle(k) {
-      const seed = cycleSeedString(k);
-      // N letras = Φ de la pieza.
-      const n = CLK.phi(k);
- 
-      // Barajado determinista del alfabeto con la semilla del ciclo
-      const rngShuffle = mulberry32(hashString("shuffle:" + seed));
-      const arr = ALPHABET.slice();
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(rngShuffle() * (i + 1));
-        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-      }
-      return arr.slice(0, Math.min(n, 25));
-    }
- 
-    // ── Geometría del campo y columnas ─────────────────────────────
-    //
-    //   Mismo cuadrado físico que Words y Phrases: 1200 × 1200 dentro
-    //   del SVG 1600 × 1600, con margen de 200.
-    //
-    //   Las 36 columnas se sitúan en las (GRID+1)² = 36 intersecciones
-    //   de la grilla 5×5: una en cada esquina del cuadrado y en cada
-    //   intersección interior. Su diámetro coincide con el grosor de
-    //   los muros en Words (side × 0.027): cada columna es la
-    //   reducción del muro a su punto extremo, conservando su materia.
-    function buildField() {
-      const W = 1600;
-      const margin = 200;
-      const side = W - 2 * margin;
-      const fieldBox = {
-        x0: margin, y0: margin,
-        x1: margin + side, y1: margin + side
-      };
- 
-      const columnDiameter = side * 0.027;       // = grosor de muro en Words
-      const columnRadius = columnDiameter / 2;
- 
-      const cellSize = side / GRID;              // ancho de una celda
- 
-      // Posiciones de las 36 columnas (6×6 intersecciones)
-      const columns = [];
-      for (let row = 0; row <= GRID; row++) {
-        for (let col = 0; col <= GRID; col++) {
-          columns.push({
-            cx: fieldBox.x0 + col * cellSize,
-            cy: fieldBox.y0 + row * cellSize,
-            r: columnRadius
-          });
-        }
-      }
- 
-      return { fieldBox, side, cellSize, columnDiameter, columnRadius, columns };
-    }
- 
-    // ── Posiciones libres con búsqueda de no-colisión ──────────────
-    //
-    //   Cada letra recibe una posición (x, y) en coordenadas continuas
-    //   dentro del cuadrado. La posición se genera determinísticamente
-    //   desde la semilla del ciclo + el índice de la letra + el número
-    //   de intento.
-    //
-    //   Restricciones:
-    //   - Las letras no se solapan entre sí (mismo padding que Words).
-    //   - Las letras no tocan las columnas (las columnas son obstáculos
-    //     físicos: la caja de la letra no puede intersectar el círculo
-    //     de ninguna columna).
-    //
-    //   El ancho real de cada letra se mide con getBBox() del SVG, no
-    //   por estimación. Misma técnica robusta que Words.
-    function placeLettersInField(cycleSeed, letters, field, fontPx) {
-      const { fieldBox, columns } = field;
- 
-      // Margen interior para que las letras no toquen los bordes del cuadrado.
-      const innerMargin = field.side * 0.06;
-      const innerX0 = fieldBox.x0 + innerMargin;
-      const innerY0 = fieldBox.y0 + innerMargin;
-      const innerX1 = fieldBox.x1 - innerMargin;
-      const innerY1 = fieldBox.y1 - innerMargin;
- 
-      const padding = fontPx * 0.45;
-      // Separación adicional entre letra y columna (la columna es punto).
-      const colPadding = fontPx * 0.20;
- 
-      function boxesOverlap(a, b, pad) {
-        return !(a.x1 + pad < b.x0 || b.x1 + pad < a.x0 ||
-                 a.y1 + pad < b.y0 || b.y1 + pad < a.y0);
-      }
- 
-      function boxIntersectsCircle(box, cx, cy, r, pad) {
-        // Punto más cercano del rectángulo al centro del círculo
-        const nearestX = Math.max(box.x0, Math.min(cx, box.x1));
-        const nearestY = Math.max(box.y0, Math.min(cy, box.y1));
-        const dx = nearestX - cx;
-        const dy = nearestY - cy;
-        return (dx * dx + dy * dy) < (r + pad) * (r + pad);
-      }
- 
-      function measureLetter(letter) {
-        const t = document.createElementNS(ns, "text");
-        t.setAttribute("x", 0);
-        t.setAttribute("y", 0);
-        t.setAttribute("text-anchor", "middle");
-        t.setAttribute("dominant-baseline", "middle");
-        t.setAttribute("fill", "#000000");
-        t.setAttribute("font-family", "Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, sans-serif");
-        t.setAttribute("font-weight", "700");
-        t.setAttribute("font-size", fontPx);
-        t.setAttribute("letter-spacing", "0.06em");
-        t.textContent = letter;
-        svgEl.appendChild(t);
-        const bb = t.getBBox();
-        svgEl.removeChild(t);
-        return { w: bb.width + fontPx * 0.10, h: bb.height + fontPx * 0.10 };
-      }
- 
-      function letterBox(cx, cy, w, h) {
-        return { x0: cx - w/2, y0: cy - h/2, x1: cx + w/2, y1: cy + h/2 };
-      }
- 
-      const measures = letters.map(measureLetter);
-      const placed = [];
-      const MAX_ATTEMPTS = 800;
- 
-      for (let i = 0; i < letters.length; i++) {
-        const letter = letters[i];
-        const { w, h } = measures[i];
- 
-        let attempt = 0;
-        let placedOK = false;
- 
-        while (attempt < MAX_ATTEMPTS && !placedOK) {
-          const subSeed = cycleSeed + ":" + i + ":" + attempt;
-          const rng = mulberry32(hashString(subSeed));
- 
-          const minCx = innerX0 + w/2;
-          const maxCx = innerX1 - w/2;
-          const minCy = innerY0 + h/2;
-          const maxCy = innerY1 - h/2;
- 
-          let cx, cy;
-          if (maxCx < minCx) cx = (innerX0 + innerX1) / 2;
-          else cx = minCx + rng() * (maxCx - minCx);
-          if (maxCy < minCy) cy = (innerY0 + innerY1) / 2;
-          else cy = minCy + rng() * (maxCy - minCy);
- 
-          const box = letterBox(cx, cy, w, h);
- 
-          let collides = false;
- 
-          // Verificar contra otras letras
-          for (let j = 0; j < placed.length; j++) {
-            if (boxesOverlap(box, placed[j].box, padding)) {
-              collides = true; break;
-            }
-          }
- 
-          // Verificar contra las 36 columnas
-          if (!collides) {
-            for (let c = 0; c < columns.length; c++) {
-              if (boxIntersectsCircle(box, columns[c].cx, columns[c].cy, columns[c].r, colPadding)) {
-                collides = true; break;
-              }
-            }
-          }
- 
-          if (!collides) {
-            placed.push({ letter, cx, cy, box, fontPx });
-            placedOK = true;
-          }
-          attempt++;
-        }
- 
-        // Segunda fase: relajación progresiva del padding entre letras
-        // (no relajamos las columnas, que son materia).
-        if (!placedOK) {
-          for (let relax = 0.7; relax >= 0.0 && !placedOK; relax -= 0.1) {
-            const padRelaxed = padding * relax;
-            for (let a = 0; a < 200 && !placedOK; a++) {
-              const subSeed = cycleSeed + ":" + i + ":relax:" + relax.toFixed(1) + ":" + a;
-              const rng = mulberry32(hashString(subSeed));
-              const minCx = innerX0 + w/2, maxCx = innerX1 - w/2;
-              const minCy = innerY0 + h/2, maxCy = innerY1 - h/2;
-              let cx = (maxCx < minCx) ? (innerX0 + innerX1)/2 : minCx + rng()*(maxCx-minCx);
-              let cy = (maxCy < minCy) ? (innerY0 + innerY1)/2 : minCy + rng()*(maxCy-minCy);
-              const box = letterBox(cx, cy, w, h);
-              let collides = false;
-              for (let j = 0; j < placed.length; j++) {
-                if (boxesOverlap(box, placed[j].box, padRelaxed)) { collides = true; break; }
-              }
-              if (!collides) {
-                for (let c = 0; c < columns.length; c++) {
-                  if (boxIntersectsCircle(box, columns[c].cx, columns[c].cy, columns[c].r, colPadding)) {
-                    collides = true; break;
-                  }
-                }
-              }
-              if (!collides) {
-                placed.push({ letter, cx, cy, box, fontPx });
-                placedOK = true;
-              }
-            }
-          }
-        }
- 
-        // Fallback final: posición central forzada
-        if (!placedOK) {
-          const cx = (innerX0 + innerX1) / 2;
-          const cy = (innerY0 + innerY1) / 2;
-          placed.push({ letter, cx, cy, box: letterBox(cx, cy, w, h), fontPx });
-        }
-      }
- 
-      return placed;
-    }
- 
-    // ── Dibujo SVG ─────────────────────────────────────────────────
-    const svgEl = document.getElementById("plan");
-    const ns = "http://www.w3.org/2000/svg";
- 
-    function drawField(cycleK) {
-      while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
- 
-      const field = buildField();
-      const cycleSeed = cycleSeedString(cycleK);
- 
-      // Tamaño de fuente igual a Words
-      const fontPx = field.side * 0.045;
- 
-      // Dibujar las 36 columnas
-      field.columns.forEach(col => {
-        const c = document.createElementNS(ns, "circle");
-        c.setAttribute("cx", col.cx);
-        c.setAttribute("cy", col.cy);
-        c.setAttribute("r", col.r);
-        c.setAttribute("fill", "#000000");
-        svgEl.appendChild(c);
-      });
- 
-      // Letras del ciclo
-      const letters = lettersForCycle(cycleK);
-      const placed = placeLettersInField(cycleSeed, letters, field, fontPx);
- 
-      placed.forEach(p => {
-        const t = document.createElementNS(ns, "text");
-        t.setAttribute("x", p.cx);
-        t.setAttribute("y", p.cy);
-        t.setAttribute("text-anchor", "middle");
-        t.setAttribute("dominant-baseline", "middle");
-        t.setAttribute("fill", "#000000");
-        t.setAttribute("font-family", "Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, sans-serif");
-        t.setAttribute("font-weight", "700");
-        t.setAttribute("font-size", p.fontPx);
-        t.setAttribute("letter-spacing", "0.06em");
-        t.textContent = p.letter;
-        svgEl.appendChild(t);
-      });
- 
-      return { field, letters, placed };
-    }
- 
-    // ── UI y estado ────────────────────────────────────────────────
-    const dateInput = document.getElementById("dateInput");
-    const todayButton = document.getElementById("todayButton");
-    const toggleUIButton = document.getElementById("toggleUIButton");
-    const uiPanel = document.getElementById("uiPanel");
-    const pieceTitleEl = document.getElementById("pieceTitle");
-    const statsEl = document.getElementById("stats");
-    let currentCycle = null;
- 
-    function renderStats(k, seed, letters) {
-      const startDate = cycleStartDate(k);
-      const endDate = cycleStartDate(k + 1);
-      const endDateMinus1 = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate() - 1);
-      const lines = [];
-      lines.push('<div><span class="k">piece</span>' + CLK.ord(k) + (CLK.ord(k) <= 0 ? ' (prenatal)' : '') + '</div>');
-      lines.push('<div><span class="k">opened</span>' + formatBorn(cycleStartDate(k)) + '</div>');
-      lines.push('<div><span class="k">until</span>' + (k < CLK.count - 1 ? formatBorn(new Date(CLK.times[k+1])) : 'now') + '</div>');
-      lines.push('<div><span class="k">seed</span>' + seed + '</div>');
-      lines.push('<div><span class="k">letters</span>' + letters.length + '</div>');
-      lines.push('<div><span class="k">set</span>' + letters.join(" ") + '</div>');
-      statsEl.innerHTML = lines.join("");
-    }
- 
-    function generate(date) {
-      window.CLK_GO = generate; window.CLK_REF = CLK;
-      const k = cycleNumberOf(date);
-      currentCycle = k;
-      const seed = cycleSeedString(k);
- 
-      pieceTitleEl.textContent = "Dear: Letters — " + ('piece ' + CLK.ord(window.CLK_CUR||0) + ((CLK.ord(window.CLK_CUR||0))<=0?' (prenatal)':'') + ' · ' + formatBorn(cycleStartDate(window.CLK_CUR||0)));
-      document.title = "Dear: Letters — " + ('piece ' + CLK.ord(window.CLK_CUR||0) + ((CLK.ord(window.CLK_CUR||0))<=0?' (prenatal)':'') + ' · ' + formatBorn(cycleStartDate(window.CLK_CUR||0)));
- 
-      const result = drawField(k);
-      renderStats(k, seed, result.letters);
-    }
- 
-    function toggleUI() {
-      const isOpen = uiPanel.classList.toggle("open");
-      toggleUIButton.textContent = isOpen ? "Hide UI" : "Show UI";
-    }
- 
-    function onDateChange() {
-      const v = dateInput.value;
-      if (!v) return;
-      const chosen = parseDateISO(v);
-      const today = new Date();
-      if (dateIsAfter(chosen, today)) {
-        dateInput.value = formatDateISO(today);
-        generate(today);
-        return;
-      }
-      if (dateIsBefore(chosen, EPOCH)) {
-        dateInput.value = formatDateISO(EPOCH);
-        generate(EPOCH);
-        return;
-      }
-      generate(chosen);
-    }
- 
-    function goToToday() {
-      const today = new Date();
-      dateInput.value = formatDateISO(today);
-      generate(today);
-    }
- 
-    // ── Export A3 vertical 600 DPI ─────────────────────────────────
-    function exportA3() {
-      if (currentCycle === null) return;
-      buildAndDownloadA3(true).then(() => buildAndDownloadA3(false));
-    }
- 
-    function buildAndDownloadA3(withTitle) {
-      return new Promise((resolve, reject) => {
-        const dpi = 600;
-        const mmToIn = 1 / 25.4;
-        const pxW = Math.round(297 * mmToIn * dpi);
-        const pxH = Math.round(420 * mmToIn * dpi);
- 
-        const svgClone = svgEl.cloneNode(true);
-        const seed = cycleSeedString(currentCycle);
- 
-        if (withTitle) {
-          const titleEl = document.createElementNS(ns, "text");
-          titleEl.setAttribute("x", 800);
-          titleEl.setAttribute("y", 90);
-          titleEl.setAttribute("text-anchor", "middle");
-          titleEl.setAttribute("dominant-baseline", "middle");
-          titleEl.setAttribute("fill", "#000000");
-          titleEl.setAttribute("font-family", "Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, sans-serif");
-          titleEl.setAttribute("font-weight", "400");
-          titleEl.setAttribute("font-size", 26);
-          titleEl.setAttribute("letter-spacing", "0.18em");
-          titleEl.textContent = "DEAR: LETTERS — " + seed;
-          svgClone.appendChild(titleEl);
-        }
- 
-        const svgStr = new XMLSerializer().serializeToString(svgClone);
- 
-        const canvas = document.createElement("canvas");
-        canvas.width = pxW; canvas.height = pxH;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, pxW, pxH);
- 
-        const img = new Image();
-        const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
- 
-        img.onload = () => {
-          const targetSide = pxW * 0.86;
-          const x = (pxW - targetSide) / 2;
-          const y = (pxH - targetSide) / 2;
-          ctx.drawImage(img, x, y, targetSide, targetSide);
-          URL.revokeObjectURL(url);
- 
-          canvas.toBlob((b) => {
-            const a = document.createElement("a");
-            const suffix = withTitle ? "_titled" : "";
-            a.href = URL.createObjectURL(b);
-            a.download = "dear_letters_" + seed + suffix + ".png";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(a.href);
-            resolve();
-          }, "image/png");
-        };
-        img.onerror = reject;
-        img.src = url;
-      });
-    }
- 
-    // ── Listeners y arranque ───────────────────────────────────────
-    toggleUIButton.addEventListener("click", toggleUI);
-    todayButton.addEventListener("click", goToToday);
-    dateInput.addEventListener("change", onDateChange);
-    document.getElementById("exportButton").addEventListener("click", exportA3);
- 
-    (function init() {
-      const today = new Date();
-      dateInput.min = formatDateISO(EPOCH);
-      dateInput.max = formatDateISO(today);
-      dateInput.value = formatDateISO(today);
-      generate(today);
-    })();
-  })();
-  </script>
- 
-<script>
-/* Flechas del teclado ← →: el mismo recorrido por piezas que ‹ › en pantalla. */
-document.addEventListener('keydown', function(e){
-  if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
-  if(/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
-  if(typeof CLKNAV==='function') CLKNAV(e.key==='ArrowRight' ? 1 : -1);
-});
-</script>
- 
-<button id="clkFS" title="fullscreen" onclick="(function(){var d=document,el=d.documentElement;var f=d.fullscreenElement||d.webkitFullscreenElement;if(!f){(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d);}})()" style="position:fixed;top:10px;right:12px;z-index:60;background:transparent;border:none;mix-blend-mode:difference;color:rgba(255,255,255,.6);font-size:17px;cursor:pointer;">⛶</button>
- 
- 
-<style>#dateInput,#todayButton,label[for="dateInput"]{display:none !important}
-#clkArrows span{cursor:pointer;transition:color .2s}
-#clkArrows span:hover{color:rgba(0,0,0,.75)}
-.isfs #pieceTitle,.isfs #clkArrows,.isfs #clkFS,.isfs #toggleUIButton,.isfs #fullscreenButton,.isfs #permNextButton,.isfs #toggleTextButton,.isfs #fsb{display:none !important}</style>
-<div id="clkArrows" style="position:fixed;bottom:16px;left:18px;z-index:99999;display:flex;gap:26px;font:24px/1 Georgia,serif;color:rgba(0,0,0,.35);user-select:none">
-<span onclick="CLKNAV(-1)">&#8249;</span><span onclick="CLKNAV(1)">&#8250;</span></div>
-<script>function CLKNAV(d){var C=window.CLK_REF||((typeof CLK!=='undefined')?CLK:null);if(!C)return;
-var c=(typeof window.CLK_CUR==='number')?window.CLK_CUR:C.idxAt(Date.now());
-var k=Math.max(0,Math.min(C.count-1,c+d)); if(k===c)return;
-var go=window.CLK_GO||((typeof generate==='function')?generate:null); if(go)go(new Date(C.times[k]+1000));}
-(function(){function fs(){var f=document.fullscreenElement||document.webkitFullscreenElement;
-document.body.classList.toggle('isfs',!!f);}
-document.addEventListener('fullscreenchange',fs);document.addEventListener('webkitfullscreenchange',fs);})();</script>
- 
-<style>
-#toggleUIButton{position:fixed !important;top:10px !important;left:12px !important;bottom:auto !important;right:auto !important}
-#clkFS{top:auto !important;bottom:14px !important;right:14px !important}
-.clknav{left:14px !important;right:auto !important}
-</style>
- 
-<style>
-#homeLink{position:fixed;top:14px;right:16px;z-index:99999;font:13px Georgia,serif;
- letter-spacing:.12em;color:rgba(0,0,0,.4);text-decoration:none;cursor:pointer}
-#homeLink:hover{color:rgba(0,0,0,.8)}
-.isfs #homeLink{display:none !important}
-</style>
-<a id="homeLink" href="index.html">Dear: Architectures</a>
- 
-<script>
-/* Apertura canonica: nunca aterrizar en la prenatal 0.
-   - Con vida hoy  -> la pieza viva vigente.
-   - En preestreno -> la ultima prenatal (coleccion mas fresca). */
-(function(){
-  function openIndex(){
-    if(typeof CLK==='undefined') return 0;
-    var now = CLK.idxAt(Date.now());
-    if(now >= CLK.preCount) return now;          // ya hay vida: la vigente
-    return Math.max(0, CLK.preCount - 1);        // preestreno: ultima prenatal
+    return h >>> 0;
   }
-  window.__openIndex = openIndex;
-  window.addEventListener('load', function(){
-    setTimeout(function(){
-      var i = openIndex();
-      var go = window.CLK_GO || (typeof generate==='function'?generate:null);
-      if(go && typeof CLK!=='undefined' && (window.CLK_CUR===undefined || window.CLK_CUR!==i)){
-        try{ go(new Date(CLK.times[i]+1000)); }catch(e){}
-      }
-    }, 120);
-  });
-})();
-</script>
-<script>
-/* Pantalla completa: solo se ofrece donde el navegador la permite.
-   En iPhone (Safari) la API no existe para páginas; ahí el botón se oculta
-   y la vía es "Añadir a pantalla de inicio", que abre la obra sin barras. */
-(function(){var d=document;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled)){d.documentElement.classList.add('nofs');}})();
-</script>
-<style>.nofs #clkFS,.nofs #fullscreenButton,.nofs #fsb{display:none !important}</style>
-<style>
-/* Móvil: el título de la pieza baja a su propia línea, bajo "Show UI" y
-   "Dear: Architectures", y puede partirse en dos renglones. */
-@media (max-width: 820px){
-  #dayTitle{top:44px !important;left:16px !important;right:16px !important}
-  #dayTitle #pieceTitle,#pieceTitle{white-space:normal !important;line-height:1.8 !important}
-}
-</style>
-<script>
-/* El título de la pieza y el enlace a Dear: Architectures solo aparecen
-   con "Show UI". Sin UI, en pantalla queda solo la obra (y las flechas). */
-(function(){
-  var b=document.getElementById('toggleUIButton')||document.getElementById('toggleTextButton');
-  function sync(){ if(!b)return; document.body.classList.toggle('ui', b.textContent.trim()==='Hide UI'); }
-  if(b){ b.addEventListener('click',function(){ setTimeout(sync,0); }); }
-  window.addEventListener('load',function(){ setTimeout(sync,0); });
-  sync();
-})();
-</script>
-<style>
-body:not(.ui) #dayTitle, body:not(.ui) #pieceTitle, body:not(.ui) #homeLink{display:none !important}
-</style>
-<script>
-/* Si nace una pieza mientras la página está abierta y se está mirando la
-   última, la obra pasa a la nueva. Quien recorre piezas anteriores no se mueve. */
-(function(){
-  setInterval(function(){
-    var C=window.CLK_REF||((typeof CLK!=='undefined')?CLK:null); if(!C||!C.grow) return;
-    var last=C.count-1, here=(typeof window.CLK_CUR==='number')?window.CLK_CUR:last;
-    if(C.grow(Date.now())>0 && here===last){
-      var go=window.CLK_GO||((typeof generateCycleScene==='function')?generateCycleScene:null);
-      if(go) go(new Date(C.times[C.count-1]+1000));
+  function secuencia(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function desde(texto) { return secuencia(hash(texto)); }
+
+  /* 2 · PERMUTACIONES
+     Las 120 ordenaciones de {1,2,3,4,5} y su rango, de 0 a 119 (Lehmer). */
+  function ordenaciones(a) {
+    if (a.length <= 1) return [a];
+    const r = [];
+    a.forEach(function (x, i) {
+      ordenaciones(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (p) { r.push([x].concat(p)); });
+    });
+    return r;
+  }
+  const P120 = ordenaciones([1, 2, 3, 4, 5]);
+  function rango(p) {
+    const F = [1, 1, 2, 6, 24];
+    let r = 0;
+    for (let i = 0; i < 5; i++) {
+      let menores = 0;
+      for (let j = i + 1; j < 5; j++) if (p[j] < p[i]) menores++;
+      r += menores * F[4 - i];
     }
-  },1000);
+    return r;
+  }
+  /* n permutaciones distintas, en el orden en que las da la secuencia. */
+  function elegir(sec, n) {
+    const I = [];
+    while (I.length < n) {
+      const i = Math.floor(sec() * 120);
+      if (I.indexOf(i) < 0) I.push(i);
+    }
+    return I.map(function (i) { return P120[i]; });
+  }
+
+  /* 3 · ORIGEN
+     El día natal no se escribe: se calcula. Es el primero, desde la fecha de
+     referencia, cuya fertilidad es exactamente 5:
+       fertilidad = 1 + ( [ r(día)·r(mes)·r(cifras del año) + día + mes ] mod 24 )
+     con r = raíz digital. El origen es la medianoche de ese día en Alemania:
+     un instante, el mismo en cualquier lugar. */
+  const MESES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const DIA = 86400000;
+  function raiz(n) { return n === 0 ? 0 : 1 + (n - 1) % 9; }
+  function fertilidad(dia, mes, anio) {
+    const cifras = String(anio).split("").reduce(function (s, c) { return s + Number(c); }, 0);
+    return 1 + (raiz(dia) * raiz(mes) * raiz(cifras) + dia + mes) % 24;
+  }
+  function escribir(ms) {                                   // "JUN.22.2026"
+    const d = new Date(ms);
+    return MESES[d.getUTCMonth()] + "." + d.getUTCDate() + "." + d.getUTCFullYear();
+  }
+  const referencia = Date.UTC(2026, 4, 16);
+  let natal = referencia;
+  while (fertilidad(new Date(natal).getUTCDate(), new Date(natal).getUTCMonth() + 1,
+                    new Date(natal).getUTCFullYear()) !== 5) natal += DIA;
+  const ORIGEN = natal - 2 * 3600 * 1000;                   // Alemania en junio: UTC+2
+
+  /* 4 · MANECILLAS
+     El día natal engendra cinco permutaciones. Cada una es una manecilla:
+     cuenta 1, 2, 3, 4, 5, 1… y da un paso cada 2^((119 − rango) / 5) segundos. */
+  const PASO = elegir(desde(escribir(natal)), 5).map(function (p) { return Math.pow(2, (119 - rango(p)) / 5); });
+  function cifra(i, s) { return ((Math.floor(s / PASO[i]) % 5) + 5) % 5 + 1; }
+  function segundos(ms) { return (ms - ORIGEN) / 1000; }
+
+  /* 5 · OBRAS
+     El título de una obra da su genoma: una permutación. La obra engendra una
+     pieza cada vez que las cuatro manecillas lentas marcan las cifras segunda
+     a quinta del genoma. La primera, que da una vuelta cada seis segundos,
+     pasa por la cifra que falta dentro de ese mismo estado. */
+  function obra(titulo) {
+    const genoma = P120[Math.floor(desde(titulo)() * 120)];
+    const L = rango(genoma);
+
+    /* Tramos de [a, b) en que la manecilla i marca su cifra del genoma. */
+    function* tramos(i, a, b) {
+      let k = Math.floor(a / PASO[i]);
+      while (((k % 5) + 5) % 5 !== genoma[i] - 1) k++;
+      for (; k * PASO[i] < b; k += 5) {
+        const x = Math.max(a, k * PASO[i]), y = Math.min(b, (k + 1) * PASO[i]);
+        if (y - x > 0.002) yield [x, y];                    // menos es redondeo, no estado
+      }
+    }
+    /* Instantes de nacimiento en [a, b), en segundos desde el origen. */
+    function* nacimientos(a, b) {
+      for (const n3 of tramos(2, a, b))
+        for (const n2 of tramos(1, n3[0], n3[1]))
+          for (const n5 of tramos(4, n2[0], n2[1]))
+            for (const n4 of tramos(3, n5[0], n5[1])) yield n4[0];
+    }
+    /* Las piezas que existen en el instante ms. Antes de nacer la primera, las
+       prenatales (n ≤ 0): la estación anterior al origen, calculada hacia atrás
+       con la misma regla. Desde que nace la primera, solo las vivas. */
+    function piezas(ms) {
+      const vivas = Array.from(nacimientos(0, segundos(ms)));
+      const lista = vivas.length ? vivas : Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0));
+      const primera = vivas.length ? 1 : 1 - lista.length;
+      return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
+    }
+    /* Instante del primer nacimiento posterior a ms. */
+    function proxima(ms) {
+      const s = Math.max(0, segundos(ms));
+      for (const t of nacimientos(Math.max(0, s - 5 * PASO[3]), s + 25 * PASO[2]))
+        if (t > s + 0.01) return ORIGEN + t * 1000;
+      return Infinity;
+    }
+    return {
+      titulo: titulo, genoma: genoma, L: L,
+      nacimientos: nacimientos, piezas: piezas, proxima: proxima,
+      phi: function (n) { return 1 + (((L + n) % 24) + 24) % 24; },          // Φ, de 1 a 24
+      semilla: function (n) { return genoma.join(",") + "#" + n; }
+    };
+  }
+
+  /* La fecha de una pieza se escribe en la hora del origen, no en la del
+     aparato: la misma pieza lleva la misma fecha en todas partes. */
+  function fecha(ms) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", year: "numeric", month: "numeric", day: "numeric" })
+      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = Number(x.value); });
+    return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
+  }
+
+  return {
+    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    P120: P120, PASO: PASO,
+    hash: hash, secuencia: secuencia, desde: desde, rango: rango, elegir: elegir,
+    segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
+  };
+})();
+</script>
+<script data-modulo="letra.js">
+/* ══════════════════════════════════════════════════════════════════════
+   LA LETRA
+
+   La composición no se mide en la pantalla. El ancho de cada mayúscula es una
+   constante de la obra (milésimas del cuerpo, Futura Bold) y con ella se
+   calculan las posiciones: son las mismas en cualquier aparato.
+
+   Al dibujar, la letra instalada se ajusta a esa medida: su altura a la de la
+   tabla, y cada letra al centro de su celda. Donde no hay Futura se usa una
+   equivalente, incluida aquí: derivada de Jost* (© The Jost Project Authors,
+   SIL Open Font License 1.1; véase licencias/).
+   ══════════════════════════════════════════════════════════════════════ */
+const LETRA = (function () {
+  "use strict";
+  const ANCHO = {
+    A: 803, B: 694, C: 662, D: 785, E: 573, F: 542, G: 885, H: 829, I: 354,
+    J: 530, K: 808, L: 529, M: 1038, N: 900, O: 934, P: 672, Q: 946, R: 702,
+    S: 646, T: 543, U: 826, V: 787, W: 1129, X: 805, Y: 724, Z: 728
+  };
+  const ENTRE = 60;       // espacio entre letras
+  const CAJA = 1319;      // alto de la caja de un renglón
+  const ALTURA = 754;     // altura de la mayúscula
+  const BASE = 267;       // línea de base, bajo el centro de la caja
+
+  const PILA = 'Futura, "Futura PT", "Dear Mayuscula", sans-serif';
+  const RESERVA = "url(data:font/woff2;base64,d09GMgABAAAAAAbkAAoAAAAADEQAAAaaAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAqOPIp8ATYCJANsCzgABCAFhQgHIBudCRGVo1+D/EjITovujibpN5LRksHjpn8vSS2puFKsDnWFsA5qPhNhKk77RZTMhKO5DUjl4sQjzS2UF59pABx/v9J5uLYfbPei7UQO+Ijmz+a8uKikaIu0AqkQeu+ysATODhtc7xgdljf3OGjEXwRNfU+dhxkYrIIEIsMKfyjB079/ugLcNpIM5BBlTwnQ/qBfwjQAZ0WmYmjMZEFqeZOpgnK56bIN5ZWFtDcSoMgwz2nAxDTnJiCgwBgaNuSMKRzNqVs+ho0JZNwZRoZVhxNjbs5a2jszznusLa6Jlq6YN1pbWdbZ1FrX1XjXcOPGcHW+Gm7+Z5+RqQMDrDVjAyBkY8HNP7HnAKbsvw0BzRcGnC7RTGVBcHz/gwhycYCdZ1hBTOlHXJbPMsju+waU7dcynFm9olgL9j/oZwPZB1ttiDW9FxTznIu10KA2Tn/5/G0dmlgpJKbu6gCugbXWGjti23bFtnuh7air3nGHOpmYscyU8+y8s4Q3cs0tXGublrEhrFmbWqPmxjW3juFGU8PMOXqoRRzkWcRrU2sichszS3qS1bntAabc9z0R05ylZYP5DjXHt2rRdx6QU2+XVR+RG391QHp24CKZeu66/8wFj7qDheJuffIg5I44xdV296mWm+uIrZayWUKzIPmBpxPbeHbseHY4r2olGvV0j66uZdXNXF0N16rpQn/cFoqj27Q27XbEusv24by5VotGnjrd9u/kumP97s+C3K8F9avPzsOTEfNLRkZlVacqsmpGRpQ4C6GqKZE5g4qS4ysqE1vcJBva5rjvfm7vFvxa4a9+mBfzMsS9cprvKPw5Jluq5UWShHyv9ep707ThRVVzZU0d0iUq1R4rQuOqirQRU++p13O0JEh4EffFyDcKl4RC49gjGt3uESN1u6p17KLdsyOKnA4FlqWl7ZOHbidGzN6N23Hr4s7npx3z0HtM8hROCbhVKtomuhOmD5sUj3gnj2yvzcfTn8KVTUnyzoLClJZmaZqiMnnc7prghrJJseW8Xja0NX0pz6cu7+1cJed1K7KaxsZsNOMnYbxMsldywU64KBzKz0apUbghYNgx3Yz6ewWO4fG1Lsq4kGKZ9AoXt8rN5bjPR94STBKePu+PrCWJOoz18DahDAkjnsUaYmOPAy0T3auuVV7rk59hknG95Ir77WGBaYxS3FQvU2S2BlGTEgIFntkeKFSpy/q69MkaTcGMkEWlSlsypH21nFcVLGUZS6w89LqQt1Yv+y4m5juZfp2+dXZKVl9xSVZvvrhVjz/HKBOa1LLk7PrMhJ5M6D+vVYlTknVJ8o7zeSr5svauBcnVNfOSW7qky1Qq+ZKW9nnyqooF8o725CU5CysqLqkrYFH5oPLrXyqnbRTOC9mblwa77PH13esSvHTZ5sap6Yq+gkJF79T0xs3YwY0ZPKqGH5mYIxrkW5AaqU6J9cx/rYgo+SHLr9rDvTTA83rrnzPKXLOKWhPys3tFmbocWUjZTmFu8MOlXgGGoMB/o2Cetyf/Yv7evQ6oNL4riO2ozuoNUPT2BlRnxXYUvLv4tyw5pz05OUf2N+akHDrxtfu1IPdnQV/DVHrv9p3bi7b+4DzcTzgrnHWe7vcDHI0TDGMMH972uU79sPzFkhcf7KZ+7MMb42KXRS5fs1fir4qsLqEmL7opb/g2RXtpMwAABAABeowXdmjtUl9a0vTvAPBbxfHL+Q7TO9Mjpo8OAgENSi76eqCU6aDDO38sxer1Ii8AKZcZdRIF1CrE0w5nnLYH31J6JMaHHKQRZZQjHOlwCjgEGFuYMYDeCRG1+Sx0FLHUxSupWYih/GBBJ6OKdjJ9tHssHQKGMpg+UZ/D136qFxLBrEFh5WExCQSN7QCUTmCL9nQKDEal28AD41y28MJy0CCM1Wx8jIM5ncCbTEqnYEnWpttARLaOtIWUGJg9+6cwPkURUAbXsu3c8HPx9D5rxV/S4u/oxb60con9BxOXCIVa1uNfWjPDDwFqwxkL3pKRkfhVzp6hBh5o7lvSZ+jrp+t+l/uP/6DPicQ+9NeUhIliLsnMm84avVF7ibVnjRoQ3TNMwVzXsu3cEBa7+mrm7RWyG/VpvD8IfylVC++KEGu8IpjaTX/ryZLbrGwtOLmCa9fRVi8UT2+PQ7naMsfjUIVHpLe+6fVh9XAmgrFzxSLbyomI0fTgwbMUt5N7mV60Lc8G0t/lzqNe8r0FHKcoGCj1igzVRnV4Eib+VpSyho+l2VBhpNsXqwUA)";
+  const SVG = "http://www.w3.org/2000/svg";
+
+  /* Ancho de una palabra y alto de su caja, en veces el cuerpo. */
+  function ancho(texto) {
+    let w = -ENTRE;
+    for (const c of texto) w += ANCHO[c] + ENTRE;
+    return w / 1000;
+  }
+
+  /* La letra instalada: su altura y sus avances reales, medidos una vez. */
+  let real = null;
+  function medir() {
+    const c = document.createElement("canvas").getContext("2d");
+    c.font = "700 1000px " + PILA;
+    const k = ALTURA / (c.measureText("H").actualBoundingBoxAscent || ALTURA);
+    real = { k: k, avance: {} };
+    for (const l in ANCHO) real.avance[l] = c.measureText(l).width * k;
+  }
+
+  /* Escribe una palabra en mayúsculas con el centro de su caja en (cx, cy). */
+  function escribir(svg, texto, cx, cy, cuerpo) {
+    if (!real) medir();
+    let x = -ancho(texto) * 500;
+    const xs = [];
+    for (const c of texto) {
+      xs.push((cx + (x + (ANCHO[c] - real.avance[c]) / 2) * cuerpo / 1000).toFixed(3));
+      x += ANCHO[c] + ENTRE;
+    }
+    const t = document.createElementNS(SVG, "text");
+    t.setAttribute("x", xs.join(" "));
+    t.setAttribute("y", (cy + BASE * cuerpo / 1000).toFixed(3));
+    t.setAttribute("font-family", PILA);
+    t.setAttribute("font-weight", "700");
+    t.setAttribute("font-size", (cuerpo * real.k).toFixed(3));
+    t.setAttribute("fill", "#000000");
+    t.textContent = texto;
+    svg.appendChild(t);
+    return t;
+  }
+
+  /* La reserva se carga desde el propio archivo; al estar lista, se redibuja. */
+  function alEstarLista(redibujar) {
+    if (typeof FontFace === "undefined") return;
+    new FontFace("Dear Mayuscula", RESERVA, { weight: "700" }).load().then(function (f) {
+      document.fonts.add(f);
+      real = null;
+      redibujar();
+    }, function () {});
+  }
+
+  return { ancho: ancho, alto: CAJA / 1000, escribir: escribir, alEstarLista: alEstarLista, PILA: PILA, RESERVA: RESERVA };
+})();
+</script>
+<script data-modulo="pantalla.js">
+/* ══════════════════════════════════════════════════════════════════════
+   LA PANTALLA
+
+   Pantalla completa y puntero: lo único que comparten las seis obras.
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  const d = document, raiz = d.documentElement;
+
+  /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
+     iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
+  if (d.fullscreenEnabled || d.webkitFullscreenEnabled) {
+    const activa = function () { return d.fullscreenElement || d.webkitFullscreenElement; };
+    const b = d.createElement("button");
+    b.id = "pantalla"; b.type = "button"; b.setAttribute("aria-label", "fullscreen");
+    b.innerHTML = '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor"><path d="M.5 4V.5H4M9 .5h3.5V4M12.5 9v3.5H9M4 12.5H.5V9"/></svg>';
+    b.addEventListener("click", function () {
+      if (activa()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else (raiz.requestFullscreen || raiz.webkitRequestFullscreen).call(raiz);
+    });
+    d.body.appendChild(b);
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) {
+      d.addEventListener(e, function () { raiz.classList.toggle("sola", !!activa()); });
+    });
+  }
+
+  /* ── Puntero ── Donde la obra lleva el suyo (#punto), lo sigue. Desaparece tras
+     tres segundos quieto y al salir de la ventana: nada queda encima de la obra. */
+  const punto = d.getElementById("punto");
+  let reposo = 0;
+  function ocultar() { raiz.classList.add("quieto"); }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+    raiz.classList.remove("quieto");
+    clearTimeout(reposo);
+    reposo = setTimeout(ocultar, 3000);
+  });
+  raiz.addEventListener("mouseleave", ocultar);
+  if (punto) ocultar();
+
+  /* Un botón pulsado con el puntero no se queda marcado. */
+  d.addEventListener("click", function (e) { if (e.detail && d.activeElement && d.activeElement.tagName === "BUTTON") d.activeElement.blur(); });
+})();
+</script>
+<script data-modulo="umbral.js">
+/* ══════════════════════════════════════════════════════════════════════
+   EL UMBRAL
+
+   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, el
+   título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
+   adelante, nada.
+   ══════════════════════════════════════════════════════════════════════ */
+function UMBRAL(obra) {
+  "use strict";
+  const reloj = obra.reloj;
+  function crear(tipo, id, contenido, atributos) {
+    const e = document.createElement(tipo);
+    e.id = id;
+    e.innerHTML = contenido;
+    Object.assign(e, atributos || {});
+    document.body.appendChild(e);
+    return e;
+  }
+
+  const titulo = crear("header", "titulo", "");
+  crear("a", "serie", "Dear: Architectures", { href: "index.html" });
+  const flechas = crear("nav", "flechas",
+    '<button type="button" aria-label="previous piece">&#8249;</button>' +
+    '<button type="button" aria-label="next piece">&#8250;</button>');
+  const atras = flechas.children[0], adelante = flechas.children[1];
+
+  /* ── Qué pieza se ve ── Se entra siempre en la vigente. */
+  let piezas = reloj.piezas(Date.now());
+  let proxima = reloj.proxima(Date.now());
+  let aqui = piezas.length - 1;
+
+  function marcar() {
+    const p = piezas[aqui];
+    titulo.textContent = document.title = obra.titulo + " — piece " + p.n +
+      (p.n <= 0 ? " (prenatal)" : "") + " · " + RELOJ.fecha(p.ms).texto;
+    atras.classList.toggle("fin", aqui === 0);
+    adelante.classList.toggle("fin", aqui === piezas.length - 1);
+  }
+  function ver(i) {
+    aqui = Math.max(0, Math.min(piezas.length - 1, i));
+    marcar();
+    obra.mostrar(piezas[aqui], piezas[aqui + 1] || null);
+  }
+  function mover(d) { if (piezas[aqui + d]) ver(aqui + d); }
+
+  atras.addEventListener("click", function () { mover(-1); });
+  adelante.addEventListener("click", function () { mover(1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
+    mover(e.key === "ArrowRight" ? 1 : -1);
+  });
+
+  /* ── Nacimientos con la página abierta ── Quien mira la última pieza pasa a la
+     nueva; quien recorre las anteriores no se mueve. */
+  setInterval(function () {
+    if (Date.now() < proxima + 20) return;
+    const n = piezas[aqui].n, enLaUltima = aqui === piezas.length - 1;
+    piezas = reloj.piezas(Date.now());
+    proxima = reloj.proxima(Date.now());
+    const i = piezas.findIndex(function (p) { return p.n === n; });
+    if (enLaUltima || i < 0) ver(piezas.length - 1);
+    else { aqui = i; marcar(); }
+  }, 1000);
+
+  ver(aqui);
+  return { ver: ver, mover: mover, redibujar: function () { ver(aqui); }, pieza: function () { return piezas[aqui]; } };
+}
+</script>
+<script data-modulo="lamina.js">
+/* ══════════════════════════════════════════════════════════════════════
+   LA LÁMINA
+
+   El panel de la obra ("Show UI") y su copia en papel: A3 vertical, una
+   versión con leyenda y otra sin ella.
+   ══════════════════════════════════════════════════════════════════════ */
+function LAMINA(obra) {
+  "use strict";
+  const SVG = "http://www.w3.org/2000/svg";
+  const boton = document.createElement("button");
+  boton.id = "mostrar"; boton.type = "button"; boton.textContent = "Show UI";
+  const panel = document.createElement("aside");
+  panel.id = "panel";
+  panel.innerHTML = '<h2></h2><button type="button">export A3 (PNG)</button><details><summary>structure</summary><dl></dl></details>';
+  panel.querySelector("h2").textContent = obra.titulo;
+  document.body.append(boton, panel);
+  boton.addEventListener("click", function () {
+    boton.textContent = document.body.classList.toggle("ui") ? "Hide UI" : "Show UI";
+  });
+
+  /* Los datos de la pieza: nada que la obra no use. */
+  function datos(pares) {
+    const dl = panel.querySelector("dl");
+    dl.textContent = "";
+    pares.forEach(function (par) {
+      const dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = par[0]; dd.textContent = par[1];
+      dl.append(dt, dd);
+    });
+  }
+
+  /* Un lienzo del tamaño pedido, o nada si el aparato no lo admite: iOS no pasa
+     de 16,7 millones de píxeles y, por encima, devuelve el lienzo vacío. */
+  function lienzo(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    try {
+      const x = c.getContext("2d");
+      x.fillStyle = "#ffffff";
+      x.fillRect(0, 0, w, h);
+      if (x.getImageData(w - 1, h - 1, 1, 1).data[3] === 255) return c;
+    } catch (e) {}
+    c.width = c.height = 1;
+    return null;
+  }
+  function copiar(conLeyenda) {
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 2970 4200");
+    const letra = document.createElementNS(SVG, "style");
+    letra.textContent = '@font-face{font-family:"Dear Mayuscula";font-weight:700;src:' + LETRA.RESERVA + "}";
+    svg.appendChild(letra);
+    obra.lamina(svg, conLeyenda);
+    let c = null;
+    for (const ppp of [600, 400, 290]) {                    // puntos por pulgada
+      c = lienzo(Math.round(297 / 25.4 * ppp), Math.round(420 / 25.4 * ppp));
+      if (c) break;
+    }
+    if (!c) return Promise.resolve();
+    svg.setAttribute("width", c.width);
+    svg.setAttribute("height", c.height);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" }));
+    return new Promise(function (listo) {
+      const img = new Image();
+      img.onload = function () {
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(b);
+          a.download = obra.titulo.toLowerCase().replace(": ", "_") + "_" + obra.numero() + (conLeyenda ? "_titled" : "") + ".png";
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+          listo();
+        }, "image/png");
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); listo(); };
+      img.src = url;
+    });
+  }
+  /* El título de la lámina: la obra y la semilla con que se regenera la pieza. */
+  function leyenda(svg, texto, x, y, cuerpo, ancla) {
+    const t = document.createElementNS(SVG, "text");
+    t.setAttribute("x", x); t.setAttribute("y", y);
+    t.setAttribute("text-anchor", ancla);
+    t.setAttribute("font-family", 'Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif');
+    t.setAttribute("font-size", cuerpo);
+    t.setAttribute("letter-spacing", (cuerpo * 0.12).toFixed(2));
+    t.textContent = texto;
+    svg.appendChild(t);
+  }
+  const exportar = panel.querySelector("button");
+  exportar.addEventListener("click", function () {
+    exportar.disabled = true;
+    copiar(true).then(function () { return new Promise(function (r) { setTimeout(r, 350); }); })
+      .then(function () { return copiar(false); })
+      .then(function () { exportar.disabled = false; });
+  });
+  return { datos: datos, leyenda: leyenda };
+}
+</script>
+<script id="obra">
+/* ══════════════════════════════════════════════════════════════════════
+   DEAR: LETTERS — una arquitectura para las letras
+
+   Treinta y seis columnas en los cruces de la retícula y, entre ellas, letras.
+   No hay línea, ni dirección de lectura, ni vecina que complete un sentido:
+   queda la forma de cada letra.
+
+   Letra es a palabra lo que columna es a muro: la unidad mínima del lenguaje
+   sobre la unidad mínima del soporte. El alfabeto no se gasta: cada pieza
+   dispone otra vez de las veintiséis.
+   ══════════════════════════════════════════════════════════════════════ */
+const OBRA = (function () {
+  "use strict";
+  const reloj = RELOJ.obra("Dear: Letters");
+
+  /* ── LAS LETRAS ── La semilla de la pieza baraja el alfabeto; se toman las
+     Φ(n) primeras. Ninguna se repite dentro de una pieza. */
+  function letras(n) {
+    const sec = RELOJ.desde("shuffle:" + reloj.semilla(n)), a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    for (let i = 25; i > 0; i--) {
+      const j = Math.floor(sec() * (i + 1)), x = a[i];
+      a[i] = a[j]; a[j] = x;
+    }
+    return a.slice(0, reloj.phi(n));
+  }
+
+  /* ── LAS COLUMNAS ── En los 36 cruces de la retícula de 5 × 5. Su diámetro es el
+     grosor del muro de Words: el muro, reducido a sus extremos. */
+  const LADO = 1200, X0 = 200, X1 = X0 + LADO, RADIO = LADO * 0.027 / 2;
+  const COLUMNAS = [];
+  for (let f = 0; f <= 5; f++) for (let c = 0; c <= 5; c++) COLUMNAS.push({ x: X0 + c * LADO / 5, y: X0 + f * LADO / 5 });
+
+  /* ── LA COLOCACIÓN ── Cada letra tiene una caja y prueba posiciones, una tras
+     otra, hasta que la caja no toca ninguna columna ni ninguna letra ya puesta.
+     La distancia entre letras puede reducirse; la distancia a la columna, no. Si
+     alguna no encuentra lugar, la colocación entera se descarta y se repite con
+     una variación de la semilla. */
+  const CUERPO = LADO * 0.045, MARGEN = LADO * 0.06, AIRE = CUERPO * 0.45, HOLGURA = CUERPO * 0.10;
+  const ANILLO = RADIO + CUERPO * 0.20;
+  const A = X0 + MARGEN, B = X1 - MARGEN;
+  function tocan(p, q, aire) {
+    return !(p.x + p.w / 2 + aire < q.x - q.w / 2 || q.x + q.w / 2 + aire < p.x - p.w / 2 ||
+             p.y + p.h / 2 + aire < q.y - q.h / 2 || q.y + q.h / 2 + aire < p.y - p.h / 2);
+  }
+  function tocaColumna(p) {
+    return COLUMNAS.some(function (c) {
+      const dx = Math.max(p.x - p.w / 2, Math.min(c.x, p.x + p.w / 2)) - c.x;
+      const dy = Math.max(p.y - p.h / 2, Math.min(c.y, p.y + p.h / 2)) - c.y;
+      return dx * dx + dy * dy < ANILLO * ANILLO;
+    });
+  }
+  function colocar(semilla, textos) {
+    const puestas = [];
+    for (let i = 0; i < textos.length; i++) {
+      const w = LETRA.ancho(textos[i]) * CUERPO + HOLGURA, h = LETRA.alto * CUERPO + HOLGURA;
+      const probar = function (clave, aire) {
+        const sec = RELOJ.desde(semilla + ":" + i + clave);
+        const c = { texto: textos[i], x: A + w / 2 + sec() * (B - A - w), y: A + h / 2 + sec() * (B - A - h), w: w, h: h };
+        return tocaColumna(c) || puestas.some(function (q) { return tocan(c, q, aire); }) ? null : c;
+      };
+      let c = null;
+      for (let k = 0; k < 800 && !c; k++) c = probar(":" + k, AIRE);
+      for (let r = 7; r >= 0 && !c; r--)                    // el aire entre letras se reduce por décimas
+        for (let k = 0; k < 200 && !c; k++) c = probar(":relax:" + (r / 10).toFixed(1) + ":" + k, AIRE * r / 10);
+      if (!c) return null;
+      puestas.push(c);
+    }
+    return puestas;
+  }
+  function pieza(n) {
+    const semilla = reloj.semilla(n), textos = letras(n);
+    let puestas = null;
+    for (let v = 0; !puestas; v++) puestas = colocar(v ? semilla + ":v=" + v : semilla, textos);
+    return { n: n, semilla: semilla, letras: puestas };
+  }
+
+  /* ── EL DIBUJO ── */
+  function dibujar(svg, p) {
+    svg.textContent = "";
+    COLUMNAS.forEach(function (c) {
+      const o = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      o.setAttribute("cx", c.x); o.setAttribute("cy", c.y); o.setAttribute("r", RADIO); o.setAttribute("fill", "#000000");
+      svg.appendChild(o);
+    });
+    p.letras.forEach(function (c) { LETRA.escribir(svg, c.texto, c.x, c.y, CUERPO); });
+  }
+
+  return { titulo: "Dear: Letters", reloj: reloj, letras: letras, pieza: pieza, dibujar: dibujar };
+})();
+</script>
+<script id="pagina">
+(function () {
+  "use strict";
+  const plan = document.getElementById("plan");
+  let actual = null;
+  const lamina = LAMINA({
+    titulo: OBRA.titulo,
+    numero: function () { return actual.n; },
+    lamina: function (svg, conLeyenda) {                    // el campo, al 86 % del ancho de la hoja
+      const g = document.createElementNS(svg.namespaceURI, "svg"), lado = 2970 * 0.86;
+      g.setAttribute("viewBox", "0 0 1600 1600");
+      g.setAttribute("x", (2970 - lado) / 2); g.setAttribute("y", (4200 - lado) / 2);
+      g.setAttribute("width", lado); g.setAttribute("height", lado);
+      OBRA.dibujar(g, actual);
+      svg.appendChild(g);
+      if (conLeyenda) lamina.leyenda(svg, "DEAR: LETTERS — " + actual.semilla, 1485, (4200 - lado) / 2 + 90 * lado / 1600, 41, "middle");
+    }
+  });
+  const umbral = UMBRAL({
+    titulo: OBRA.titulo, reloj: OBRA.reloj,
+    mostrar: function (p, siguiente) {
+      actual = OBRA.pieza(p.n);
+      OBRA.dibujar(plan, actual);
+      lamina.datos([
+        ["piece", p.n], ["opened", RELOJ.fecha(p.ms).texto], ["until", siguiente ? RELOJ.fecha(siguiente.ms).texto : "now"],
+        ["seed", actual.semilla], ["letters", actual.letras.length],
+        ["set", actual.letras.map(function (c) { return c.texto; }).join(" ")]
+      ]);
+    }
+  });
+  LETRA.alEstarLista(umbral.redibujar);
 })();
 </script>
 </body>

@@ -1,2466 +1,854 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Dear: Thoughts</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- iOS: al guardar en la pantalla de inicio, abrir sin barra de
-       Safari (modo app, pantalla completa real). En iPad/iPhone esta
-       es la vía fiable de pantalla completa, ya que Safari restringe
-       la Fullscreen API estándar. -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="mobile-web-app-capable" content="yes">
-  <!-- Three .js + OrbitControls (una sola vez) -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
- 
-  <style>
-  body {
-    margin: 0;
-    overflow: hidden;
-    background: #ffffff;
-    font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-    font-weight: 400;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    cursor: none;
-  }
-  #customCursor {
-    position: fixed;
-    width: 12px; height: 12px;
-    border-radius: 50%;
-    background: #000;
-    pointer-events: none; z-index: 300;
-    transform: translate(-50%, -50%);
-  }
-  button{
-    cursor:none;
-    border:none;
-    border-radius:4px;
-    padding:8px 12px;
-    font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-    font-weight: 400;
-    font-size:12px;
-    letter-spacing: 0.06em;
-    z-index:250;
-    background:rgba(255,255,255,0.12);
-    transition:background 0.2s;
-  }
-  button:hover{
-    background:rgba(255,255,255,0.20);
-  }
- 
-  #permNextButton{
-    position:fixed;
-    z-index:260;
-    right:10px;
-    bottom:48px;
-    border:none;
-    border-radius:4px;
-    padding:8px 12px;
-    font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-    font-weight: 400;
-    font-size:12px;
-    letter-spacing: 0.06em;
-    background:rgba(255,255,255,0.12);
-    cursor:none;
-    display:none;
-    transition:background .2s;
-  }
-  #permNextButton:hover{
-    background:rgba(255,255,255,0.20);
-  }
- 
-  /* Botón de pantalla completa: mismo lenguaje visual que el 120,
-     visible siempre, anclado abajo-derecha. El botón 120 (efímero,
-     solo con UI oculta) se coloca encima de él. */
-  #fullscreenButton{
-    position:fixed;
-    z-index:260;
-    right:10px;
-    bottom:10px;
-    border:none;
-    border-radius:4px;
-    padding:8px 12px;
-    font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-    font-weight: 400;
-    font-size:12px;
-    letter-spacing: 0.06em;
-    background:rgba(255,255,255,0.12);
-    color:inherit;
-    cursor:none;
-    transition:background .2s;
-  }
-  #fullscreenButton:hover{
-    background:rgba(255,255,255,0.20);
-  }
- 
-  /* === Main UI layout === */
-  #toggleTextButton {
-    position:fixed; left:10px; bottom:10px;
-    background:transparent;
-    border-radius:0;
-    padding:8px 4px;
-    font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-    font-weight:400;
-    font-size:10px;
-    letter-spacing:0.18em;
-    color:rgba(0,0,0,0.55);
-    transition:color 0.2s;
-  }
-  #toggleTextButton:hover { background:transparent; color:#111111; }
-  #saveImageButton      { position:fixed; right:10px; bottom:50px;   }   /* Save Image (A2) */
-  #uploadConfigButton   { position:fixed; right:10px; bottom:90px;   }   /* Load JSON */
-  #exportEmbedButton    { position:fixed; right:10px; bottom:130px;  }   /* Save JSON */
- 
-  #saveImageButton { background:rgba(255,255,255,0.2); }
- 
- 
-  #controls {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 100;
-    padding: 10px;
-    border-radius: 5px;
-    background: rgba(255,255,255,0.12);
-    max-width: 350px;
- 
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
- 
-    max-height: 60vh;
-  }
- 
-  #controls::-webkit-scrollbar { width: 10px; }
-  #controls::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 8px; }
-  #controls::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); }
-  details {
-    margin-bottom: 10px;
-    background: rgba(255,255,255,0.06);
-  }
-  details summary { font-weight: 400; cursor: pointer; }
-  details summary:hover { color: #333; }
-  select, input[type="range"], input[type="color"] { cursor: none; width: 100%; }
-  #permutationList { width: 100%; height: 100px; }
- 
- 
-  /* === Information button & panel === */
-  #frontWallButton{
-    position:fixed; left:10px; bottom:50px; z-index:260;
-  }
-  #xrayButton{
-    position:fixed; left:10px; bottom:90px; z-index:260;
-  }
- 
-#permOverrideList .permOverrideRow{
-  margin: 8px 0 10px;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dear: Thoughts</title>
+<meta name="description" content="Una arquitectura para los pensamientos">
+<meta property="og:title" content="Dear: Thoughts">
+<meta property="og:description" content="Una arquitectura para los pensamientos">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style data-modulo="pantalla.css">
+/* ── LA PANTALLA ── */
+:root { --tinta: 0,0,0; }
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#pantalla {
+  position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
+  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s; -webkit-tap-highlight-color: transparent;
 }
-#permOverrideList .permOverrideLabel{
-  font-size: 11px;
-  opacity: .85;
-  margin-bottom: 4px;
+#pantalla svg { display: block; width: 13px; height: 13px; }
+#punto {
+  position: fixed; z-index: 300; width: 7px; height: 7px; border-radius: 50%;
+  background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
-#permOverrideList .permOverrideControls{
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.quieto #punto, .sola #pantalla { display: none !important; }
+.quieto, .quieto * { cursor: none !important; }
+@media (hover: none), (pointer: coarse) { #punto { display: none; } }
+@media (hover: hover) { #pantalla:hover { color: rgba(var(--tinta), .8); } }
+</style>
+<style data-modulo="umbral.css">
+/* ── EL UMBRAL ── lo que rodea a la obra y no es la obra ── */
+#mostrar, #titulo {
+  position: fixed; z-index: 260;
+  font: 400 10px/1 Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
+  letter-spacing: .18em;
 }
-#permOverrideList .permOverrideControls input[type="color"]{
-  width: 100% !important;     /* pisa tu regla global */
-  height: 26px;
-  padding: 0;
-  border: 1px solid rgba(0,0,0,0.25);
-  border-radius: 3px;
-  background: transparent;
+#mostrar, #flechas button {
+  border: 0; border-radius: 0; background: transparent; cursor: pointer; transition: color .2s;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
 }
-#permOverrideList .permOverrideControls button{
-  width: auto;
-  padding: 6px 10px;
-  font-size: 11px;
+#mostrar { top: 10px; left: 12px; padding: 8px 4px; color: rgba(var(--tinta), .55); }
+#titulo {
+  top: 16px; left: 0; right: 0; line-height: 1.4; text-align: center;
+  color: rgba(var(--tinta), .32); pointer-events: none; user-select: none; -webkit-user-select: none;
 }
- 
-  /* === Título de la pieza (estilo unificado con las demás Dear:) === */
-  #pieceTitle {
-    position: fixed;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    text-align: center;
-    z-index: 200;
-    pointer-events: none;
-    user-select: none;
-    font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-    font-weight: 400;
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    color: rgba(0,0,0,0.32);
-  }
-  </style>
+#serie {
+  position: fixed; z-index: 260; top: 14px; right: 16px;
+  font: 13px Georgia, serif; letter-spacing: .12em; text-decoration: none; color: rgba(var(--tinta), .4);
+}
+#flechas { position: fixed; z-index: 260; left: 8px; bottom: 6px; display: flex; gap: 6px; }
+#flechas button { padding: 10px; font: 24px/1 Georgia, serif; color: rgba(var(--tinta), .35); }
+#flechas button.fin { color: rgba(var(--tinta), .12); }
+@media (hover: hover) { #mostrar:hover, #serie:hover, #flechas button:not(.fin):hover { color: rgba(var(--tinta), .8); } }
+/* El título y el enlace a la serie solo aparecen con el panel abierto. */
+body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
+/* En pantalla completa, solo la obra. */
+.sola #mostrar, .sola #titulo, .sola #serie, .sola #flechas { display: none !important; }
+/* En el teléfono el título baja a su propia línea y puede partirse en dos. */
+@media (max-width: 820px) { #titulo { top: 44px; left: 16px; right: 16px; line-height: 1.8; } }
+</style>
+<style>
+/* ── El panel y los botones ── un solo color para todos los textos: el que se lee sobre el fondo ── */
+body { cursor: none; }
+body, button, select, input { font: 400 12px/1.3 Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif; letter-spacing: .06em; }
+#lienzo { position: fixed; inset: 0; display: block; }
+#punto { width: 12px; height: 12px; }
+button { cursor: none !important; }
+#lecturas, .ficha, #panel button {
+  border: 0; border-radius: 4px; padding: 8px 12px;
+  color: rgba(var(--tinta), .7); background: rgba(255,255,255,.12); transition: background .2s;
+}
+#lecturas:hover, .ficha:hover, #panel button:hover { background: rgba(255,255,255,.24); }
+#lecturas { position: fixed; z-index: 260; top: 10px; right: 12px; color: rgba(var(--tinta), .55); font-size: 10px; letter-spacing: .18em; }
+.ui #lecturas { display: none; }
+.ficha { position: fixed; z-index: 260; display: none; }
+#panel {
+  position: fixed; z-index: 250; top: 40px; left: 10px; display: none;
+  width: 290px; max-width: calc(100vw - 20px); max-height: calc(100vh - 190px); overflow: hidden auto;
+  padding: 10px; border-radius: 5px; color: rgba(var(--tinta), .7); background: rgba(255,255,255,.12);
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+@media (max-width: 820px) { #panel { top: 90px; max-height: calc(100vh - 250px); } }
+.ui #panel, .ui .ficha { display: block; }
+.sola #panel, .sola .ficha, .sola #lecturas { display: none; }
+#panel details { margin-bottom: 8px; padding: 4px 6px; background: rgba(255,255,255,.06); }
+#panel summary { cursor: none; }
+#panel details > :not(summary) { margin-top: 6px; }
+#panel select, #panel input { width: 100%; cursor: none; }
+#panel input[type="color"] { height: 26px; padding: 0; border: 1px solid rgba(0,0,0,.25); border-radius: 3px; background: transparent; }
+#permutaciones { height: 110px; }
+.color { margin: 8px 0; }
+.color span { display: block; margin-bottom: 4px; font-size: 11px; }
+.color div { display: flex; gap: 8px; }
+.color button { padding: 6px 10px !important; font-size: 11px; }
+.color button:disabled { opacity: .35; }
+</style>
 </head>
 <body>
-  <div id="customCursor"></div>
- 
-  <!-- Título de la pieza con la fecha del ciclo activo (estilo Kawara) -->
-  <div id="pieceTitle">Dear: Thoughts</div>
- 
-  <!-- Botón 120: recorre los 120 fenotipos (reorganizaciones de
-       atributos) de la misma arquitectura genotípica del día. -->
-  <button id="fullscreenButton" onclick="toggleFullscreen()">⛶</button>
-  <button id="permNextButton" onclick="nextPerm120()">120</button>
- 
-  <input type="file" id="json-upload" accept=".json" style="display:none;" />
- 
-  <button id="toggleTextButton"   onclick="toggleTexts()">Hide UI</button>
-  <button id="uploadConfigButton" onclick="document.getElementById('json-upload').click()">Load JSON</button>
-  <button id="saveImageButton"    onclick="saveImage()">Save Image (A2)</button>
-  <button id="exportEmbedButton"  onclick="exportEmbed()">Save JSON</button>
- 
- 
-  <button id="frontWallButton" onclick="toggleFrontWall()">Show Front Wall</button>
-  <button id="xrayButton" onclick="toggleXRay()">X-Ray: Off</button>
- 
- 
- 
- 
-  <div id="controls">
-  
- 
-  <details open>
-    <summary>Dear: Thoughts</summary>
-    <div style="margin-top:6px;">
-      <label for="dateInput" style="display:block;margin-bottom:4px;opacity:.7;">date</label>
-      <input id="dateInput" type="date" style="width:100%;margin-bottom:6px;">
-      <button id="todayButton" onclick="goToToday()" style="width:100%;">today</button>
-    </div>
-  </details>
- 
-  <div id="manualControls">
-    <details>
-      <summary>Select Permutations</summary>
-      <select id="permutationList" multiple></select>
-      <button onclick="refreshAll({rebuild:true})">Render</button>
-    </details>
-  </div>
- 
- 
-  <details>
-  <summary>Manual Colors (override)</summary>
- 
-  <div id="permOverrideList" style="margin-top:6px;"></div>
- 
-  <div id="chromaModeStatus" style="margin-top:6px;opacity:.85;">
-    Chroma: canonical
-  </div>
- 
-  <button id="btnResetAll" style="margin-top:6px;" onclick="resetAllColours()">
-    Return to canonical (clear overrides)
-  </button>
-</details>
- 
-  <details>
-    <summary>Background</summary>
-    <input type="color" id="bgColor" value="#ffffff">
-    <button onclick="updateBackground()">Apply Background</button>
-  </details>
- 
-  <details>
-    <summary>Cube Walls Color</summary>
-    <input type="color" id="cubeColor" value="#808080">
-    <button onclick="updateCubeColor()">Apply Cube Walls</button>
-  </details>
- 
+<canvas id="lienzo"></canvas>
+<div id="punto"></div>
+
+<button id="mostrar" type="button">Show UI</button>
+<button id="lecturas" type="button" aria-label="next of the 120 readings">120</button>
+
+<button class="ficha" id="rayos" type="button" style="left:10px;bottom:90px">X-Ray: Off</button>
+<button class="ficha" id="marco" type="button" style="left:10px;bottom:52px">Show Front Wall</button>
+<button class="ficha" id="guardarJson" type="button" style="right:10px;bottom:128px">Save JSON</button>
+<button class="ficha" id="abrirJson" type="button" style="right:10px;bottom:90px">Load JSON</button>
+<button class="ficha" id="guardar" type="button" style="right:10px;bottom:52px">Save Image (A2)</button>
+<input id="archivo" type="file" accept=".json" hidden>
+
+<div id="panel">
   <details>
     <summary>Attributes Reorganization</summary>
-    <select id="attrMapping"></select>
-    <button onclick="updateMapping()">Apply</button>
+    <select id="lectura"></select>
   </details>
- 
   <details>
     <summary>Standard Views</summary>
-    <select id="standardView">
-      <option value="isometric">Isometric</option>
-      <option value="top">Top</option>
-      <option value="front" selected>Front</option>
-      <option value="side">Side</option>
-      <option value="diagonal">Opposite diagonal</option>
+    <select id="vista">
+      <option value="front">Front</option><option value="isometric">Isometric</option><option value="top">Top</option>
+      <option value="side">Side</option><option value="diagonal">Opposite diagonal</option>
     </select>
-    <button onclick="applyStandardView()">Apply View</button>
+    <button id="cerca" type="button">Zoom In</button> <button id="lejos" type="button">Zoom Out</button>
   </details>
- 
   <details>
-    <summary>Zoom Controls</summary>
-    <button onclick="zoomIn()">Zoom In</button>
-    <button onclick="zoomOut()">Zoom Out</button>
+    <summary>Motion</summary>
+    <button id="pausa" type="button">Pause</button>
   </details>
- 
   <details>
-    <summary>Motion Controls</summary>
-    <button onclick="togglePause()">Pause Motion</button>
-    <button onclick="resetMovement()">Reset Motion</button>
+    <summary>Select Permutations</summary>
+    <select id="permutaciones" multiple></select>
+    <button id="componer" type="button">Render</button>
+  </details>
+  <details>
+    <summary>Manual Colors (override)</summary>
+    <div id="modo">Chroma: canonical</div>
+    <div id="colores"></div>
+    <button id="canonico" type="button">Return to canonical (clear overrides)</button>
   </details>
 </div>
- 
- 
-<script>
-document.getElementById('json-upload').addEventListener('change', function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
- 
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const config = JSON.parse(e.target.result);
- 
-      // Permutations
-      if (config.perms && Array.isArray(config.perms)) {
-        const sel = document.getElementById('permutationList');
-        Array.from(sel.options).forEach(o => o.selected = config.perms.includes(o.value));
-      }
- 
-      // Mapping
-      if (config.mapping) {
-        const v = [config.mapping.forma, config.mapping.color, config.mapping.x, config.mapping.y, config.mapping.z];
-        document.getElementById('attrMapping').value = v.join(',');
-        attributeMapping = [v[0], v[1], v[2], v[3], v[4], attributeMapping[5], attributeMapping[6]];
-      }
- 
-      // Chroma mode + overrides con fallback a formatos legacy
-permOverride = {};
-bgOverride = null;
-cubeOverride = null;
- 
-if (config.overrides && typeof config.overrides === 'object') {
-  // Nuevo: overrides.perms (por permStr)
-  const permsOv = (config.overrides.perms && typeof config.overrides.perms === 'object')
-    ? config.overrides.perms
-    : {};
- 
-  Object.entries(permsOv).forEach(([ps, c]) => {
-    const h = normHex6(c);
-    if (h) permOverride[ps] = h;
-  });
- 
-  // Legacy dentro de overrides: overrides.channels (1..5)
-  const ch = (config.overrides.channels && typeof config.overrides.channels === 'object')
-    ? config.overrides.channels
-    : null;
- 
-  if (ch) {
-    const channelMap = {};
-    Object.entries(ch).forEach(([i, c]) => {
-      const k = Number(i);
-      const h = normHex6(c);
-      if (k>=1 && k<=5 && h) channelMap[k] = h;
-    });
-    applyChannelOverridesToSelected(channelMap);
-  }
- 
-  bgOverride   = normHex6(config.overrides.bg)   || null;
-  cubeOverride = normHex6(config.overrides.cube) || null;
-} else {
-  // Legacy: config.colors (puede ser 1..5 o { "1,2,3,4,5": "#rrggbb" })
-  if (config.colors && typeof config.colors === 'object') {
-    const keys = Object.keys(config.colors);
-    const looksLikePermMap = keys.some(k => k.includes(','));
- 
-    if (looksLikePermMap) {
-      Object.entries(config.colors).forEach(([ps, c]) => {
-        const h = normHex6(c);
-        if (h) permOverride[ps] = h;
-      });
-    } else {
-      const channelMap = {};
-      Object.entries(config.colors).forEach(([i, c]) => {
-        const k = Number(i);
-        const h = normHex6(c);
-        if (k>=1 && k<=5 && h) channelMap[k] = h;
-      });
-      applyChannelOverridesToSelected(channelMap);
+
+<script data-modulo="reloj.js">
+/* ══════════════════════════════════════════════════════════════════════
+   EL RELOJ DE DEAR:
+
+   Hay un solo reloj. Cada página de la serie lleva una copia idéntica de
+   este módulo (fuente/reloj.js); tests/ comprueba que ninguna se aparta.
+   ══════════════════════════════════════════════════════════════════════ */
+const RELOJ = (function () {
+  "use strict";
+
+  /* 1 · MOTOR
+     Un texto da un número (FNV-1a) y el número, una secuencia (mulberry32).
+     No hay azar: el mismo texto da siempre la misma secuencia. */
+  function hash(texto) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 16777619);
     }
+    return h >>> 0;
   }
- 
-  bgOverride   = normHex6(config.bg)   || null;
-  cubeOverride = normHex6(config.cube) || null;
-}
- 
-// Modo explícito si viene; si no, inferimos
-if (typeof config.chroma_mode === 'string') {
-  setChromaMode(config.chroma_mode.toUpperCase() === 'HABITATED' ? 'HABITATED' : 'CANONICAL');
-} else {
-  setChromaMode(hasOverrides() ? 'HABITATED' : 'CANONICAL');
-}
- 
-      // Scene invariants (optional)
-      if (typeof config.sceneSeed === 'number') {
-        sceneSeed = config.sceneSeed;
-      }
-      if (typeof config.S_global === 'number') {
-        S_global = config.S_global;
-      }
- 
-      // View
-      const view = config.view || "front";
-      document.getElementById('standardView').value = view;
- 
-      // Rebuild
-      refreshAll({rebuild:true});
-      applyStandardView();
- 
-      alert('JSON loaded successfully');
-    } catch (err) {
-      alert('Error loading JSON: ' + err.message);
-    }
-  };
-  reader.readAsText(file);
-});
-</script>
- 
- 
-  <!-- (eliminados: copias duplicadas de Three, OrbitControls y Ethers) -->
-  <script>
-    // ------------- JS principal -------------
- 
-    // === Variables globales ===
-    let scene, camera, renderer, controls, raycaster, mouse;
-    let cubeUniverse, permutationGroup;
-    const cubeSize = 30, halfCube = cubeSize/2;
- 
-    let isPaused = false, textsVisible = true;
-    let attributeMapping = [0,1,2,3,4, 0,1];   // forma,color,x,y,z,bg,wall
-    let colorAttrCycle = 0;                    // ← cuenta las rotaciones de color
-    let chromaMode = 'CANONICAL';   // 'CANONICAL' | 'HABITATED'
-    let permOverride = {};        // overrides por permStr: {"1,2,3,4,5":"#rrggbb", ...}
-    let bgOverride   = null;        // override del fondo (solo si el usuario interviene)
-    let cubeOverride = null;        // override paredes (solo si el usuario interviene)
- 
-    // --- Color management (A): UI shows sRGB albedo, scene stores linear ---
-    let __bgHexSRGB   = '#ffffff';  // último color sRGB efectivo del background (para UI/export/canvas fill)
-    let __cubeHexSRGB = '#808080';  // último color sRGB efectivo del cubo
- 
-    // --- View helpers ---
-    let frontWallVisible = false;
-    let xrayMode = 'OFF';
-    let rasterGridGroup = null;
-    let rasterGridMaterial = null;
-    let rasterCenterMaterial = null;
-    
-    function normHex6(hex){
-      if(typeof hex !== 'string') return null;
-      let s = hex.trim();
-      if(!s) return null;
-      if(s[0] !== '#') s = '#'+s;
-      if(!/^#[0-9a-fA-F]{6}$/.test(s)) return null;
-      return s.toLowerCase();
-    }
- 
-    function setColorFromSRGBHex(colorObj, hex){
-      const h = normHex6(hex);
-      if(!h) return;
-      // Interpretar el string como sRGB (lo que ve el usuario) y convertir a lineal para el pipeline 3D
-      colorObj.setStyle(h);
-      if (typeof colorObj.convertSRGBToLinear === 'function') colorObj.convertSRGBToLinear();
-    }
- 
- 
- 
- 
-function updateViewButtonsUI(){
-  const wallBtn = document.getElementById('frontWallButton');
-  const xrayBtn = document.getElementById('xrayButton');
- 
-  if (wallBtn){
-    wallBtn.textContent = frontWallVisible ? 'Hide Front Wall' : 'Show Front Wall';
-  }
- 
-  if (xrayBtn){
-    xrayBtn.textContent = xrayMode === 'ON' ? 'X-Ray: On' : 'X-Ray: Off';
-  }
-}
- 
- 
- 
- 
- 
- 
-function applyXRaySceneState(){
-  const isGrid = xrayMode === 'ON';
- 
-  if (rasterGridGroup){
-    rasterGridGroup.visible = isGrid;
-  }
- 
-  if (permutationGroup){
-    permutationGroup.visible = true;
-  }
- 
-  if (cubeUniverse){
-    cubeUniverse.visible = true;
-    if (cubeUniverse.material){
-      cubeUniverse.material.opacity = isGrid ? 0.08 : 0.20;
-      cubeUniverse.material.needsUpdate = true;
-    }
-  }
- 
-  updateViewButtonsUI();
-}
- 
- 
-function updateRasterGridContrast(){
-  const bg = new THREE.Color(__bgHexSRGB || '#ffffff');
-  const luma = 0.2126 * bg.r + 0.7152 * bg.g + 0.0722 * bg.b;
-  const inkHex = luma > 0.55 ? '#111111' : '#f2f2f2';
- 
-  if (rasterGridMaterial){
-    rasterGridMaterial.color.setStyle(inkHex);
-    rasterGridMaterial.color.convertSRGBToLinear();
-    rasterGridMaterial.opacity = luma > 0.55 ? 0.30 : 0.38;
-    rasterGridMaterial.needsUpdate = true;
-  }
- 
-  if (rasterCenterMaterial){
-    rasterCenterMaterial.color.setStyle(inkHex);
-    rasterCenterMaterial.color.convertSRGBToLinear();
-    rasterCenterMaterial.opacity = luma > 0.55 ? 0.65 : 0.78;
-    rasterCenterMaterial.needsUpdate = true;
-  }
-}
- 
-function createRasterGridHelper(){
-  const group = new THREE.Group();
-  const step = cubeSize / 5;
- 
-  const borderVals = [];
-  const centerVals = [];
- 
-  for (let i = 0; i <= 5; i++){
-    borderVals.push(-halfCube + i * step);
-  }
- 
-  for (let i = 0; i < 5; i++){
-    centerVals.push(-halfCube + (step * 0.5) + i * step);
-  }
- 
-  const lineVerts = [];
-  const pushLine = (x1, y1, z1, x2, y2, z2) => {
-    lineVerts.push(x1, y1, z1, x2, y2, z2);
-  };
- 
-  // Líneas paralelas a X
-  borderVals.forEach(y=>{
-    borderVals.forEach(z=>{
-      pushLine(-halfCube, y, z, halfCube, y, z);
-    });
-  });
- 
-  // Líneas paralelas a Y
-  borderVals.forEach(x=>{
-    borderVals.forEach(z=>{
-      pushLine(x, -halfCube, z, x, halfCube, z);
-    });
-  });
- 
-  // Líneas paralelas a Z
-  borderVals.forEach(x=>{
-    borderVals.forEach(y=>{
-      pushLine(x, y, -halfCube, x, y, halfCube);
-    });
-  });
- 
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
- 
-  rasterGridMaterial = new THREE.LineBasicMaterial({
-    color: 0x111111,
-    transparent: true,
-    opacity: 0.30,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false
-  });
-  rasterGridMaterial.color.convertSRGBToLinear();
- 
-  const lines = new THREE.LineSegments(lineGeo, rasterGridMaterial);
-  lines.renderOrder = 9999;
-  lines.frustumCulled = false;
-  group.add(lines);
- 
-  // 125 centros reales de celda: x,y,z ∈ {-12,-6,0,6,12}
-  const centerVerts = [];
-  centerVals.forEach(x=>{
-    centerVals.forEach(y=>{
-      centerVals.forEach(z=>{
-        centerVerts.push(x, y, z);
-      });
-    });
-  });
- 
-  const pointGeo = new THREE.BufferGeometry();
-  pointGeo.setAttribute('position', new THREE.Float32BufferAttribute(centerVerts, 3));
- 
-  rasterCenterMaterial = new THREE.PointsMaterial({
-    color: 0x111111,
-    size: 5,
-    sizeAttenuation: false,
-    transparent: true,
-    opacity: 0.65,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false
-  });
-  rasterCenterMaterial.color.convertSRGBToLinear();
- 
-  const points = new THREE.Points(pointGeo, rasterCenterMaterial);
-  points.renderOrder = 10000;
-  points.frustumCulled = false;
-  group.add(points);
- 
-  group.visible = false;
-  updateRasterGridContrast();
-  return group;
-}
- 
-function toggleFrontWall(forceValue){
-  frontWallVisible = (typeof forceValue === 'boolean') ? forceValue : !frontWallVisible;
- 
-  try{
-    if (window.WW && typeof window.WW.get === 'function'){
-      const wall = window.WW.get();
-      if (wall) wall.setVisible(frontWallVisible);
-    }
-  }catch(_){}
- 
-  updateViewButtonsUI();
-}
- 
-function toggleXRay(forceValue){
-  if (forceValue === true || forceValue === 'ON') {
-    xrayMode = 'ON';
-  } else if (forceValue === false || forceValue === 'OFF') {
-    xrayMode = 'OFF';
-  } else {
-    xrayMode = xrayMode === 'OFF' ? 'ON' : 'OFF';
-  }
- 
-  applyXRaySceneState();
-}
- 
- 
-    function hasOverrides(){
-  if (bgOverride) return true;
-  if (cubeOverride) return true;
-  return permOverride && Object.keys(permOverride).length > 0;
-}
- 
-    function setChromaMode(mode){
-      chromaMode = (mode === 'HABITATED') ? 'HABITATED' : 'CANONICAL';
-      updateChromaModeUI();
-    }
- 
-    function markHabited(){
-      if (chromaMode !== 'HABITATED') setChromaMode('HABITATED');
-      else updateChromaModeUI();
-    }
- 
-    function updateChromaModeUI(){
-      const el = document.getElementById('chromaModeStatus');
-      if(!el) return;
-      if (chromaMode === 'HABITATED'){
-        el.textContent = hasOverrides() ? 'Chroma: habitated (manual overrides)' : 'Chroma: habitated';
-      } else {
-        el.textContent = 'Chroma: canonical';
-      }
-    }
- 
-function permStrToArray(permStr){
-  return permStr.split(',').map(Number);
-}
- 
-function canonicalHexForPermStr(permStr){
-  return colorInfoForPermutation(permStrToArray(permStr)).hex;
-}
- 
-/* Compatibilidad: aplicar overrides legacy 1..5 a las permutaciones seleccionadas
-   usando el “atributo color” del mapping (attributeMapping[1]) */
-function applyChannelOverridesToSelected(channelMap){
-  const sel = document.getElementById('permutationList');
-  if(!sel) return;
- 
-  const permStrs = Array.from(sel.selectedOptions).map(o=>o.value);
-  permStrs.forEach(ps=>{
-    const pa = permStrToArray(ps);
-    const v  = pa[attributeMapping[1]];   // dígito 1..5 en la posición “color”
-    const hx = channelMap[v];
-    if(hx) permOverride[ps] = hx;
-  });
-}
- 
-function rebuildPermOverrideUI(){
-  const wrap = document.getElementById('permOverrideList');
-  if(!wrap) return;
- 
-  wrap.innerHTML = '';
- 
-  const sel = document.getElementById('permutationList');
-  const permStrs = sel ? Array.from(sel.selectedOptions).map(o=>o.value) : [];
- 
-  if(!permStrs.length){
-    const empty = document.createElement('div');
-    empty.style.opacity = '.7';
-    empty.textContent = '(no permutations selected)';
-    wrap.appendChild(empty);
-    return;
-  }
- 
-  permStrs.forEach((permStr, idx)=>{
-    const autoHex = canonicalHexForPermStr(permStr);
-    const ovHex   = permOverride[permStr] || null;
-    const effHex  = (chromaMode === 'HABITATED' && ovHex) ? ovHex : autoHex;
- 
-    const row = document.createElement('div');
-    row.className = 'permOverrideRow';
- 
-    const lab = document.createElement('div');
-    lab.className = 'permOverrideLabel';
-    lab.textContent = `Perm ${idx+1}: (${permStr})`;
- 
-    const controls = document.createElement('div');
-    controls.className = 'permOverrideControls';
- 
-    const input = document.createElement('input');
-    input.type = 'color';
-    input.value = effHex;
-    input.onchange = ()=> onPermColourPick(permStr, input.value);
- 
-    const btn = document.createElement('button');
-    btn.textContent = 'Clear';
-    btn.disabled = !permOverride[permStr];
-    btn.style.opacity = btn.disabled ? '0.35' : '1';
-    btn.onclick = ()=>{
-      if(permOverride[permStr]){
-        delete permOverride[permStr];
-        if(!hasOverrides()) setChromaMode('CANONICAL');
-        refreshAll({rebuild:false});
-      }
+  function secuencia(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
- 
-    controls.appendChild(input);
-    controls.appendChild(btn);
- 
-    row.appendChild(lab);
-    row.appendChild(controls);
- 
-    wrap.appendChild(row);
-  });
-}
- 
-function onPermColourPick(permStr, hex){
-  const h = normHex6(hex);
-  if(!h) return;
-  permOverride[permStr] = h;
-  markHabited();
-  refreshAll({rebuild:false});
-}
- 
-    /* variables globales para fondo y paredes */
-    let bgHSV = {h:0,s:0,v:1};
-    let wallHSV = {h:0,s:0,v:1};
-    
-      // >>> Invariantes de escena
-      let S_global = 0;     // invariante cromático de escena
-      let globalShift = 0;  // único desplazamiento global para posiciones (opción B)
-    // === Render boost ==========================================================
-    let __renderBoostApplied = false;
- 
-    function enterBuildRenderBoost(){
-      if (!renderer || __renderBoostApplied) return;
-      __renderBoostApplied = true;
- 
-      const PR = Math.min(window.devicePixelRatio || 1, 2.5);
-      renderer.setPixelRatio(PR);
-      renderer.toneMappingExposure = 0.90;
-    }
- 
-    /* ════════════════════════════════════════════════
-   CHROMA ENGINE v2 · hash → HSV lattice 144×12×12
-   - determinismo absoluto
-   - sin conditioner / sin contraste / sin vibrance / sin emissive
-   - campo cromático único mediante CHROMA_KEYS fijas
-   ════════════════════════════════════════════════ */
- 
-/* ═════════ CUADRÍCULA HSV 144·12·12 ═════════ */
-const H_STEPS  = 144;                                   // 360° / 2.5°
-const S_LEVELS = [...Array(12)].map((_,i)=>0.25 + 0.72*i/11); // 0.25 – 0.97
-const V_LEVELS = [...Array(12)].map((_,i)=>0.20 + 0.75*i/11); // 0.20 – 0.95
-const HSV_TOTAL   = H_STEPS * 12 * 12;                  // 20 736
-const HSV_S_STRIDE = H_STEPS;                           // 144
-const HSV_V_STRIDE = H_STEPS * 12;                      // 1 728
- 
-function idxToHSV(hIdx,sIdx,vIdx){
-  const h = ((hIdx%H_STEPS)+H_STEPS) % H_STEPS;      // 0-143
-  return {
-    h: h * 360 / H_STEPS,                            // 0-359.5 °
-    s: S_LEVELS[ ((sIdx%12)+12)%12 ],
-    v: V_LEVELS[ ((vIdx%12)+12)%12 ]
-  };
-}
- 
-/* Normaliza cualquier hue a rango [0 … 360) */
- 
-/* HSV → RGB */
-function hsvToRgb(h,s,v){
-  h = ((h % 360) + 360) % 360;
-  const c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c;
-  let r=0,g=0,b=0;
-  if(h<60){r=c;g=x;}
-  else if(h<120){r=x;g=c;}
-  else if(h<180){g=c;b=x;}
-  else if(h<240){g=x;b=c;}
-  else if(h<300){r=x;b=c;}
-  else {r=c;b=x;}
-  return [(r+m)*255,(g+m)*255,(b+m)*255].map(v=>Math.round(v));
-}
- 
-/* HSV struct → #rrggbb */
-function hsvToHex({h,s,v}){
-  const [r,g,b] = hsvToRgb(h,s,v);
-  return '#'+new THREE.Color(r/255,g/255,b/255).getHexString();
-}
- 
-/* RGB [0..255] → #rrggbb */
-function rgbToHex(rgb){
-  return '#'+new THREE.Color(rgb[0]/255, rgb[1]/255, rgb[2]/255).getHexString();
-}
- 
-/* ────────── Hash core (32-bit, determinista) ────────── */
- 
-/* FNV-1a 32-bit (mezcla enteros) */
-function fnv1a32(h, v){
-  h ^= (v >>> 0);
-  return Math.imul(h, 16777619) >>> 0;
-}
- 
-/* Avalancha 32-bit (finalizer) */
-function avalanche32(x){
-  x ^= x >>> 16;
-  x = Math.imul(x, 0x7feb352d) >>> 0;
-  x ^= x >>> 15;
-  x = Math.imul(x, 0x846ca68b) >>> 0;
-  x ^= x >>> 16;
-  return x >>> 0;
-}
- 
-/* Proyección uniforme: u32 → (hIdx,sIdx,vIdx) en 144×12×12 */
-function hsvIdxFromU32(u){
-  const t = (u % HSV_TOTAL) >>> 0;
-  const hIdx = t % H_STEPS;
-  const sIdx = ((t / HSV_S_STRIDE) | 0) % 12;
-  const vIdx = ((t / HSV_V_STRIDE) | 0) % 12;
-  return [hIdx, sIdx, vIdx];
-}
- 
-/* Llaves enteras fijas para el campo cromático único */
-const CHROMA_KEYS = [0x243f6a88, 0x85a308d3, 0x13198a2e];
- 
-function getChromaKeys(){
-  return CHROMA_KEYS;
-}
- 
-/* Tags para separar dominios (glifo / fondo / paredes / palette) */
-const TAG_GLYPH = 0x474c5946; // 'GLYF'
-const TAG_BG    = 0x42475052; // 'BGPR'
-const TAG_WALL  = 0x57414c4c; // 'WALL'
- 
-/* Hash canónico para una permutación (puede ser “escena actual” o “escena hipotética”) */
-function hashPermutationCore(pa, sig, r, seedVal, sVal){
-  const keys = getChromaKeys();
- 
-  let h = 0x811c9dc5;
-  h = fnv1a32(h, seedVal | 0);
-  h = fnv1a32(h, sVal    | 0);
-  h = fnv1a32(h, keys[0]); h = fnv1a32(h, keys[1]); h = fnv1a32(h, keys[2]);
-  h = fnv1a32(h, TAG_GLYPH);
- 
-  h = fnv1a32(h, r | 0);
- 
-  for(let i=0;i<5;i++) h = fnv1a32(h, pa[i] | 0);
-  for(let i=0;i<5;i++) h = fnv1a32(h, sig[i] | 0);
- 
-  return avalanche32(h);
-}
- 
- 
-/* Hash canónico para color de escena (fondo / paredes) */
-function hashSceneCore(sig, slot, seedVal, sVal, tag){
-  const keys = getChromaKeys();
- 
-  let h = 0x811c9dc5;
-  h = fnv1a32(h, seedVal | 0);
-  h = fnv1a32(h, sVal    | 0);
-  h = fnv1a32(h, keys[0]); h = fnv1a32(h, keys[1]); h = fnv1a32(h, keys[2]);
-  h = fnv1a32(h, tag >>> 0);
-  h = fnv1a32(h, slot | 0);
-  for(let i=0;i<5;i++) h = fnv1a32(h, sig[i] | 0);
-  return avalanche32(h);
-}
- 
- 
-/* API canónica: color del glifo */
-function colorInfoForPermutation(pa, seedVal = sceneSeed, sVal = S_global){
-  const r = lehmerRank(pa);
-  const sig = computeSignature(pa);
-  const u = hashPermutationCore(pa, sig, r, seedVal, sVal);
-  const [hIdx, sIdx, vIdx] = hsvIdxFromU32(u);
-  const hsv = idxToHSV(hIdx, sIdx, vIdx);
-  const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
-  const hex = rgbToHex(rgb);
-  return { r, sig, u, hIdx, sIdx, vIdx, hsv, rgb, hex };
-}
- 
-function colorForPermutation(pa){
-  return colorInfoForPermutation(pa).rgb;
-}
- 
-/* API canónica: color “de canal” 1..5 (para el panel manual), derivado sólo de invariantes */
- 
- 
-/* API canónica: HSV del fondo/paredes */
-function hsvInfoForScene(tag, sig, slot, seedVal = sceneSeed, sVal = S_global){
-  const u = hashSceneCore(sig, slot, seedVal, sVal, tag);
-  const [hIdx, sIdx, vIdx] = hsvIdxFromU32(u);
-  const hsv = idxToHSV(hIdx, sIdx, vIdx);
-  const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
-  const hex = rgbToHex(rgb);
-  return { u, hIdx, sIdx, vIdx, hsv, rgb, hex };
-}
- 
- 
-/* ---------- FIN BLOQUE UTILIDADES ---------- */
-/* ——— calcula HSV para fondo y paredes de forma acoplada al set activo ——— */
-function rebuildSceneColours(){
-  const perms = Array.from(document.getElementById('permutationList').selectedOptions)
-    .map(o => o.value.split(',').map(Number));
- 
-  const firstSig = perms[0] ? computeSignature(perms[0]) : [0,0,0,0,0];
-  const lastSig  = perms.length ? computeSignature(perms[perms.length-1]) : firstSig;
- 
-  const n = perms.length | 0;
- 
-  // Fondo y paredes: sólo invariantes + firma + slot (n / n+1)
-  bgHSV   = hsvInfoForScene(TAG_BG,   firstSig, n).hsv;
-  wallHSV = hsvInfoForScene(TAG_WALL, lastSig,  n+1).hsv;
-}
- 
-/* ===\u2003UTIL extra — firma normalizada y contraste\u2003===================== */
-// 1)  f̂  de un glifo  →  promedio firma, llevada a [0-1]
-/* contrast-fix eliminado: función ensureContrast() suprimida */
-    const minRangeValue = 2, maxRangeValue = 6;
-    const shapeMapping = {
-      1:{w:4.5,h:4.5},
-      2:{w:4.5,h:4.5*Math.sqrt(2)},
-      3:{w:4.5,h:4.5*Math.sqrt(3)},
-      4:{w:4.5,h:4.5*Math.sqrt(4)},
-      5:{w:4.5,h:4.5*Math.sqrt(5)}
-    };
- 
-    function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-    function mapRangeToSpeed(r,mn,mx){return 0.001 + (r-mn)*(0.005-0.001)/(mx-mn);}
- 
-    function getPermutations(arr){
-      if(arr.length===1) return [arr];
-      let res=[]; for(let i=0;i<arr.length;i++){
-        const c=arr[i], rem=arr.slice(0,i).concat(arr.slice(i+1));
-        for(const p of getPermutations(rem)) res.push([c].concat(p));
-      }
-      return res;
-    }
-    const allPermutations = getPermutations([1,2,3,4,5]);
-    const permutationStrings = allPermutations.map(p=>p.join(','));
- 
-    // ════════════════════════════════════════════════════════════════
-    //  Dear: Thoughts — régimen del reloj
-    //
-    //  Cada pieza, una escena fija. La semilla es el genoma de la obra
-    //  más el ordinal de la pieza; el reloj decide cuándo nace.
-    //
-    //  Fecha de referencia: 16 de mayo de 2026. Origen: 22 de junio.
-    //
-    //  Determinismo: misma semilla → misma escena, siempre.
-    // ════════════════════════════════════════════════════════════════
- 
-    const EPOCH_THOUGHTS = new Date(2026, 4, 16); // mes 4 = mayo (0-indexed)
-    const CYCLE_DAYS = 6;
- 
-    /* ═══════════ EL RELOJ DE DEAR: (módulo canónico, autocontenido) ═══════════
-       Esta obra ya no lee el calendario del mundo: lee el reloj (Dear: Time).
-       Big Bang: 22 jun 2026 00:00 — la Gran Conjunción (todas las manecillas en 1).
-       La obra tiene un GENOMA: la permutación nacida de su título por el motor
-       canónico. Es llamada (engendra una pieza) cada vez que las 4 manecillas
-       lentas del reloj entran al estado exacto de su genoma (época fina); N1,
-       el segundero, deletrea el genoma completo dentro de cada época.
-       Piezas prenatales (n ≤ 0): el reloj proléptico — la última temporada
-       anterior al Big Bang, navegable; ceden el lugar cuando llega la vida.
-       Semilla de la pieza n: hash(genoma + '#' + n). Fertilidad: la escalera
-       Φ = 1 + ((L + n) mod 24), continua a través del nacimiento. */
-    const CLK = (function(){
-      // Un solo tiempo: el origen es un instante absoluto —la medianoche del
-      // 22 jun 2026 en Alemania (UTC+2)—, el mismo en cualquier lugar.
-      const BIRTH_MS = Date.UTC(2026, 5, 21, 22, 0, 0, 0);
-      const TITLE = "Dear: Thoughts";
-      function chash(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
-      function crng(seed){ let a=seed>>>0; return function(){ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
-      function cperms(arr){ if(arr.length<=1) return [arr]; const out=[]; for(let i=0;i<arr.length;i++){ const c=arr[i], rest=arr.slice(0,i).concat(arr.slice(i+1)); for(const p of cperms(rest)) out.push([c].concat(p)); } return out; }
-      const P120 = cperms([1,2,3,4,5]);
-      function clehmer(p){ const F=[1,1,2,6,24,120]; let r=0; for(let i=0;i<p.length;i++){ let c=0; for(let j=i+1;j<p.length;j++) if(p[j]<p[i]) c++; r+=c*F[p.length-1-i]; } return r; }
-      function firstPerm(seedStr){ const g=crng(chash(seedStr)); return P120[Math.floor(g()*120)]; }
-      // Manecillas natales de Time (idéntico a dear_time: seed "JUN.22.2026")
-      const natal = (function(){ const g=crng(chash("JUN.22.2026")); const idx=[], u=new Set();
-        while(idx.length<5){ const i=Math.floor(g()*120); if(!u.has(i)){ u.add(i); idx.push(i);} }
-        return idx.map(i=>{ const p=P120[i]; return Math.pow(2,(119-clehmer(p))/5); }); })();
-      // Períodos en segundos de N2..N5 (las 4 lentas; natal[0] es N1, el segundero)
-      const PER = [natal[1], natal[2], natal[3], natal[4]];
-      const GENOME = firstPerm(TITLE);
-      const L = clehmer(GENOME);
-      const TGT = [GENOME[1], GENOME[2], GENOME[3], GENOME[4]];
-      function hand(t, per){ const s=Math.floor(t/per); return ((s%5)+5)%5+1; }
-      // Épocas propias: aperturas del estado (N2..N5) = genoma, desde el inicio
-      // de la temporada prenatal de la obra hasta ahora.
-      const P_N3 = PER[1];
-      const backT = -(6 - GENOME[2]) * P_N3;         // inicio del preestreno (s)
-      function computeTimes(){
-        const nowT = (Date.now() - BIRTH_MS)/1000;
-        const evts = [backT];
-        for(const per of PER){
-          let t = Math.ceil(backT/per)*per;
-          if(t<=backT) t+=per;
-          for(; t<=nowT; t+=per) evts.push(t);
-        }
-        evts.sort(function(a,b){return a-b;});
-        const times=[]; let inState=false;
-        for(let i=0;i<evts.length;i++){
-          const t=evts[i]+1e-3;
-          const ok = hand(t,PER[0])===TGT[0] && hand(t,PER[1])===TGT[1] &&
-                     hand(t,PER[2])===TGT[2] && hand(t,PER[3])===TGT[3];
-          if(ok && !inState) times.push(BIRTH_MS + evts[i]*1000);
-          inState = ok;
-        }
-        return times;
-      }
-      const times = computeTimes();
-      let preCount = 0; for(const t of times) if(t < BIRTH_MS) preCount++;
-      function ord(i){ return i - preCount + 1; }
-      function phi(i){ return 1 + ((((L + ord(i)) % 24) + 24) % 24); }
-      function seedStr(i){ return GENOME.join(',') + '#' + ord(i); }
-      function idxAt(ms){
-        if(!times.length) return 0;
-        let lo=0, hi=times.length-1, ans=0;
-        if(ms < times[0]) return 0;
-        while(lo<=hi){ const m=(lo+hi)>>1; if(times[m]<=ms){ ans=m; lo=m+1; } else hi=m-1; }
-        return ans;
-      }
-      // Nacimientos con la página abierta: cuando las manecillas alcanzan de
-      // nuevo el genoma, la pieza se añade a la lista sin recargar.
-      function nextAfter(ms){
-        const a=(ms-BIRTH_MS)/1000, b=a+15*P_N3;      // horizonte: tres años-grandes
-        const ok=function(t){ return hand(t,PER[0])===TGT[0] && hand(t,PER[1])===TGT[1] &&
-                                     hand(t,PER[2])===TGT[2] && hand(t,PER[3])===TGT[3]; };
-        const evts=[];
-        for(const per of PER){ for(let t=(Math.floor(a/per)+1)*per; t<=b; t+=per) evts.push(t); }
-        evts.sort(function(x,y){return x-y;});
-        let inState=ok(a+1e-3);
-        for(let i=0;i<evts.length;i++){ const now=ok(evts[i]+1e-3); if(now && !inState) return BIRTH_MS+evts[i]*1000; inState=now; }
-        return Infinity;
-      }
-      let next=null;
-      function grow(ms){
-        if(next===null) next=nextAfter(times.length ? times[times.length-1] : BIRTH_MS);
-        let added=0;
-        while(ms>=next){ times.push(next); next=nextAfter(next); added++; }
-        return added;
-      }
-      return { times:times, get count(){ return times.length; }, preCount:preCount, grow:grow,
-               GENOME:GENOME, L:L, ord:ord, phi:phi, seedStr:seedStr, idxAt:idxAt,
-               BIRTH_MS:BIRTH_MS };
-    })();
- 
- 
-    // Normaliza una fecha a medianoche local (sin horas).
-    function dayOnly(d) {
-      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    }
- 
-    // Días transcurridos desde EPOCH (entero).
-    function daysSinceEpoch(date) {
-      const ms = dayOnly(date).getTime() - dayOnly(EPOCH_THOUGHTS).getTime();
-      return Math.floor(ms / 86400000);
-    }
- 
-    // Devuelve la fecha del primer día del ciclo activo para `date`.
-    // Si date está antes de EPOCH, devuelve EPOCH (no hay ciclos
-    // negativos: la pieza empieza el 16 de mayo de 2026).
-    function getCycleStartDate(date) {
-      const d = daysSinceEpoch(date);
-      if (d < 0) return new Date(EPOCH_THOUGHTS);
-      const cycleIndex = Math.floor(d / CYCLE_DAYS);
-      const start = new Date(EPOCH_THOUGHTS);
-      start.setDate(start.getDate() + cycleIndex * CYCLE_DAYS);
-      return start;
-    }
- 
-    // Formato Kawara: MMM.DD.YYYY (e.g. "MAY.16.2026").
-    const MONTH_ABBR = ["JAN","FEB","MAR","APR","MAY","JUN",
-                        "JUL","AUG","SEP","OCT","NOV","DEC"];
-    // La fecha de una pieza se escribe en la hora del origen (Alemania), no en la
-    // del aparato: la misma pieza lleva la misma fecha en todas partes.
-    function formatKawara(date) {
-      const p = {};
-      new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin",
-        year: "numeric", month: "numeric", day: "numeric" })
-        .formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
-      return MONTH_ABBR[p.month - 1] + "." + parseInt(p.day, 10) + "." + p.year;
-    }
- 
-    // Semilla entera derivada de la fecha (estable, determinista).
-    // Concatena AAAAMMDD y aplica FNV-1a + avalanche para mezclar.
-    // hashString: FNV-1a 32-bit. IDÉNTICA a la de Poems/Words/Letters,
-    // para que las cuatro piezas compartan literalmente la misma
-    // semilla raíz para una fecha dada (misma nota fundamental).
-    function hashString(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
-    }
- 
-    // Cadena-semilla en el formato común del sistema: "MAY.16.2026"
-    // (mes abreviado, día sin cero a la izquierda, año). Idéntico a
-    // formatDateSeed de las otras piezas (MONTH_ABBR == MONTH_NAMES).
-    function formatDateSeed(date) {
-      const m = MONTH_ABBR[date.getMonth()];
-      const d = date.getDate();
-      const y = date.getFullYear();
-      return m + "." + d + "." + y;
-    }
- 
-    // Semilla raíz del ciclo. Ahora deriva EXACTAMENTE igual que las
-    // demás piezas Dear: hashString(formatDateSeed(date)). Así, una
-    // misma fecha produce la misma semilla raíz en las cuatro obras.
-    function seedFromDate(date) {
-      return hashString(formatDateSeed(date));
-    }
- 
-    // ── Regla canónica de fertilidad (Q3) ──────────────────────────
-    //
-    //   Cuántas permutaciones engendra una fecha. Universal a las cinco
-    //   obras de Dear:. Nace de la fecha misma (no de un oráculo):
-    //
-    //     fertilidad = 1 + ( [ rdig(día)·rdig(mes)·rdig(sumaCifrasAño)
-    //                          + día + mes ] mod 24 )
-    //
-    //   rdig = raíz digital (reducir a un dígito sumando cifras).
-    //   En Thoughts, Q3 fija CUÁNTAS permutaciones se proponen; el
-    //   filtro de admisibilidad universal (las 120 vistas) decide
-    //   cuáles se sostienen, exactamente como antes.
-    function rdig(n) { n = Math.abs(n); if (n === 0) return 0; const r = n % 9; return r === 0 ? 9 : r; }
-    function sumaCifrasAnio(y) { return String(y).split('').reduce((a, b) => a + (+b), 0); }
-    function fertility(date) {
-      const dia = date.getDate(), mes = date.getMonth() + 1;
-      const sY = sumaCifrasAnio(date.getFullYear());
-      const k = rdig(dia) * rdig(mes) * rdig(sY) + dia + mes;
-      return 1 + (((k % 24) + 24) % 24);
-    }
- 
-    // Mulberry32: RNG determinista de 32 bits.
-    // Devuelve una función que produce floats en [0, 1).
-    function mulberry32(seed) {
-      let a = seed >>> 0;
-      return function() {
-        a = (a + 0x6D2B79F5) >>> 0;
-        let t = a;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
- 
-    // Selecciona N permutaciones (sin repetir) determinísticamente
-    // desde un RNG sembrado. N se decide también con el RNG, en el
-    // rango [1, 25] como en PRMTTN.
-    function pickPermsForCycle(rng, n) {
-      const indices = [];
-      const used = new Set();
-      while (indices.length < n) {
-        const i = Math.floor(rng() * permutationStrings.length);
-        if (!used.has(i)) {
-          used.add(i);
-          indices.push(i);
-        }
-      }
-      return indices.map(i => permutationStrings[i].split(',').map(Number));
-    }
- 
-    // ── Admisibilidad universal ──────────────────────────────────
-    // Un candidato (conjunto de permutaciones) es ADMISIBLE solo si
-    // se mantiene íntegro —sin colisiones— en las 120 reorganizaciones
-    // fenotípicas. No basta con existir limpio en una vista: debe
-    // sostenerse en todas. Si una sola reorganización colisiona, el
-    // candidato se descarta entero (no se ajusta ni se modifica nada).
-    //
-    // La rotación no se evalúa aquí a propósito: con las proporciones
-    // del motor (huella que gira ≈4.53 < ancho de celda 6), un volumen
-    // centrado en su celda nunca la invade al girar, así que la
-    // rotación no introduce colisiones que no existan ya como
-    // incompatibilidad espacial estática.
-    function isUniversallyAdmissible(perms) {
-      const allMappings = getAttributeMappings([0,1,2,3,4]);
-      for (const m of allMappings) {
-        const cm = [m[0], m[1], m[2], m[3], m[4],
-                    attributeMapping[5], attributeMapping[6]];
-        const tg = buildTempGroup(perms, cm);
-        if (checkCollisionsInGroup(tg)) return false;  // una basta para excluir
-      }
-      return true;  // íntegro en las 120 manifestaciones
-    }
- 
-    // Genera la escena de la pieza vigente en `date`.
-    // Determinista: misma pieza → misma escena, siempre.
-    // No usa Math.random en ningún punto.
-    //
-    // Flujo (admisibilidad universal):
-    //   1. El genoma y el ordinal de la pieza producen una semilla fija.
-    //   2. La semilla inicializa un generador determinista (mulberry32).
-    //   3. El generador NO produce la escena final, sino una secuencia
-    //      ORDENADA de candidatos. Cada candidato es un subconjunto
-    //      ÚNICO de permutaciones (sin reemplazo) tomado de las 120.
-    //   4. Cada candidato se prueba contra las 120 reorganizaciones.
-    //      Si una sola colisiona, se descarta ENTERO. Si ninguna
-    //      colisiona, queda admitido.
-    //   5. El genotipo del día NACE del primer candidato admisible de
-    //      esa secuencia. La cantidad de permutaciones no es una
-    //      ambición de abundancia, sino el resultado de lo que la
-    //      fecha puede sostener sin traicionar sus 120 manifestaciones.
-    function generateCycleScene(date) {
-      const kIdx = CLK.idxAt(date.getTime()); window.CLK_CUR = kIdx;
-      const cycleStart = new Date(CLK.times[kIdx]);
-      const seed = hashString(CLK.seedStr(kIdx));
-      const rng = mulberry32(seed);
- 
-      // La fecha PROPONE con Q3 cuántas permutaciones; la geometría
-      // DISPONE: el filtro de admisibilidad universal (las 120 vistas)
-      // decide cuáles se sostienen. Si el tamaño Q3 no halla candidato
-      // admisible, se baja al mayor n que sí lo logre — "lo que la
-      // fecha puede sostener". El RNG avanza de forma fija, así que la
-      // secuencia de candidatos —y el genotipo resultante— es siempre
-      // la misma para esta fecha (determinista).
-      const nObjetivo = CLK.phi(kIdx);   // la escalera propone; la geometría dispone
- 
-      let perms = null;
-      const TRIES_PER_N = 400;
-      for (let n = nObjetivo; n >= 1 && !perms; n--) {
-        for (let t = 0; t < TRIES_PER_N; t++) {
-          const candidate = pickPermsForCycle(rng, n);   // subconjunto único de tamaño n
-          if (isUniversallyAdmissible(candidate)) {
-            perms = candidate;
-            break;
-          }
-        }
-      }
- 
-      // Red de seguridad final: una sola permutación es trivialmente
-      // admisible (un volumen no colisiona consigo mismo en ninguna
-      // vista). Sólo se alcanzaría si nada entre Q3 y 2 se sostuviera,
-      // lo que en la práctica no ocurre; garantiza una escena íntegra.
-      if (!perms) {
-        perms = [[1,2,3,4,5]];
-      }
- 
-      // Mapping inicial = identidad. Como el candidato es íntegro en
-      // las 120 vistas, cualquiera de ellas sirve como punto de partida;
-      // se elige la identidad por ser la reorganización canónica.
-      const mapping = [0,1,2,3,4, attributeMapping[5], attributeMapping[6]];
- 
-      // Aplicar la selección al estado de la escena.
-      const sel = document.getElementById('permutationList');
-      Array.from(sel.options).forEach(o => o.selected = false);
-      perms.forEach(p => {
-        const val = p.join(',');
-        const opt = sel.querySelector(`option[value="${val}"]`);
-        if (opt) opt.selected = true;
-      });
- 
-      attributeMapping = mapping;
-      const attrSel = document.getElementById('attrMapping');
-      if (attrSel) {
-        attrSel.value = `${mapping[0]},${mapping[1]},${mapping[2]},${mapping[3]},${mapping[4]}`;
-      }
- 
-      // Resetear el recorrido de las 120 vistas: la escena nace en la
-      // reorganización identidad (perm120List[0] === [0,1,2,3,4]), así
-      // que el contador debe volver a 0. Si no, tras haber avanzado con
-      // el botón "120" en una escena anterior, el índice quedaría
-      // desincronizado: la vista arrancaría en identidad pero el
-      // siguiente clic saltaría desde el índice viejo en vez de pasar
-      // de 0 a 1.
-      perm120Index = 0;
-      if (typeof updatePerm120Status === 'function') updatePerm120Status();
- 
-      refreshAll({rebuild: true});
- 
-      // Actualizar HUD y document.title con la fecha del ciclo activo
-      // (formato Kawara: MMM.DD.YYYY).
-      const cycleLabel = 'piece ' + CLK.ord(kIdx) + (CLK.ord(kIdx) <= 0 ? ' (prenatal)' : '') + ' · ' + formatKawara(cycleStart);
-      const titleEl = document.getElementById('pieceTitle');
-      if (titleEl) titleEl.textContent = "Dear: Thoughts — " + cycleLabel;
-      document.title = "Dear: Thoughts — " + cycleLabel;
- 
-      return { cycleStart, seed, perms, mapping };
-    }
- 
-    // ── Calendario (navegación de fechas) ──────────────────────────
-    //
-    //   Igual que las demás piezas Dear: el usuario puede viajar entre
-    //   la fecha cero (EPOCH) y hoy. Ni antes (la obra no existía) ni
-    //   después (el día no ha llegado). La fecha elegida produce el
-    //   ciclo, y el ciclo produce la escena.
- 
-    function formatDateISO(date) {
-      // Para el <input type="date">: yyyy-mm-dd
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return y + "-" + m + "-" + d;
-    }
- 
-    function parseDateISO(s) {
-      // Parsea yyyy-mm-dd como fecha local (no UTC).
-      const parts = s.split("-");
-      return new Date(parseInt(parts[0], 10),
-                      parseInt(parts[1], 10) - 1,
-                      parseInt(parts[2], 10));
-    }
- 
-    function dateIsAfter(a, b) {
-      const A = new Date(a.getFullYear(), a.getMonth(), a.getDate());
-      const B = new Date(b.getFullYear(), b.getMonth(), b.getDate());
-      return A.getTime() > B.getTime();
-    }
- 
-    function dateIsBefore(a, b) {
-      const A = new Date(a.getFullYear(), a.getMonth(), a.getDate());
-      const B = new Date(b.getFullYear(), b.getMonth(), b.getDate());
-      return A.getTime() < B.getTime();
-    }
- 
-    function onDateChange() {
-      const input = document.getElementById('dateInput');
-      const v = input.value;
-      if (!v) return;
-      const chosen = parseDateISO(v);
-      const today = new Date();
-      if (dateIsAfter(chosen, today)) {
-        input.value = formatDateISO(today);
-        generateCycleScene(today);
-        return;
-      }
-      if (dateIsBefore(chosen, EPOCH_THOUGHTS)) {
-        input.value = formatDateISO(EPOCH_THOUGHTS);
-        generateCycleScene(EPOCH_THOUGHTS);
-        return;
-      }
-      generateCycleScene(chosen);
-    }
- 
-    function goToToday() {
-      const today = new Date();
-      const input = document.getElementById('dateInput');
-      if (input) input.value = formatDateISO(today);
-      generateCycleScene(today);
-    }
- 
-    function getAttributeMappings(a){
-      if(a.length===1) return [a];
-      let res=[]; for(let i=0;i<a.length;i++){
-        const c=a[i], rem=a.slice(0,i).concat(a.slice(i+1));
-        for(const m of getAttributeMappings(rem)) res.push([c].concat(m));
-      }
-      return res;
-    }
- 
-    function populatePermutationList(){
-      const sel = document.getElementById('permutationList');
-      sel.innerHTML = '';
-      permutationStrings.forEach((ps,i)=>{
-        const o=document.createElement('option');
-        o.value=ps; o.text=`Permutación ${i+1}: (${ps})`;
-        if(i===0) o.selected=true;
-        sel.appendChild(o);
-      });
-    }
-    function populateAttributeMappingSelect(){
-      const sel = document.getElementById('attrMapping');
-      sel.innerHTML = '';
-      getAttributeMappings([0,1,2,3,4]).forEach(m=>{
-        const s=m.join(','), o=document.createElement('option');
-        o.value=s; o.text=`Opción: [${s}]`;
-        if(s==='0,1,2,3,4') o.selected=true;
-        sel.appendChild(o);
-      });
-    }
- 
-    function computeSignature(a){let s=[];for(let i=0;i<a.length;i++) s.push(a[i]+a[(i+1)%a.length]);return s;}
-    function computeRange(sig){return Math.max(...sig)-Math.min(...sig);}
- 
-    const FACT=[1,1,2,6,24,120];
-    let sceneSeed=0;
-    function lehmerRank(p){
-      let r=0;
-      for(let i=0;i<p.length;i++){
-        let c=0;
-        for(let j=i+1;j<p.length;j++) if(p[j]<p[i]) c++;
-        r+=c*FACT[p.length-1-i];
-      }
-      return r;
-    }
- 
-    /* ========= NUEVO: sceneSeed orden‑invariante + dependiente del mapping ========= */
- 
-    /** Rank del mapping [m0..m4] usando Lehmer rank sobre [m_i+1] (1..5) */
-    function mappingRank(m){
-      const arr = [m[0]+1, m[1]+1, m[2]+1, m[3]+1, m[4]+1];
-      return lehmerRank(arr);
-    }
- 
-    /** sceneSeed = (37·sumR + 101·sumR2 + 53·mRank) mod 360  (orden‑invariante) */
-    function computeSceneSeedFrom(perms, m){
-      let sumR = 0, sumR2 = 0;
-      perms.forEach(pa=>{
-        const r = lehmerRank(pa);
-        sumR  += r;
-        sumR2 += r*r;
-      });
-      const mRank = mappingRank(m);
-      return (37*sumR + 101*sumR2 + 53*mRank) % 360;
-    }
-    /** S = ( Σ (P_{mx}+P_{my}+P_{mz}) ) mod 125  — se mantiene para el sistema cromático */
-    function computeGlobalS(perms, m){
-      const mx = m[2], my = m[3], mz = m[4];
-      let S = 0;
-      perms.forEach(p=>{
-        S += p[mx] + p[my] + p[mz];
-      });
-      return S % 125;
-    }
- 
-    /** Desplazamiento global único para posiciones */
-    function computeGlobalShift(perms, m){
-      let sumR = 0;
-      perms.forEach(p=>{
-        sumR += lehmerRank(p);
-      });
-      return (sumR + mappingRank(m)) % 125;
-    }
- 
-    function getShiftRankCellInfo(p){
-      const r = lehmerRank(p);
-      const I = (r + globalShift) % 125;
- 
-      const xIndex = Math.floor(I / 25);
-      const yIndex = Math.floor((I % 25) / 5);
-      const zIndex = I % 5;
- 
-      const step = cubeSize / 5;
-      const X = (xIndex - 2) * step;
-      const Y = (yIndex - 2) * step;
-      const Z = (zIndex - 2) * step;
- 
-      return {
-        r,
-        I,
-        xIndex,
-        yIndex,
-        zIndex,
-        xHuman: xIndex + 1,
-        yHuman: yIndex + 1,
-        zHuman: zIndex + 1,
-        X,
-        Y,
-        Z
-      };
-    }
- 
-    function createPermutationObjectWithMapping(pa,map){
-  const fv = pa[map[0]];
-  const d  = shapeMapping[fv];
-  const w  = d.w, h = d.h, t = 0.5;
- 
-  // Color canónico (hash → HSV lattice → RGB)
-  const rgb = colorForPermutation(pa);
- 
-  // Posición discreta real: centro de una de las 125 celdas
-  const cell = getShiftRankCellInfo(pa);
- 
-  // Material: el hex/rgb viene en sRGB (albedo). Convertimos a lineal antes de renderizar.
-  const mat = new THREE.MeshLambertMaterial({
-    color: new THREE.Color(rgb[0]/255, rgb[1]/255, rgb[2]/255).convertSRGBToLinear(),
-    dithering: true
-  });
- 
-  const geo  = new THREE.BoxGeometry(w,h,t);
-  const mesh = new THREE.Mesh(geo, mat);
- 
-  mesh.position.set(
-    clamp(cell.X,-halfCube+w/2,halfCube-w/2),
-    clamp(cell.Y,-halfCube+h/2,halfCube-h/2),
-    clamp(cell.Z,-halfCube+t/2,halfCube-t/2)
-  );
- 
-  const sig = computeSignature(pa);
-  const rg  = computeRange(sig);
- 
-  mesh.userData = {
-    permStr: pa.join(','),
-    signature: sig,
-    range: rg,
-    rotationSpeed: mapRangeToSpeed(rg, minRangeValue, maxRangeValue),
- 
-    lehmerRank: cell.r,
-    shiftIndex: cell.I,
- 
-    cellIndexX: cell.xIndex,
-    cellIndexY: cell.yIndex,
-    cellIndexZ: cell.zIndex,
- 
-    cellHumanX: cell.xHuman,
-    cellHumanY: cell.yHuman,
-    cellHumanZ: cell.zHuman,
- 
-    centerX: cell.X,
-    centerY: cell.Y,
-    centerZ: cell.Z
-  };
- 
-  return mesh;
-}
-    function createPermutationObject(pa){ return createPermutationObjectWithMapping(pa,attributeMapping); }
- 
-    function checkCollisionsInGroup(g){
-      for(let i=0;i<g.children.length;i++){
-        const b1=new THREE.Box3().setFromObject(g.children[i]);
-        for(let j=i+1;j<g.children.length;j++){
-          const b2=new THREE.Box3().setFromObject(g.children[j]);
-          if(b1.intersectsBox(b2)) return true;
-        }
-      }
-      return false;
-    }
- 
-/* ==============================
- * 120 Architectural Permutations — FENOTIPO
- *
- * Las 120 reorganizaciones de atributos [forma,color,x,y,z] son los
- * 120 fenotipos de la misma arquitectura. El genotipo (las firmas de
- * las permutaciones del ciclo) permanece invariante; lo que cambia es
- * cómo ese genotipo se manifiesta: qué dígito gobierna la forma, cuál
- * el color, cuáles las posiciones. Ciento veinte formas distintas de
- * ver la misma arquitectura sin alterar su identidad.
- *
- * El botón "120" recorre estos fenotipos uno a uno. No cambia las
- * permutaciones del día (eso lo fija la fecha): cambia su lectura.
- * ============================== */
-let perm120List = getAttributeMappings([0,1,2,3,4]); // 120
-let perm120Index = 0;
- 
-function updatePerm120Status(){
-  const stat = document.getElementById('perm120Status');
-  if(stat) stat.textContent = `Permutation: ${perm120Index} / 119`;
-}
- 
-function applyPerm120Index(i){
-  perm120Index = ((i % perm120List.length) + perm120List.length) % perm120List.length;
-  const m = perm120List[perm120Index];
-  attributeMapping = [m[0], m[1], m[2], m[3], m[4], attributeMapping[5], attributeMapping[6]];
-  document.getElementById('attrMapping').value = m.join(',');
-  refreshAll({rebuild:true});
-  updatePerm120Status();
-}
- 
-function nextPerm120(){ applyPerm120Index(perm120Index + 1); }
- 
-// Pantalla completa. Usa la Fullscreen API estándar con respaldo
-// webkit (Safari de escritorio). Nota: en iPad/iPhone Safari esta API
-// está restringida por Apple y puede no ocultar la barra; en esos
-// dispositivos la vía fiable es "Añadir a pantalla de inicio" (ver
-// meta tags apple-mobile-web-app-capable en el <head>).
-function toggleFullscreen(){
-  const doc = document;
-  const el = doc.documentElement;
-  const isFs = doc.fullscreenElement || doc.webkitFullscreenElement;
-  try {
-    if (!isFs) {
-      if (el.requestFullscreen) el.requestFullscreen();
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    } else {
-      if (doc.exitFullscreen) doc.exitFullscreen();
-      else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
-    }
-  } catch (e) {
-    // Silencioso: si el navegador rechaza la petición (p. ej. iOS),
-    // no rompemos nada; el botón simplemente no tiene efecto ahí.
   }
-}
- 
-    /* ============================================================
-     *  buildTempGroup: construye un grupo temporal con un mapping
-     *  dado, sin tocar la escena real. Lo usa
-     *  isUniversallyAdmissible para evaluar colisiones en las 120 vistas.
-     *  ============================================================
-     */
- 
-    /** Construye un grupo temporal con un mapping dado, sin tocar la escena real */
-function buildTempGroup(perms, mapping){
-  const tg = new THREE.Group();
- 
-  // Guardamos estado global
-  const prevSeed  = sceneSeed;
-  const prevS     = S_global;
-  const prevShift = globalShift;
-  const prevMap   = attributeMapping.slice();
- 
-  // Calculamos los nuevos valores teóricos
-  const tmpSeed  = computeSceneSeedFrom(perms, mapping);
-  const tmpS     = computeGlobalS(perms, mapping);
-  const tmpShift = computeGlobalShift(perms, mapping);
- 
-  // Seteamos temporalmente los globales para que createPermutationObjectWithMapping
-  // use exactamente la misma lógica que la escena final
-  sceneSeed        = tmpSeed;
-  S_global         = tmpS;
-  globalShift      = tmpShift;
-  attributeMapping = mapping;
- 
-  perms.forEach(pa=>{
-    const mesh = createPermutationObjectWithMapping(pa, mapping);
-    tg.add(mesh);
-  });
- 
-  // Restauramos
-  sceneSeed        = prevSeed;
-  S_global         = prevS;
-  globalShift      = prevShift;
-  attributeMapping = prevMap;
- 
-  return tg;
-}
- 
- 
-function updateScene(attemptResolve=true){
-  // Limpia grupo
-  while(permutationGroup.children.length>0){
-    const o=permutationGroup.children[0];
-    permutationGroup.remove(o);
-    o.geometry.dispose(); o.material.dispose();
-  }
- 
-  // Permutaciones activas
-  const opts  = Array.from(document.getElementById('permutationList').selectedOptions);
-  const perms = opts.map(o => o.value.split(',').map(Number));
- 
-  // Invariantes de escena
-  sceneSeed   = computeSceneSeedFrom(perms, attributeMapping); // croma
-  S_global    = computeGlobalS(perms, attributeMapping);       // croma
-  globalShift = computeGlobalShift(perms, attributeMapping);   // posición
- 
-  // Construye objetos
-  perms.forEach(pa=>{
-    const obj = createPermutationObject(pa);
-    permutationGroup.add(obj);
-  });
-}
-    function onMouseMove(e){
-      // Hover popup eliminado. La pieza es contemplativa: el lector
-      // no recibe información sobre cada glifo. Si quieres consultar
-      // datos del ciclo, usa Save JSON.
-    }
- 
-    function zoomIn(){camera.position.z-=5;controls.update();}
-    function zoomOut(){camera.position.z+=5;controls.update();}
-    function togglePause(){
-      isPaused=!isPaused;
-      const b=document.querySelector("button[onclick='togglePause()']");
-      b.textContent=isPaused?"Resume Motion":"Pause Motion";
-    }
-    function resetMovement(){
-      updateScene(false);
-      isPaused=true;
-      const b=document.querySelector("button[onclick='togglePause()']");
-      b.textContent="Resume Motion";
-    }
- 
-function saveImage(){
-  const A2_W = 7016, A2_H = 4961;
- 
-  const prevPixelRatio = renderer.getPixelRatio();
-  const prevSize       = renderer.getSize(new THREE.Vector2());
-  const prevAspect     = camera.aspect;
-  const prevRt         = renderer.getRenderTarget?.() || null;
-  const prevBg         = scene.background ? scene.background.clone() : null;
- 
-  const screenAspect = prevSize.x / prevSize.y;
- 
-  // Render con el MISMO aspect que se ve en pantalla
-  let renderW, renderH;
-  const a2Aspect = A2_W / A2_H;
-  if (screenAspect > a2Aspect) {
-    renderW = A2_W;
-    renderH = Math.round(A2_W / screenAspect);
-  } else {
-    renderH = A2_H;
-    renderW = Math.round(A2_H * screenAspect);
-  }
- 
-  renderer.setPixelRatio(1);
-  renderer.setSize(renderW, renderH, false);
-  camera.aspect = screenAspect;
-  camera.updateProjectionMatrix();
- 
-  const rt = new THREE.WebGLRenderTarget(renderW, renderH, { depthBuffer:true, stencilBuffer:false });
-  rt.texture.encoding = THREE.sRGBEncoding; // IMPORTANT: igualar salida a pantalla
- 
-  const clearHex = __bgHexSRGB || '#ffffff';     // para el canvas (sRGB)
-  renderer.setClearColor(prevBg || new THREE.Color(clearHex).convertSRGBToLinear(), 1); // para WebGL (lineal)
-  renderer.setRenderTarget(rt);
-  renderer.clear(true, true, true);
-  renderer.render(scene, camera);
- 
-  const pixels = new Uint8Array(renderW * renderH * 4);
-  renderer.readRenderTargetPixels(rt, 0, 0, renderW, renderH, pixels);
- 
-  const tmp = document.createElement('canvas');
-  tmp.width = renderW; tmp.height = renderH;
-  const tctx = tmp.getContext('2d');
-  const imgData = tctx.createImageData(renderW, renderH);
-  const row = renderW * 4;
-  for (let y = 0; y < renderH; y++) {
-    const src = (renderH - 1 - y) * row;
-    const dst = y * row;
-    imgData.data.set(pixels.subarray(src, src + row), dst);
-  }
-  tctx.putImageData(imgData, 0, 0);
- 
-  const final = document.createElement('canvas');
-  final.width = A2_W; final.height = A2_H;
-  const fctx = final.getContext('2d');
- 
-  fctx.fillStyle = clearHex;
-  fctx.fillRect(0, 0, A2_W, A2_H);
-  const offX = Math.floor((A2_W - renderW) / 2);
-  const offY = Math.floor((A2_H - renderH) / 2);
-  fctx.drawImage(tmp, offX, offY);
- 
-  final.toBlob((blob)=>{
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'dear_thoughts_A2.png';
-    document.body.appendChild(a); a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(a.href);
-  }, 'image/png');
- 
-  renderer.setRenderTarget(prevRt);
-  rt.dispose();
-  renderer.setPixelRatio(prevPixelRatio);
-  renderer.setSize(prevSize.x, prevSize.y);
-  camera.aspect = prevAspect;
-  camera.updateProjectionMatrix();
-  if (prevBg) scene.background = prevBg;
-  controls.update();
-}
- 
- 
-function applyPalette(){
-  permutationGroup.children.forEach(o=>{
-    const permStr = o.userData.permStr;
-    const ov = permOverride[permStr];
- 
-    // Siempre partimos de un valor sRGB y lo convertimos a lineal
-    if (chromaMode === 'HABITATED' && ov){
-      setColorFromSRGBHex(o.material.color, ov);
-      return;
-    }
- 
-    const pa  = permStrToArray(permStr);
-    const rgb = colorForPermutation(pa);
- 
-    // rgb es sRGB (0..255). Lo seteamos como sRGB y convertimos a lineal.
-    o.material.color.setRGB(rgb[0]/255, rgb[1]/255, rgb[2]/255);
-    o.material.color.convertSRGBToLinear();
-  });
- 
-    applyXRaySceneState();
-  rebuildPermOverrideUI();
-}
- 
-      function refreshAll(opts = {rebuild:false}){
-  if(opts.rebuild) updateScene(false);
- 
-  rebuildSceneColours();
- 
-  applyPalette();
- 
-  updateBackground(false);
-  updateCubeColor(false);
- 
-  updateChromaModeUI();
-}
- 
-function resetAllColours(){
-  permOverride  = {};
-  bgOverride    = null;
-  cubeOverride  = null;
-  setChromaMode('CANONICAL');
-  refreshAll({rebuild:false});
-}
-function updateBackground(manual = true){
-  const input = document.getElementById("bgColor");
- 
-  if (manual){
-    const picked = normHex6(input ? input.value : null);
-    if(!picked) return;
-    bgOverride = picked;
-    markHabited();
-  }
- 
-  // hex sRGB efectivo (lo que debe mostrar el UI)
-  const hexSRGB = (chromaMode === 'HABITATED' && bgOverride)
-    ? bgOverride
-    : hsvToHex(bgHSV);
- 
-  __bgHexSRGB = hexSRGB;
-  if (input) input.value = hexSRGB;
- 
-  // escena: almacenar en lineal
-  scene.background = new THREE.Color(hexSRGB).convertSRGBToLinear();
- 
-  updateRasterGridContrast();
-  updateChromaModeUI();
-}
- 
-function updateCubeColor(manual = true){
-  const input = document.getElementById("cubeColor");
- 
-  if (manual){
-    const picked = normHex6(input ? input.value : null);
-    if(!picked) return;
-    cubeOverride = picked;
-    markHabited();
-  }
- 
-  const hexSRGB = (chromaMode === 'HABITATED' && cubeOverride)
-    ? cubeOverride
-    : hsvToHex(wallHSV);
- 
-  __cubeHexSRGB = hexSRGB;
-  if (input) input.value = hexSRGB;
- 
-  // cubo: almacenar en lineal (material.color es lineal)
-  setColorFromSRGBHex(cubeUniverse.material.color, hexSRGB);
- 
-  updateChromaModeUI();
-}
- 
-function layoutLeftControlsPanel(){
-  const panel = document.getElementById('controls');
-  if(!panel) return;
- 
-  const panelStyle = window.getComputedStyle(panel);
-  if(panelStyle.display === 'none') return;
- 
-  const panelRect = panel.getBoundingClientRect();
-  // Termina por encima de los botones y las flechas de abajo a la izquierda.
-  const safe = Math.max(180, Math.floor(window.innerHeight - panelRect.top - 140));
-  panel.style.maxHeight = safe + 'px';
-}
- 
-    function toggleTexts(){
-      const ids = [
-        'controls',
-        'saveImageButton',
-        'exportEmbedButton','uploadConfigButton',
-        'frontWallButton','xrayButton'
-      ];
-      ids.forEach(id=>{
-        const e=document.getElementById(id);
-        if(e) e.style.display = textsVisible ? 'none' : 'block';
-      });
- 
-      // El botón 120 (recorrer fenotipos) aparece sólo con UI oculta,
-      // a la inversa que el resto de controles.
-      const miniBtns = ['permNextButton'];
-      miniBtns.forEach(id=>{
-        const e = document.getElementById(id);
-        if(e) e.style.display = textsVisible ? 'block' : 'none';
-      });
- 
-      document.getElementById('toggleTextButton').textContent =
-        textsVisible ? 'Show UI' : 'Hide UI';
-      textsVisible = !textsVisible;
- 
-      // Asegura que el cursor personalizado vuelva a mostrarse
-      const cc = document.getElementById('customCursor');
-      if (cc) cc.style.display = 'block';
- 
-      setTimeout(layoutLeftControlsPanel, 0);
-    }
- 
-    function updateMapping(){
-      const v=document.getElementById('attrMapping').value.split(',').map(Number);
-      if(v.length===5){
-        attributeMapping=[v[0],v[1],v[2],v[3],v[4], attributeMapping[5], attributeMapping[6]];
-        refreshAll({rebuild:true});
-      }
-    }
-    function applyStandardView(){
-  const target = new THREE.Vector3(0,0,0);
- 
-  const view = document.getElementById('standardView').value;
-  const pos = new THREE.Vector3();
- 
-  switch(view){
-    case "isometric": pos.set(50,50,50); break;
-    case "top":       pos.set(0,80,0);   break;
-    case "front":     pos.set(0,0,40);   break;
-    case "side":      pos.set(50,0,0);   break;
-    case "diagonal":  pos.set(-50,50,-50); break;
-    default:          pos.set(0,0,50);
-  }
- 
-  camera.position.copy(pos);
-  camera.lookAt(target);
- 
-  controls.enabled            = true;
-  controls.enableRotate       = true;
-  controls.enablePan          = true;
-  controls.enableZoom         = true;
-  controls.minDistance        = 10;
-  controls.maxDistance        = 200;
-  controls.minPolarAngle      = 0;
-  controls.maxPolarAngle      = Math.PI;
-  controls.screenSpacePanning = false;
- 
-  controls.update();
-}
- 
-    function applyEmbedParams(){
-      const p=new URLSearchParams(window.location.search);
-      if(p.has('perms')){
-        const arr=p.get('perms').split(';');
-        document.querySelectorAll('#permutationList option').forEach(o=>{
-          o.selected=arr.includes(o.value);
-        });
-      }
-      if(p.has('mapping')){
-        const m=p.get('mapping').split(',').map(Number);
-        attributeMapping=[m[0],m[1],m[2],m[3],m[4], attributeMapping[5], attributeMapping[6]];
-      }
-      if(p.has('colors')){
-  const cols = p.get('colors').split(',');
-  const channelMap = {};
-  cols.forEach((hex,i)=>{
-    if(i<5){
-      const h = normHex6('#'+hex);
-      if(h) channelMap[i+1] = h;
-    }
-  });
-  applyChannelOverridesToSelected(channelMap);
-  if(Object.keys(channelMap).length) markHabited();
-}
-      if(p.has('bg')){
-        const bg = normHex6('#'+p.get('bg'));
-        if(bg){
-          document.getElementById('bgColor').value = bg;
-          updateBackground(true);
-        }
-      }
-      if(p.has('cube')){
-        const c = normHex6('#'+p.get('cube'));
-        if(c){
-          document.getElementById('cubeColor').value = c;
-          updateCubeColor(true);
-        }
-      }
-      if(p.has('view')){
-        document.getElementById('standardView').value=p.get('view');
-        applyStandardView();
-      }
-      // hide=1 must not toggle twice at startup.
-       if(p.get('hide')==='1' && textsVisible) toggleTexts();
-    }
- 
-function exportCurrentConfiguration(){
-  const perms = Array.from(document.getElementById('permutationList').selectedOptions).map(o=>o.value);
- 
-  const mapping = {
-    forma: attributeMapping[0],
-    color: attributeMapping[1],
-    x: attributeMapping[2],
-    y: attributeMapping[3],
-    z: attributeMapping[4]
-  };
- 
-  // Colors ahora es por permutación (N entradas)
-  const colors = {};
-  perms.forEach(ps=>{
-    const autoHex = canonicalHexForPermStr(ps);
-    const ovHex   = permOverride[ps] || null;
-    const effHex  = (chromaMode === 'HABITATED' && ovHex) ? ovHex : autoHex;
-    colors[ps] = effHex;
-  });
- 
-  const bg   = normHex6(document.getElementById('bgColor').value)   || document.getElementById('bgColor').value;
-  const cube = normHex6(document.getElementById('cubeColor').value) || document.getElementById('cubeColor').value;
- 
-  const permsSorted = {};
-  Object.keys(permOverride || {}).sort().forEach(ps=>{
-    const hv = normHex6(permOverride[ps]);
-    if(hv) permsSorted[ps] = hv;
-  });
- 
-  const overrides = {
-    perms: permsSorted,
-    bg: bgOverride ? normHex6(bgOverride) : null,
-    cube: cubeOverride ? normHex6(cubeOverride) : null
-  };
- 
-  const view = "front";
- 
-  return {
-    perms,
-    mapping,
-    colors,
-    bg,
-    cube,
-    view,
-    sceneSeed,
-    S_global,
-    globalShift,
-    chroma_mode: chromaMode,
-    overrides
-  };
-}
- 
-    function exportEmbed(){
-      const config = exportCurrentConfiguration();     // ← usa la misma fuente de verdad
-      const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'dear_thoughts_config.json';
-      document.body.appendChild(a); a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
- 
-        function initCustomCursor(){
-      const c=document.getElementById('customCursor');
-      window.addEventListener('mousemove',e=>{
-        c.style.left=e.clientX+"px"; c.style.top=e.clientY+"px";
-      });
-    }
-    function initRenderer(){
-      // Antialias + conservar buffer para exportación
-      renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
- 
-      /* ✅ Más nitidez en BUILD:
-         - Subimos el cap del pixelRatio de 1.25 → 2.0 (sin ir al máximo del dispositivo para no matar FPS).
-         - ACES + exposure suave evitan “quemados” y lavados sin tocar tus colores deterministas. */
-      const PR = Math.min(window.devicePixelRatio || 1, 2.0);
-      renderer.setPixelRatio(PR);
-      renderer.setSize(window.innerWidth, window.innerHeight);
- 
-      renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.95;
- 
-      document.body.appendChild(renderer.domElement);
-    }
-    function init(){
-      scene=new THREE.Scene();
-      scene.background=new THREE.Color(0xffffff);
-      camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
-      camera.position.set(0,0,50);
-      initRenderer();
-      controls=new THREE.OrbitControls(camera,renderer.domElement);
-      controls.enableDamping=true; controls.dampingFactor=0.1; controls.enableZoom=true;
-      document.getElementById('standardView').value = 'front';
-      applyStandardView();
-      // Al entrar, ver un poco más lejos: 2× zoomOut (cada uno mueve +5 en Z)
-      zoomOut();
-      zoomOut();
-      scene.add(new THREE.AmbientLight(0xffffff, 0.35));   // antes 0.8
-      const dir = new THREE.DirectionalLight(0xffffff, 0.85); // antes 0.5
-      dir.position.set(1, 1.2, 1.5);
-      scene.add(dir);
- 
-      const cubeGeo=new THREE.BoxGeometry(cubeSize,cubeSize,cubeSize),
-            cubeMat=new THREE.MeshBasicMaterial({color:0x808080,transparent:true,opacity:0.2,side:THREE.BackSide,dithering:true});
-      cubeUniverse=new THREE.Mesh(cubeGeo,cubeMat);
-      cubeUniverse.material.color.convertSRGBToLinear();
-      scene.add(cubeUniverse);
- 
-      rasterGridGroup = createRasterGridHelper();
-      scene.add(rasterGridGroup);
- 
-      permutationGroup=new THREE.Group();
-      scene.add(permutationGroup);
- 
-      raycaster=new THREE.Raycaster();
-      mouse=new THREE.Vector2();
-      window.addEventListener('mousemove',onMouseMove,false);
-      window.addEventListener('resize',onWindowResize,false);
- 
-      initCustomCursor();
-      populatePermutationList();
-      populateAttributeMappingSelect();
-      applyEmbedParams();
-      refreshAll({rebuild:true});
-      layoutLeftControlsPanel();
-      updateChromaModeUI();
-      updateViewButtonsUI();
-      toggleFrontWall(false);
-      toggleXRay('OFF');
-      enterBuildRenderBoost();
- 
-      // Genera la escena de la pieza vigente hoy.
-      // Determinista: misma pieza → misma escena, siempre.
-      // Inicializa también el rango de fechas del archivo.
-      const today = new Date();
-      const dateInput = document.getElementById('dateInput');
-      if (dateInput) {
-        dateInput.min = formatDateISO(new Date(CLK.times[0]));   // el preestreno es navegable
-        dateInput.max = formatDateISO(today);
-        dateInput.value = formatDateISO(today);
-        dateInput.addEventListener('change', onDateChange);
-      }
-      generateCycleScene(today);
-      // The visible controls have one well-defined initial state.
-      if(textsVisible) toggleTexts();
-      animate();
-    }
-    function onWindowResize(){
-      camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth,window.innerHeight);
-      layoutLeftControlsPanel();
-    }
-    function animate(){
-  requestAnimationFrame(animate);
- 
-  if (!isPaused){
-    permutationGroup.children.forEach(o=>{
-      if (o.userData && o.userData.rotationSpeed) o.rotation.y += o.userData.rotationSpeed;
+  function desde(texto) { return secuencia(hash(texto)); }
+
+  /* 2 · PERMUTACIONES
+     Las 120 ordenaciones de {1,2,3,4,5} y su rango, de 0 a 119 (Lehmer). */
+  function ordenaciones(a) {
+    if (a.length <= 1) return [a];
+    const r = [];
+    a.forEach(function (x, i) {
+      ordenaciones(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (p) { r.push([x].concat(p)); });
     });
+    return r;
   }
- 
-  if (controls) controls.update();
-  renderer.render(scene, camera);
-}
- 
- 
- 
-      init();
- 
-      (function WhiteWallBuildOnly(){
-  const WALL_LAYER = 7;
- 
-  function makeFrameGeometry(outer, open, thickness){
-    const half = outer * 0.5;
-    const h2   = open  * 0.5;
- 
-    const shape = new THREE.Shape();
-    shape.moveTo(-half, -half); shape.lineTo( half, -half);
-    shape.lineTo( half,  half); shape.lineTo(-half,  half);
-    shape.lineTo(-half, -half);
- 
-    const hole = new THREE.Path();
-    hole.moveTo(-h2, -h2); hole.lineTo( h2, -h2);
-    hole.lineTo( h2,  h2); hole.lineTo(-h2,  h2);
-    hole.lineTo(-h2, -h2);
-    shape.holes.push(hole);
- 
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: thickness, bevelEnabled: false, steps: 1, curveSegments: 1
-    });
-    geo.translate(0, 0, -thickness);
-    geo.computeBoundingSphere(); geo.computeBoundingBox();
-    return geo;
+  const P120 = ordenaciones([1, 2, 3, 4, 5]);
+  function rango(p) {
+    const F = [1, 1, 2, 6, 24];
+    let r = 0;
+    for (let i = 0; i < 5; i++) {
+      let menores = 0;
+      for (let j = i + 1; j < 5; j++) if (p[j] < p[i]) menores++;
+      r += menores * F[4 - i];
+    }
+    return r;
   }
- 
-  function createWall({open=100, outer=600, thickness=15, distance=93}={}){
-    const rig = new THREE.Group();
-    rig.matrixAutoUpdate = false;
-    rig.frustumCulled    = false;
-    scene.add(rig);
- 
-    const matFront = new THREE.MeshStandardMaterial({
-      color: 0xECE9E4, roughness: 0.92, metalness: 0.0, dithering: true
-    });
-    const matJamb  = new THREE.MeshStandardMaterial({
-      color: 0xDEDAD4, roughness: 0.95, metalness: 0.0, dithering: true
-    });
-    matFront.color.convertSRGBToLinear();
-    matJamb.color.convertSRGBToLinear();
- 
-    // ── FIX z-fighting ───────────────────────────────────────────
-    // Las jambas (BoxGeometry) y las paredes interiores del hueco de
-    // la extrusión del frente ocupan el mismo rango z, lo que provoca
-    // el parpadeo. polygonOffset en las jambas las separa del frente
-    // lo justo para que dejen de pelear, sin cambiar el aspecto.
-    matJamb.polygonOffset       = true;
-    matJamb.polygonOffsetFactor = 1;
-    matJamb.polygonOffsetUnits  = 1;
- 
-    const geo = makeFrameGeometry(outer, open, thickness);
-    const frame = new THREE.Mesh(geo, matFront);
-    frame.renderOrder   = 100000;
-    frame.frustumCulled = false;
-    frame.position.set(0, 0, -distance);
-    frame.layers.set(WALL_LAYER);
-    rig.add(frame);
- 
-    const h2 = open * 0.5, t = thickness, zc = -distance - t*0.5;
-    const left   = new THREE.Mesh(new THREE.BoxGeometry(t, open, t), matJamb);
-    const right  = new THREE.Mesh(new THREE.BoxGeometry(t, open, t), matJamb);
-    const top    = new THREE.Mesh(new THREE.BoxGeometry(open, t, t), matJamb);
-    const bottom = new THREE.Mesh(new THREE.BoxGeometry(open, t, t), matJamb);
-    left.position.set( -h2 - t*0.5, 0, zc);
-    right.position.set(  h2 + t*0.5, 0, zc);
-    top.position.set(0,  h2 + t*0.5, zc);
-    bottom.position.set(0,-h2 - t*0.5, zc);
-    [left,right,top,bottom].forEach(m=>{
-      m.renderOrder=100001; m.frustumCulled=false; m.layers.set(WALL_LAYER); rig.add(m);
-    });
- 
-    camera.layers.enable(WALL_LAYER);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 0.55);
-    hemi.layers.set(WALL_LAYER);
-    const dir  = new THREE.DirectionalLight(0xffffff, 0.65);
-    dir.position.set(-distance*0.8, distance*1.2, -distance*0.2);
-    dir.layers.set(WALL_LAYER);
-    rig.add(hemi, dir);
- 
+  /* n permutaciones distintas, en el orden en que las da la secuencia. */
+  function elegir(sec, n) {
+    const I = [];
+    while (I.length < n) {
+      const i = Math.floor(sec() * 120);
+      if (I.indexOf(i) < 0) I.push(i);
+    }
+    return I.map(function (i) { return P120[i]; });
+  }
+
+  /* 3 · ORIGEN
+     El día natal no se escribe: se calcula. Es el primero, desde la fecha de
+     referencia, cuya fertilidad es exactamente 5:
+       fertilidad = 1 + ( [ r(día)·r(mes)·r(cifras del año) + día + mes ] mod 24 )
+     con r = raíz digital. El origen es la medianoche de ese día en Alemania:
+     un instante, el mismo en cualquier lugar. */
+  const MESES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const DIA = 86400000;
+  function raiz(n) { return n === 0 ? 0 : 1 + (n - 1) % 9; }
+  function fertilidad(dia, mes, anio) {
+    const cifras = String(anio).split("").reduce(function (s, c) { return s + Number(c); }, 0);
+    return 1 + (raiz(dia) * raiz(mes) * raiz(cifras) + dia + mes) % 24;
+  }
+  function escribir(ms) {                                   // "JUN.22.2026"
+    const d = new Date(ms);
+    return MESES[d.getUTCMonth()] + "." + d.getUTCDate() + "." + d.getUTCFullYear();
+  }
+  const referencia = Date.UTC(2026, 4, 16);
+  let natal = referencia;
+  while (fertilidad(new Date(natal).getUTCDate(), new Date(natal).getUTCMonth() + 1,
+                    new Date(natal).getUTCFullYear()) !== 5) natal += DIA;
+  const ORIGEN = natal - 2 * 3600 * 1000;                   // Alemania en junio: UTC+2
+
+  /* 4 · MANECILLAS
+     El día natal engendra cinco permutaciones. Cada una es una manecilla:
+     cuenta 1, 2, 3, 4, 5, 1… y da un paso cada 2^((119 − rango) / 5) segundos. */
+  const PASO = elegir(desde(escribir(natal)), 5).map(function (p) { return Math.pow(2, (119 - rango(p)) / 5); });
+  function cifra(i, s) { return ((Math.floor(s / PASO[i]) % 5) + 5) % 5 + 1; }
+  function segundos(ms) { return (ms - ORIGEN) / 1000; }
+
+  /* 5 · OBRAS
+     El título de una obra da su genoma: una permutación. La obra engendra una
+     pieza cada vez que las cuatro manecillas lentas marcan las cifras segunda
+     a quinta del genoma. La primera, que da una vuelta cada seis segundos,
+     pasa por la cifra que falta dentro de ese mismo estado. */
+  function obra(titulo) {
+    const genoma = P120[Math.floor(desde(titulo)() * 120)];
+    const L = rango(genoma);
+
+    /* Tramos de [a, b) en que la manecilla i marca su cifra del genoma. */
+    function* tramos(i, a, b) {
+      let k = Math.floor(a / PASO[i]);
+      while (((k % 5) + 5) % 5 !== genoma[i] - 1) k++;
+      for (; k * PASO[i] < b; k += 5) {
+        const x = Math.max(a, k * PASO[i]), y = Math.min(b, (k + 1) * PASO[i]);
+        if (y - x > 0.002) yield [x, y];                    // menos es redondeo, no estado
+      }
+    }
+    /* Instantes de nacimiento en [a, b), en segundos desde el origen. */
+    function* nacimientos(a, b) {
+      for (const n3 of tramos(2, a, b))
+        for (const n2 of tramos(1, n3[0], n3[1]))
+          for (const n5 of tramos(4, n2[0], n2[1]))
+            for (const n4 of tramos(3, n5[0], n5[1])) yield n4[0];
+    }
+    /* Las piezas que existen en el instante ms. Antes de nacer la primera, las
+       prenatales (n ≤ 0): la estación anterior al origen, calculada hacia atrás
+       con la misma regla. Desde que nace la primera, solo las vivas. */
+    function piezas(ms) {
+      const vivas = Array.from(nacimientos(0, segundos(ms)));
+      const lista = vivas.length ? vivas : Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0));
+      const primera = vivas.length ? 1 : 1 - lista.length;
+      return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
+    }
+    /* Instante del primer nacimiento posterior a ms. */
+    function proxima(ms) {
+      const s = Math.max(0, segundos(ms));
+      for (const t of nacimientos(Math.max(0, s - 5 * PASO[3]), s + 25 * PASO[2]))
+        if (t > s + 0.01) return ORIGEN + t * 1000;
+      return Infinity;
+    }
     return {
-      rig, frame,
-      params: {open, outer, thickness, distance},
-      setVisible(v){ rig.visible = !!v; },
-      setDistance(d){
-        this.params.distance = d;
-        frame.position.set(0,0,-d);
-        const zc2 = -d - this.params.thickness*0.5;
-        left.position.z = right.position.z = top.position.z = bottom.position.z = zc2;
-      },
-      setOuter(o){
-        this.params.outer = o;
-        const newGeo = makeFrameGeometry(o, this.params.open, this.params.thickness);
-        this.frame.geometry.dispose(); this.frame.geometry = newGeo;
-      },
-      setOpen(o){
-        this.params.open = o;
-        const t2  = this.params.thickness;
-        const zc2 = -this.params.distance - t2*0.5;
-        const h22 = o * 0.5;
- 
-        const gFrame = makeFrameGeometry(this.params.outer, o, t2);
-        this.frame.geometry.dispose(); this.frame.geometry = gFrame;
- 
-        left.geometry.dispose();   left.geometry   = new THREE.BoxGeometry(t2, o, t2);
-        right.geometry.dispose();  right.geometry  = new THREE.BoxGeometry(t2, o, t2);
-        top.geometry.dispose();    top.geometry    = new THREE.BoxGeometry(o, t2, t2);
-        bottom.geometry.dispose(); bottom.geometry = new THREE.BoxGeometry(o, t2, t2);
- 
-        left.position.set( -h22 - t2*0.5, 0, zc2);
-        right.position.set(  h22 + t2*0.5, 0, zc2);
-        top.position.set(0,  h22 + t2*0.5, zc2);
-        bottom.position.set(0,-h22 - t2*0.5, zc2);
-      },
-      setThickness(t2){
-        this.params.thickness = t2;
-        const o  = this.params.open;
-        const zc2 = -this.params.distance - t2*0.5;
-        const h22 = o * 0.5;
- 
-        const gFrame = makeFrameGeometry(this.params.outer, o, t2);
-        this.frame.geometry.dispose(); this.frame.geometry = gFrame;
- 
-        left.geometry.dispose();   left.geometry   = new THREE.BoxGeometry(t2, o, t2);
-        right.geometry.dispose();  right.geometry  = new THREE.BoxGeometry(t2, o, t2);
-        top.geometry.dispose();    top.geometry    = new THREE.BoxGeometry(o, t2, t2);
-        bottom.geometry.dispose(); bottom.geometry = new THREE.BoxGeometry(o, t2, t2);
- 
-        left.position.set( -h22 - t2*0.5, 0, zc2);
-        right.position.set(  h22 + t2*0.5, 0, zc2);
-        top.position.set(0,  h22 + t2*0.5, zc2);
-        bottom.position.set(0,-h22 - t2*0.5, zc2);
-      }
+      titulo: titulo, genoma: genoma, L: L,
+      nacimientos: nacimientos, piezas: piezas, proxima: proxima,
+      phi: function (n) { return 1 + (((L + n) % 24) + 24) % 24; },          // Φ, de 1 a 24
+      semilla: function (n) { return genoma.join(",") + "#" + n; }
     };
   }
- 
-  const wall = createWall({open:100, outer:600, thickness:15, distance:93});
-  wall.setVisible(frontWallVisible);
- 
-  (function tick(){
-    try{
-      wall.rig.position.copy(camera.position);
-      wall.rig.quaternion.copy(camera.quaternion);
-      wall.rig.updateMatrix(); wall.rig.updateMatrixWorld(true);
-    }catch(_){ }
-    requestAnimationFrame(tick);
-  })();
- 
-  window.WW = {
-    get(){ return wall; },
-    setDistance(d){ wall.setDistance(d); },
-    setOuter(o){ wall.setOuter(o); },
-    setOpen(o){ wall.setOpen(o); },
-    setThickness(t){ wall.setThickness(t); },
-    activeInfo(){
-      const d = wall.params.distance, t = wall.params.thickness;
-      const dir = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion).normalize();
-      const backCenter = camera.position.clone().add(dir.clone().multiplyScalar(-(d+t)));
-      return { dir, backCenter, distance:d, thickness:t };
-    }
+
+  /* La fecha de una pieza se escribe en la hora del origen, no en la del
+     aparato: la misma pieza lleva la misma fecha en todas partes. */
+  function fecha(ms) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", year: "numeric", month: "numeric", day: "numeric" })
+      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = Number(x.value); });
+    return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
+  }
+
+  return {
+    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    P120: P120, PASO: PASO,
+    hash: hash, secuencia: secuencia, desde: desde, rango: rango, elegir: elegir,
+    segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };
- 
-  window.WW_applyFor = function(){ wall.setVisible(frontWallVisible); };
 })();
-;
- 
 </script>
- 
- 
-<script>
-/* Flechas del teclado ← →: el mismo recorrido por piezas que ‹ › en pantalla. */
-document.addEventListener('keydown', function(e){
-  if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
-  if(/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
-  if(typeof CLKNAV==='function') CLKNAV(e.key==='ArrowRight' ? 1 : -1);
-});
-</script>
- 
-<style>#dateInput,#todayButton,label[for="dateInput"]{display:none !important}
-#clkArrows span{cursor:pointer;transition:color .2s}
-#clkArrows span:hover{color:rgba(0,0,0,.75)}
-.isfs #pieceTitle,.isfs #pieceTitle,.isfs #clkArrows,.isfs #clkFS,.isfs #toggleUIButton,.isfs #fullscreenButton,.isfs #permNextButton,.isfs #toggleTextButton,.isfs #fsb{display:none !important}</style>
-<div id="clkArrows" style="position:fixed;bottom:16px;left:18px;z-index:99999;display:flex;gap:26px;font:24px/1 Georgia,serif;color:rgba(0,0,0,.35);user-select:none">
-<span onclick="CLKNAV(-1)">&#8249;</span><span onclick="CLKNAV(1)">&#8250;</span></div>
-<script>function CLKNAV(d){var c=(typeof window.CLK_CUR==='number')?window.CLK_CUR:CLK.idxAt(Date.now());
-var k=Math.max(0,Math.min(CLK.count-1,c+d)); if(k===c)return; generateCycleScene(new Date(CLK.times[k]+1000));}
-(function(){function fs(){var f=document.fullscreenElement||document.webkitFullscreenElement;
-document.body.classList.toggle('isfs',!!f);}
-document.addEventListener('fullscreenchange',fs);document.addEventListener('webkitfullscreenchange',fs);})();</script>
- 
-<style>
-#toggleTextButton{position:fixed !important;top:10px !important;left:12px !important;bottom:auto !important;right:auto !important}
-#fullscreenButton{position:fixed !important;top:auto !important;bottom:14px !important;right:14px !important;left:auto !important}
-#permNextButton{position:fixed !important;top:10px !important;right:12px !important;bottom:auto !important;left:auto !important}
-.clknav{left:14px !important;right:auto !important}
-</style>
- 
-<style>
-#homeLink{position:fixed;top:14px;right:16px;z-index:99999;font:13px Georgia,serif;
- letter-spacing:.12em;color:rgba(255,255,255,.55);mix-blend-mode:difference;
- text-decoration:none;cursor:pointer}
-#homeLink:hover{color:rgba(255,255,255,.9)}
-.isfs #homeLink{display:none !important}
-</style>
-<a id="homeLink" href="index.html">Dear: Architectures</a>
- 
-<script>
-(function(){
-  function openIndex(){
-    if(typeof CLK==='undefined') return 0;
-    var now=CLK.idxAt(Date.now());
-    return now>=CLK.preCount ? now : Math.max(0,CLK.preCount-1);
+<script id="obra">
+/* ══════════════════════════════════════════════════════════════════════
+   DEAR: THOUGHTS — una arquitectura para los pensamientos
+
+   Un cubo y, dentro, glifos: cada uno es una permutación. Nada en la escena es
+   letra, cifra ni icono.
+
+   Es la obra de origen. El sistema se llamó antes PRMTTN.
+   ══════════════════════════════════════════════════════════════════════ */
+const OBRA = (function () {
+  "use strict";
+  const reloj = RELOJ.obra("Dear: Thoughts"), rango = RELOJ.rango;
+
+  /* ── LA FIRMA ── Cada cifra sumada a la siguiente, en ciclo. Es distinta para
+     cada permutación y suma siempre 30. Su amplitud —la mayor menos la menor—
+     solo puede valer 2, 3, 4, 5 o 6. */
+  function firma(p) { return p.map(function (x, i) { return x + p[(i + 1) % 5]; }); }
+  function amplitud(p) { const f = firma(p); return Math.max.apply(null, f) - Math.min.apply(null, f); }
+
+  /* ── EL GIRO ── Una vuelta dura 2^((39 − 3·amplitud) / 5) segundos: una potencia
+     de la raíz quinta de dos, como los pasos de las manecillas. La razón entre dos
+     de estas cinco duraciones es siempre irracional, así que una escena con dos
+     amplitudes distintas no vuelve nunca a un estado anterior.
+     El ángulo no se acumula: se calcula del instante, contado desde el origen del
+     reloj. Quien entra encuentra la escena donde está. */
+  function vuelta(p) { return Math.pow(2, (39 - 3 * amplitud(p)) / 5); }
+  function angulo(p, s) { const v = s / vuelta(p); return 2 * Math.PI * (v - Math.floor(v)); }
+
+  /* ── EL CUBO ── Treinta unidades por lado, la suma de toda firma, en 5 × 5 × 5
+     celdas de seis. El glifo es una placa; su alto sale de una cifra. */
+  const LADO = 30, CELDA = 6, ANCHO = 4.5, ESPESOR = 0.5;
+
+  /* ── LA LECTURA ── Reparte las cinco cifras entre cinco atributos: forma, color,
+     x, y, z. Hay 120 lecturas; la 0 es la identidad. */
+  const LECTURAS = RELOJ.P120.map(function (p) { return p.map(function (x) { return x - 1; }); });
+  function alto(p, i) { return ANCHO * Math.sqrt(p[LECTURAS[i][0]]); }
+
+  /* Celda del glifo: su rango más un desplazamiento común a toda la escena. Los
+     rangos son distintos; dos glifos nunca comparten celda. */
+  function desplazamiento(perms, i) { return (perms.reduce(function (s, p) { return s + rango(p); }, 0) + i) % 125; }
+  function lugar(p, i, d) {
+    const I = (rango(p) + d) % 125, h = alto(p, i), tope = LADO / 2 - h / 2;
+    return {
+      x: (Math.floor(I / 25) - 2) * CELDA,
+      y: Math.max(-tope, Math.min(tope, (Math.floor(I / 5) % 5 - 2) * CELDA)),   // no sale del cubo
+      z: (I % 5 - 2) * CELDA, alto: h
+    };
   }
-  window.addEventListener('load', function(){
-    setTimeout(function(){
-      var i=openIndex();
-      if(typeof generateCycleScene==='function' && typeof CLK!=='undefined'){
-        try{ generateCycleScene(new Date(CLK.times[i]+1000)); }catch(e){}
+
+  /* ── LA ADMISIBILIDAD ── Los glifos altos exceden su celda y pueden tocar al de
+     arriba o al de abajo. Una escena vale si ningún par se toca en ninguna de las
+     120 lecturas; un solo contacto en una sola descarta el conjunto entero. El
+     giro no cuenta: la huella que gira mide 4,53, menos que la celda. */
+  function admisible(perms) {
+    for (let i = 0; i < 120; i++) {
+      const d = desplazamiento(perms, i), columnas = {};
+      for (const p of perms) {
+        const g = lugar(p, i, d), c = g.x + "," + g.z, otros = columnas[c] || (columnas[c] = []);
+        if (otros.some(function (o) { return Math.abs(o.y - g.y) <= (o.alto + g.alto) / 2; })) return false;
+        otros.push(g);
       }
-    }, 160);
-  });
-})();
-</script>
-<script>
-/* Pantalla completa: solo se ofrece donde el navegador la permite.
-   En iPhone (Safari) la API no existe para páginas; ahí el botón se oculta
-   y la vía es "Añadir a pantalla de inicio", que abre la obra sin barras. */
-(function(){var d=document;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled)){d.documentElement.classList.add('nofs');}})();
-</script>
-<style>.nofs #clkFS,.nofs #fullscreenButton,.nofs #fsb{display:none !important}</style>
-<style>
-/* 120 y pantalla completa: mismo color y cuerpo que los demás textos. */
-#permNextButton,#fullscreenButton{color:rgba(0,0,0,.55) !important;-webkit-text-fill-color:rgba(0,0,0,.55);font-size:10px !important;letter-spacing:.18em !important}
-@media (max-width: 820px){
-  #pieceTitle{top:44px !important;left:16px !important;right:16px !important;transform:none !important;white-space:normal !important;line-height:1.8 !important}
-}
-</style>
-<script>
-/* Encuadre: la cámara se aleja lo necesario para que el cubo entero quepa
-   en la pantalla, también en vertical (teléfono). Solo aleja, nunca acerca:
-   respeta el zoom que el espectador haya elegido. */
-(function(){
-  function fit(){
-    if(typeof camera==='undefined'||!camera||typeof controls==='undefined')return;
-    var half=cubeSize/2, t=Math.tan(camera.fov*Math.PI/360), a=camera.aspect;
-    var need=1.12*(half+half/Math.min(t,t*a));       // cara frontal + semilado / tan(semicampo menor)
-    var len=camera.position.length();
-    if(len<need){camera.position.setLength(need);controls.update();}
-  }
-  window.addEventListener('load',function(){setTimeout(fit,0);});
-  window.addEventListener('resize',function(){setTimeout(fit,0);});
-})();
-</script>
-<script>
-/* El título de la pieza y el enlace a Dear: Architectures solo aparecen
-   con "Show UI". Sin UI, en pantalla queda solo la obra (y las flechas). */
-(function(){
-  var b=document.getElementById('toggleUIButton')||document.getElementById('toggleTextButton');
-  function sync(){ if(!b)return; document.body.classList.toggle('ui', b.textContent.trim()==='Hide UI'); }
-  if(b){ b.addEventListener('click',function(){ setTimeout(sync,0); }); }
-  window.addEventListener('load',function(){ setTimeout(sync,0); });
-  sync();
-})();
-</script>
-<style>
-body:not(.ui) #dayTitle, body:not(.ui) #pieceTitle, body:not(.ui) #homeLink{display:none !important}
-</style>
-<style>
-/* Panel de controles: debajo de la línea superior (y del título en móvil),
-   para no tapar "Hide UI" ni el nombre de la pieza. */
-#controls{top:44px !important}
-@media (max-width: 820px){ #controls{top:96px !important} }
-</style>
-<style>
-/* En pantallas táctiles no hay puntero: el cursor propio se quedaría
-   inmóvil donde se tocó por última vez, encima de la obra. Se oculta. */
-@media (hover: none), (pointer: coarse){ #customCursor, #cursor{display:none !important} }
-</style>
-<script>
-/* Si nace una pieza mientras la página está abierta y se está mirando la
-   última, la obra pasa a la nueva. Quien recorre piezas anteriores no se mueve. */
-(function(){
-  setInterval(function(){
-    var C=window.CLK_REF||((typeof CLK!=='undefined')?CLK:null); if(!C||!C.grow) return;
-    var last=C.count-1, here=(typeof window.CLK_CUR==='number')?window.CLK_CUR:last;
-    if(C.grow(Date.now())>0 && here===last){
-      var go=window.CLK_GO||((typeof generateCycleScene==='function')?generateCycleScene:null);
-      if(go) go(new Date(C.times[C.count-1]+1000));
     }
-  },1000);
+    return true;
+  }
+  function pieza(n) {
+    const sec = RELOJ.desde(reloj.semilla(n));
+    for (let m = reloj.phi(n); m >= 1; m--)                 // propone Φ glifos; si no se sostienen, uno menos
+      for (let k = 0; k < 400; k++) {
+        const perms = RELOJ.elegir(sec, m);
+        if (admisible(perms)) return perms;
+      }
+  }
+
+  /* ── EL COLOR ── Un cálculo sobre dos invariantes de la escena y los datos de
+     cada parte, proyectado en una retícula de 144 matices × 12 saturaciones × 12
+     valores. No hay corrección de contraste ni de armonía. */
+  function mezclar(numeros) {
+    let h = 0x811c9dc5;
+    numeros.forEach(function (v) { h = Math.imul(h ^ (v >>> 0), 16777619) >>> 0; });
+    h ^= h >>> 16; h = Math.imul(h, 0x7feb352d) >>> 0;
+    h ^= h >>> 15; h = Math.imul(h, 0x846ca68b) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+  const LLAVES = [0x243f6a88, 0x85a308d3, 0x13198a2e], GLIFO = 0x474c5946, FONDO = 0x42475052, CUBO = 0x57414c4c;
+  function color(numeros) {                                 // → [r, g, b], de 0 a 255
+    const t = mezclar(numeros) % 20736;
+    const h = (t % 144) * 2.5, s = 0.25 + 0.72 * (Math.floor(t / 144) % 12) / 11, v = 0.20 + 0.75 * (Math.floor(t / 1728) % 12) / 11;
+    const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+    const q = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h / 60)];
+    return q.map(function (k) { return Math.round((k + m) * 255); });
+  }
+
+  /* ── LA ESCENA ── Las mismas permutaciones, vistas por una lectura. */
+  function escena(perms, i) {
+    const orden = perms.slice().sort(function (p, q) { return rango(p) - rango(q); }), L = LECTURAS[i], n = orden.length;
+    let r1 = 0, r2 = 0, s = 0;
+    orden.forEach(function (p) { const r = rango(p); r1 += r; r2 += r * r; s += p[L[2]] + p[L[3]] + p[L[4]]; });
+    const invariantes = [(37 * r1 + 101 * r2 + 53 * i) % 360, s % 125].concat(LLAVES), d = desplazamiento(orden, i);
+    return {
+      perms: orden, lectura: i, invariantes: invariantes.slice(0, 2), desplazamiento: d,
+      fondo: color(invariantes.concat(FONDO, n, firma(orden[0]))),
+      cubo: color(invariantes.concat(CUBO, n + 1, firma(orden[n - 1]))),
+      glifos: orden.map(function (p) {
+        return Object.assign(lugar(p, i, d), { perm: p, color: color(invariantes.concat(GLIFO, rango(p), p, firma(p))) });
+      })
+    };
+  }
+
+  return {
+    titulo: "Dear: Thoughts", reloj: reloj, LECTURAS: LECTURAS, LADO: LADO, ANCHO: ANCHO, ESPESOR: ESPESOR,
+    firma: firma, amplitud: amplitud, vuelta: vuelta, angulo: angulo, admisible: admisible, pieza: pieza, escena: escena
+  };
+})();
+</script>
+<script>
+/* El fondo se pinta antes de cargar la biblioteca 3D: la página no parpadea en blanco. */
+(function () {
+  const p = OBRA.reloj.piezas(Date.now()).pop(), c = OBRA.escena(OBRA.pieza(p.n), 0).fondo;
+  document.documentElement.style.background = "rgb(" + c.map(function (x) {
+    x /= 255;
+    return Math.floor(255 * (x < 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));   // como llega a la pantalla
+  }).join(",") + ")";
+})();
+</script>
+<!-- La biblioteca 3D vive junto a la obra (lib/). Si el archivo se abre suelto, se toma de la red. -->
+<script src="lib/three-0.128.0.min.js"></script>
+<script src="lib/OrbitControls-0.128.0.js"></script>
+<script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
+<script>THREE.OrbitControls || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>');</script>
+<script data-modulo="pantalla.js">
+/* ══════════════════════════════════════════════════════════════════════
+   LA PANTALLA
+
+   Pantalla completa y puntero: lo único que comparten las seis obras.
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  const d = document, raiz = d.documentElement;
+
+  /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
+     iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
+  if (d.fullscreenEnabled || d.webkitFullscreenEnabled) {
+    const activa = function () { return d.fullscreenElement || d.webkitFullscreenElement; };
+    const b = d.createElement("button");
+    b.id = "pantalla"; b.type = "button"; b.setAttribute("aria-label", "fullscreen");
+    b.innerHTML = '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor"><path d="M.5 4V.5H4M9 .5h3.5V4M12.5 9v3.5H9M4 12.5H.5V9"/></svg>';
+    b.addEventListener("click", function () {
+      if (activa()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else (raiz.requestFullscreen || raiz.webkitRequestFullscreen).call(raiz);
+    });
+    d.body.appendChild(b);
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) {
+      d.addEventListener(e, function () { raiz.classList.toggle("sola", !!activa()); });
+    });
+  }
+
+  /* ── Puntero ── Donde la obra lleva el suyo (#punto), lo sigue. Desaparece tras
+     tres segundos quieto y al salir de la ventana: nada queda encima de la obra. */
+  const punto = d.getElementById("punto");
+  let reposo = 0;
+  function ocultar() { raiz.classList.add("quieto"); }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+    raiz.classList.remove("quieto");
+    clearTimeout(reposo);
+    reposo = setTimeout(ocultar, 3000);
+  });
+  raiz.addEventListener("mouseleave", ocultar);
+  if (punto) ocultar();
+
+  /* Un botón pulsado con el puntero no se queda marcado. */
+  d.addEventListener("click", function (e) { if (e.detail && d.activeElement && d.activeElement.tagName === "BUTTON") d.activeElement.blur(); });
+})();
+</script>
+<script data-modulo="umbral.js">
+/* ══════════════════════════════════════════════════════════════════════
+   EL UMBRAL
+
+   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, el
+   título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
+   adelante, nada.
+   ══════════════════════════════════════════════════════════════════════ */
+function UMBRAL(obra) {
+  "use strict";
+  const reloj = obra.reloj;
+  function crear(tipo, id, contenido, atributos) {
+    const e = document.createElement(tipo);
+    e.id = id;
+    e.innerHTML = contenido;
+    Object.assign(e, atributos || {});
+    document.body.appendChild(e);
+    return e;
+  }
+
+  const titulo = crear("header", "titulo", "");
+  crear("a", "serie", "Dear: Architectures", { href: "index.html" });
+  const flechas = crear("nav", "flechas",
+    '<button type="button" aria-label="previous piece">&#8249;</button>' +
+    '<button type="button" aria-label="next piece">&#8250;</button>');
+  const atras = flechas.children[0], adelante = flechas.children[1];
+
+  /* ── Qué pieza se ve ── Se entra siempre en la vigente. */
+  let piezas = reloj.piezas(Date.now());
+  let proxima = reloj.proxima(Date.now());
+  let aqui = piezas.length - 1;
+
+  function marcar() {
+    const p = piezas[aqui];
+    titulo.textContent = document.title = obra.titulo + " — piece " + p.n +
+      (p.n <= 0 ? " (prenatal)" : "") + " · " + RELOJ.fecha(p.ms).texto;
+    atras.classList.toggle("fin", aqui === 0);
+    adelante.classList.toggle("fin", aqui === piezas.length - 1);
+  }
+  function ver(i) {
+    aqui = Math.max(0, Math.min(piezas.length - 1, i));
+    marcar();
+    obra.mostrar(piezas[aqui], piezas[aqui + 1] || null);
+  }
+  function mover(d) { if (piezas[aqui + d]) ver(aqui + d); }
+
+  atras.addEventListener("click", function () { mover(-1); });
+  adelante.addEventListener("click", function () { mover(1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
+    mover(e.key === "ArrowRight" ? 1 : -1);
+  });
+
+  /* ── Nacimientos con la página abierta ── Quien mira la última pieza pasa a la
+     nueva; quien recorre las anteriores no se mueve. */
+  setInterval(function () {
+    if (Date.now() < proxima + 20) return;
+    const n = piezas[aqui].n, enLaUltima = aqui === piezas.length - 1;
+    piezas = reloj.piezas(Date.now());
+    proxima = reloj.proxima(Date.now());
+    const i = piezas.findIndex(function (p) { return p.n === n; });
+    if (enLaUltima || i < 0) ver(piezas.length - 1);
+    else { aqui = i; marcar(); }
+  }, 1000);
+
+  ver(aqui);
+  return { ver: ver, mover: mover, redibujar: function () { ver(aqui); }, pieza: function () { return piezas[aqui]; } };
+}
+</script>
+<script id="pagina">
+(function () {
+  "use strict";
+  const $ = function (id) { return document.getElementById(id); };
+  const hexa = function (c) { return "#" + c.map(function (x) { return x.toString(16).padStart(2, "0"); }).join(""); };
+  const clave = function (p) { return p.join(","); };
+
+  /* ── EL ESPACIO ── */
+  const dibujante = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: true });
+  dibujante.outputEncoding = THREE.sRGBEncoding;
+  dibujante.toneMapping = THREE.ACESFilmicToneMapping;
+  dibujante.toneMappingExposure = 0.90;
+
+  const mundo = new THREE.Scene();
+  const camara = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+  const mando = new THREE.OrbitControls(camara, dibujante.domElement);
+  Object.assign(mando, { enableDamping: true, dampingFactor: 0.1, minDistance: 10, maxDistance: 200, screenSpacePanning: false });
+
+  mundo.add(new THREE.AmbientLight(0xffffff, 0.35));
+  const sol = new THREE.DirectionalLight(0xffffff, 0.85);
+  sol.position.set(1, 1.2, 1.5);
+  mundo.add(sol);
+
+  /* Los colores se calculan en sRGB, como los ve el ojo, y se pasan a lineal. */
+  function lineal(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
+
+  const cubo = new THREE.Mesh(new THREE.BoxGeometry(OBRA.LADO, OBRA.LADO, OBRA.LADO),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.2, side: THREE.BackSide, dithering: true }));
+  const glifos = new THREE.Group();
+  mundo.add(cubo, glifos);
+
+  /* La retícula de 125 celdas: líneas y centros (X-Ray). */
+  const reticula = (function () {
+    const g = new THREE.Group(), M = OBRA.LADO / 2, P = OBRA.LADO / 5, lineas = [], centros = [];
+    for (let i = 0; i <= 5; i++) for (let j = 0; j <= 5; j++) {
+      const a = -M + i * P, b = -M + j * P;
+      lineas.push(-M, a, b, M, a, b, a, -M, b, a, M, b, a, b, -M, a, b, M);
+    }
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++)
+      centros.push((i - 2) * P, (j - 2) * P, (k - 2) * P);
+    const comun = { transparent: true, depthTest: false, depthWrite: false, toneMapped: false };
+    const puntos = function (v) { return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); };
+    const l = new THREE.LineSegments(puntos(lineas), new THREE.LineBasicMaterial(comun));
+    const c = new THREE.Points(puntos(centros), new THREE.PointsMaterial(Object.assign({ size: 5, sizeAttenuation: false }, comun)));
+    l.renderOrder = 9999; c.renderOrder = 10000;
+    g.add(l, c);
+    g.visible = false;
+    mundo.add(g);
+    return { grupo: g, tintar: function (claro) {
+      [[l, claro ? 0.30 : 0.38], [c, claro ? 0.65 : 0.78]].forEach(function (x) {
+        x[0].material.color.copy(lineal(claro ? "#111111" : "#f2f2f2"));
+        x[0].material.opacity = x[1];
+      });
+    } };
+  })();
+
+  /* El muro frontal: un marco blanco que acompaña a la mirada (Show Front Wall). */
+  const marco = (function () {
+    const ABIERTO = 100, FUERA = 600, GRUESO = 15, LEJOS = 93, g = new THREE.Group();
+    const cuadrado = function (forma, m) { forma.moveTo(-m, -m); forma.lineTo(m, -m); forma.lineTo(m, m); forma.lineTo(-m, m); forma.lineTo(-m, -m); return forma; };
+    const forma = cuadrado(new THREE.Shape(), FUERA / 2);
+    forma.holes.push(cuadrado(new THREE.Path(), ABIERTO / 2));
+    const poner = function (geo, tono, aspereza, x, y, z, orden, jamba) {
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(Object.assign(
+        { color: lineal(tono), roughness: aspereza, metalness: 0, dithering: true },
+        jamba ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 } : {})));
+      m.position.set(x, y, z); m.renderOrder = orden; m.frustumCulled = false;
+      g.add(m);
+    };
+    poner(new THREE.ExtrudeGeometry(forma, { depth: GRUESO, bevelEnabled: false, steps: 1, curveSegments: 1 }).translate(0, 0, -GRUESO),
+      "#ece9e4", 0.92, 0, 0, -LEJOS, 100000, false);
+    const m = ABIERTO / 2 + GRUESO / 2, z = -LEJOS - GRUESO / 2;
+    [[-m, 0], [m, 0], [0, m], [0, -m]].forEach(function (p) {
+      poner(new THREE.BoxGeometry(p[0] ? GRUESO : ABIERTO, p[0] ? ABIERTO : GRUESO, GRUESO), "#dedad4", 0.95, p[0], p[1], z, 100001, true);
+    });
+    const luz = new THREE.DirectionalLight(0xffffff, 0.65);
+    luz.position.set(-LEJOS * 0.8, LEJOS * 1.2, -LEJOS * 0.2);
+    g.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.55), luz);
+    g.visible = false;
+    mundo.add(g);
+    return g;
+  })();
+
+  /* ── LO QUE SE VE ── Una pieza y una lectura; encima, aparte, lo que alguien haya
+     cambiado a mano: el modo habitado no altera el canónico, se le superpone. */
+  let perms = [], lectura = 0, escena = null, aMano = { glifos: {}, fondo: null, cubo: null };
+  const habitada = function () { return !!(aMano.fondo || aMano.cubo || Object.keys(aMano.glifos).length); };
+
+  function componer() {
+    escena = OBRA.escena(perms, lectura);
+    while (glifos.children.length) {
+      const g = glifos.children[0];
+      glifos.remove(g); g.geometry.dispose(); g.material.dispose();
+    }
+    escena.glifos.forEach(function (g) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(OBRA.ANCHO, g.alto, OBRA.ESPESOR), new THREE.MeshLambertMaterial({ dithering: true }));
+      m.position.set(g.x, g.y, g.z);
+      m.userData = g;
+      glifos.add(m);
+    });
+    pintar();
+    girar();
+    $("lectura").value = lectura;
+    Array.from($("permutaciones").options).forEach(function (o) { o.selected = perms.some(function (p) { return clave(p) === o.value; }); });
+  }
+  function pintar() {
+    const fondo = aMano.fondo || hexa(escena.fondo);
+    mundo.background = lineal(fondo);
+    cubo.material.color.copy(lineal(aMano.cubo || hexa(escena.cubo)));
+    glifos.children.forEach(function (m) { m.material.color.copy(lineal(aMano.glifos[clave(m.userData.perm)] || hexa(m.userData.color))); });
+    /* El fondo llega a la pantalla en sus valores lineales. De ese color, el que se
+       ve, sale la tinta de los textos y de la retícula: negra o blanca, la que se lea. */
+    const visto = "#" + mundo.background.getHexString(), c = lineal(visto);
+    const claro = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.18, raiz = document.documentElement.style;
+    reticula.tintar(claro);
+    raiz.background = document.querySelector('meta[name="theme-color"]').content = marco.visible ? "#e8e7e4" : visto;
+    raiz.setProperty("--tinta", marco.visible || claro ? "0,0,0" : "255,255,255");
+    listarColores();
+  }
+
+  /* ── EL MOMENTO ── El ángulo de cada glifo sale del reloj en cada fotograma.
+     Detener la imagen no detiene la obra: al reanudar, está donde está. */
+  let detenida = false;
+  function girar() {
+    const s = RELOJ.segundos(Date.now());
+    glifos.children.forEach(function (m) { m.rotation.y = OBRA.angulo(m.userData.perm, s); });
+  }
+  function dibujar() {
+    marco.position.copy(camara.position);
+    marco.quaternion.copy(camara.quaternion);
+    dibujante.render(mundo, camara);
+  }
+  function fotograma() {
+    requestAnimationFrame(fotograma);
+    if (!detenida) girar();
+    mando.update();
+    dibujar();
+  }
+  function medir() {
+    dibujante.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+    dibujante.setSize(window.innerWidth, window.innerHeight);
+    camara.aspect = window.innerWidth / window.innerHeight;
+    camara.updateProjectionMatrix();
+    encuadrar();
+  }
+  /* El cubo entero cabe siempre en la pantalla, también en vertical: la cámara se
+     aleja lo necesario. Nunca se acerca sola. */
+  function encuadrar() {
+    const t = Math.tan(camara.fov * Math.PI / 360), M = OBRA.LADO / 2;
+    const lejos = 1.12 * (M + M / Math.min(t, t * camara.aspect)), d = camara.position.clone().sub(mando.target);
+    if (d.length() < lejos) { camara.position.copy(d.setLength(lejos).add(mando.target)); mando.update(); }
+  }
+  const VISTAS = { front: [0, 0, 50], isometric: [50, 50, 50], top: [0, 80, 0], side: [50, 0, 0], diagonal: [-50, 50, -50] };
+  function mirar(v) {
+    mando.target.set(0, 0, 0);
+    camara.position.fromArray(VISTAS[v] || VISTAS.front);
+    camara.lookAt(0, 0, 0);
+    encuadrar();
+    mando.update();
+  }
+  function acercar(k) { camara.position.sub(mando.target).multiplyScalar(k).add(mando.target); mando.update(); }
+
+  /* ── EL PANEL ── */
+  $("mostrar").addEventListener("click", function () {
+    $("mostrar").textContent = document.body.classList.toggle("ui") ? "Hide UI" : "Show UI";
+  });
+  function leer(i) { lectura = (i + 120) % 120; componer(); }
+  $("lecturas").addEventListener("click", function () { leer(lectura + 1); });
+  OBRA.LECTURAS.forEach(function (L, i) { $("lectura").add(new Option((i + 1) + " · [" + L.join(",") + "]", i)); });
+  $("lectura").addEventListener("change", function () { leer(Number(this.value)); });
+  $("vista").addEventListener("change", function () { mirar(this.value); });
+  $("cerca").addEventListener("click", function () { acercar(0.9); });
+  $("lejos").addEventListener("click", function () { acercar(1 / 0.9); });
+  $("pausa").addEventListener("click", function () { detenida = !detenida; this.textContent = detenida ? "Resume" : "Pause"; });
+  RELOJ.P120.forEach(function (p, i) { $("permutaciones").add(new Option(i + " · (" + clave(p) + ")", clave(p))); });
+  $("componer").addEventListener("click", function () {
+    const elegidas = Array.from($("permutaciones").selectedOptions).map(function (o) { return o.value.split(",").map(Number); });
+    if (elegidas.length) { perms = elegidas; componer(); }
+  });
+  $("marco").addEventListener("click", function () {
+    marco.visible = !marco.visible;
+    this.textContent = marco.visible ? "Hide Front Wall" : "Show Front Wall";
+    pintar();
+  });
+  $("rayos").addEventListener("click", function () {
+    const si = reticula.grupo.visible = !reticula.grupo.visible;
+    cubo.material.opacity = si ? 0.08 : 0.20;
+    this.textContent = si ? "X-Ray: On" : "X-Ray: Off";
+  });
+  function listarColores() {
+    $("modo").textContent = habitada() ? "Chroma: habitated (manual overrides)" : "Chroma: canonical";
+    const caja = $("colores");
+    caja.textContent = "";
+    const fila = function (nombre, efectivo, propio, poner) {
+      const d = document.createElement("div");
+      d.className = "color";
+      d.innerHTML = '<span></span><div><input type="color"><button type="button">Clear</button></div>';
+      d.querySelector("span").textContent = nombre;
+      const entrada = d.querySelector("input"), borrar = d.querySelector("button");
+      entrada.value = efectivo; borrar.disabled = !propio;
+      entrada.addEventListener("change", function () { poner(entrada.value); pintar(); });
+      borrar.addEventListener("click", function () { poner(null); pintar(); });
+      caja.appendChild(d);
+    };
+    fila("Background", aMano.fondo || hexa(escena.fondo), aMano.fondo, function (v) { aMano.fondo = v; });
+    fila("Cube walls", aMano.cubo || hexa(escena.cubo), aMano.cubo, function (v) { aMano.cubo = v; });
+    escena.glifos.forEach(function (g) {
+      const k = clave(g.perm);
+      fila("(" + k + ")", aMano.glifos[k] || hexa(g.color), aMano.glifos[k], function (v) { if (v) aMano.glifos[k] = v; else delete aMano.glifos[k]; });
+    });
+  }
+  function soltar() { aMano = { glifos: {}, fondo: null, cubo: null }; }
+  $("canonico").addEventListener("click", function () { soltar(); pintar(); });
+
+  /* ── GUARDAR ── Lo que se guarda como imagen es un instante: va en el nombre. */
+  function descargar(blob, nombre) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  function instante() {
+    const p = {};
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + "-" + p.month + "-" + p.day + "_" + p.hour + "." + p.minute + "." + p.second;
+  }
+  /* A2 apaisado, 300 puntos por pulgada; menos donde el aparato no llega (iOS no
+     pasa de 16,7 millones de píxeles). Se dibuja por partes, con los bordes suaves. */
+  $("guardar").addEventListener("click", function () {
+    const nombre = "dear_thoughts_" + umbral.pieza().n + "_" + instante() + ".png", hoja = document.createElement("canvas");
+    let x = null;
+    for (const k of [1, 0.69, 0.5]) {
+      hoja.width = Math.round(7016 * k); hoja.height = Math.round(4961 * k);
+      try {
+        x = hoja.getContext("2d");
+        x.fillRect(0, 0, hoja.width, hoja.height);
+        if (x.getImageData(hoja.width - 1, hoja.height - 1, 1, 1).data[3] === 255) break;
+      } catch (e) {}
+      x = null;
+    }
+    if (!x) return;
+    const razon = window.innerWidth / window.innerHeight, ancho = Math.round(Math.min(hoja.width, hoja.height * razon)), altura = Math.round(ancho / razon);
+    const ox = Math.floor((hoja.width - ancho) / 2), oy = Math.floor((hoja.height - altura) / 2), T = 1024;
+    girar();
+    dibujante.setPixelRatio(1);
+    dibujante.setSize(T, T, false);
+    for (let b = 0; b < altura; b += T) for (let a = 0; a < ancho; a += T) {
+      const w = Math.min(T, ancho - a), h = Math.min(T, altura - b);
+      camara.setViewOffset(ancho, altura, a, b, T, T);
+      dibujar();
+      x.drawImage(dibujante.domElement, 0, 0, w, h, ox + a, oy + b, w, h);
+    }
+    x.fillStyle = "rgb(" + x.getImageData(ox, oy, 1, 1).data.slice(0, 3).join(",") + ")";   // el resto de la hoja, del color del borde
+    if (oy) { x.fillRect(0, 0, hoja.width, oy); x.fillRect(0, oy + altura, hoja.width, hoja.height); }
+    if (ox) { x.fillRect(0, 0, ox, hoja.height); x.fillRect(ox + ancho, 0, hoja.width, hoja.height); }
+    camara.clearViewOffset();
+    medir();
+    dibujar();
+    hoja.toBlob(function (b) { if (b) descargar(b, nombre); }, "image/png");
+  });
+  $("guardarJson").addEventListener("click", function () {
+    const L = OBRA.LECTURAS[lectura], colores = {};
+    escena.glifos.forEach(function (g) { const k = clave(g.perm); colores[k] = aMano.glifos[k] || hexa(g.color); });
+    descargar(new Blob([JSON.stringify({
+      piece: umbral.pieza().n, seed: OBRA.reloj.semilla(umbral.pieza().n),
+      perms: escena.perms.map(clave), mapping: { forma: L[0], color: L[1], x: L[2], y: L[3], z: L[4] },
+      colors: colores, bg: aMano.fondo || hexa(escena.fondo), cube: aMano.cubo || hexa(escena.cubo),
+      sceneSeed: escena.invariantes[0], S_global: escena.invariantes[1], globalShift: escena.desplazamiento,
+      chroma_mode: habitada() ? "HABITATED" : "CANONICAL",
+      overrides: { perms: aMano.glifos, bg: aMano.fondo, cube: aMano.cubo }
+    }, null, 2)], { type: "application/json" }), "dear_thoughts_" + umbral.pieza().n + ".json");
+  });
+  $("abrirJson").addEventListener("click", function () { $("archivo").click(); });
+  $("archivo").addEventListener("change", function () {
+    const f = this.files[0];
+    this.value = "";
+    if (!f) return;
+    f.text().then(function (t) {
+      const j = JSON.parse(t), valido = function (h) { return /^#[0-9a-f]{6}$/i.test(h || "") ? h.toLowerCase() : null; };
+      const todas = new Set(RELOJ.P120.map(clave)), nuevas = (j.perms || []).filter(function (k) { return todas.has(k); });
+      if (!nuevas.length) throw new Error("no permutations");
+      perms = nuevas.map(function (k) { return k.split(",").map(Number); });
+      const m = j.mapping, i = m ? OBRA.LECTURAS.findIndex(function (L) { return clave(L) === [m.forma, m.color, m.x, m.y, m.z].join(","); }) : 0;
+      lectura = Math.max(0, i);
+      soltar();
+      const o = j.overrides || {};
+      Object.keys(o.perms || {}).forEach(function (k) { if (todas.has(k) && valido(o.perms[k])) aMano.glifos[k] = valido(o.perms[k]); });
+      aMano.fondo = valido(o.bg); aMano.cubo = valido(o.cube);
+      componer();
+    }).catch(function () { $("abrirJson").textContent = "Not a Thoughts file"; setTimeout(function () { $("abrirJson").textContent = "Load JSON"; }, 2500); });
+  });
+
+  /* ── ENTRAR ── */
+  camara.position.set(0, 0, 50);
+  window.addEventListener("resize", medir);
+  medir();
+  mirar(new URLSearchParams(location.search).get("view") || "front");
+  const umbral = UMBRAL({
+    titulo: OBRA.titulo, reloj: OBRA.reloj,
+    mostrar: function (p) { perms = OBRA.pieza(p.n); lectura = 0; soltar(); componer(); }
+  });
+  fotograma();
 })();
 </script>
 </body>

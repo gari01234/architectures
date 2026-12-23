@@ -1,125 +1,76 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Dear: Time</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- iOS: al guardar en pantalla de inicio, abrir sin barra (pantalla completa real). -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="mobile-web-app-capable" content="yes">
-  <style>
-    :root{
-      --bg:#000000;
-      --ink:#ECE9E4;
-      --faint:rgba(236,233,228,0.30);
-    }
-    *{margin:0;padding:0;box-sizing:border-box;}
-    html,body{
-      width:100%;height:100%;
-      background:var(--bg);
-      color:var(--ink);
-      overflow:hidden;
-      font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-      font-weight:400;
-      -webkit-font-smoothing:antialiased;
-    }
-    body{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      cursor:none;
-    }
-
-    /* La retícula 5×5: los cinco números viven en la fila central. */
-    #clock{
-      display:grid;
-      grid-template-columns:repeat(5, 1fr);
-      grid-template-rows:repeat(5, 1fr);
-      width:min(86vw, 86vh);
-      height:min(86vw, 86vh);
-    }
-    /* Cada número ocupa una celda de la fila central (fila 3, columnas 1..5). */
-    .digit{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-size:min(11vw, 11vh);
-      letter-spacing:0.04em;
-      user-select:none;
-      line-height:1;
-    }
-
-    /* Cursor personalizado, como en el resto del sistema. */
-    #cursor{
-      position:fixed; top:0; left:0;
-      width:7px; height:7px; border-radius:50%;
-      background:var(--ink);
-      pointer-events:none; z-index:50;
-      transform:translate(-50%,-50%);
-      mix-blend-mode:difference;
-    }
-
-    /* Botón de pantalla completa, abajo-derecha, discreto. */
-    #fullscreenButton{
-      position:fixed; right:10px; bottom:10px; z-index:60;
-      border:none; border-radius:4px; padding:8px 12px;
-      font-family:inherit; font-weight:400; font-size:12px;
-      letter-spacing:0.06em;
-      background:rgba(236,233,228,0.10); color:var(--ink);
-      cursor:none; transition:background .2s;
-    }
-    #fullscreenButton:hover{ background:rgba(236,233,228,0.20); }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dear: Time</title>
+<meta name="description" content="Una arquitectura para el tiempo">
+<meta property="og:title" content="Dear: Time">
+<meta property="og:description" content="Una arquitectura para el tiempo">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style data-modulo="pantalla.css">
+/* ── LA PANTALLA ── */
+:root { --tinta: 0,0,0; }
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#pantalla {
+  position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
+  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s; -webkit-tap-highlight-color: transparent;
+}
+#pantalla svg { display: block; width: 13px; height: 13px; }
+#punto {
+  position: fixed; z-index: 300; width: 7px; height: 7px; border-radius: 50%;
+  background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
+}
+.quieto #punto, .sola #pantalla { display: none !important; }
+.quieto, .quieto * { cursor: none !important; }
+@media (hover: none), (pointer: coarse) { #punto { display: none; } }
+@media (hover: hover) { #pantalla:hover { color: rgba(var(--tinta), .8); } }
+</style>
+<style>
+@font-face { font-family: "Dear Cifra"; src: url(data:font/woff2;base64,d09GMgABAAAAAAOYAA8AAAAABjQAAANAAAO1wwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmA/U1RBVDYANBEICoM8gwoBNgIkAxgLDgAEIAWCfAcgG+8EIK4KbGPSWMM4GOvQuLKRpcqz8PybPsVDsR/t7Z5qUkw9ukXzehoKjUZST6YhM4TE0fh/rf3efnEBv8Xc7rsluna3UvFQGEJhujUSK2r9am173yRk1fSh/IdiBqRK6USm401UesQIjlsjWCV2+vtTOdng0TkFQh6QsQFfpibd1vOKVbBCmz5GrAErOFfdFIN4CSuYNHYrbAUCtYAUQpkQqNbBAK1c3TcGLKVQFIBAtYkIVMvvZEcjpBcMp5ZjATDYMe9LUxTnUEZ2Y4ANx1tij5KQiWC4e/x0HsAb05SXEv9jrziSQEB8zhfAUBQhVEq0QhiJcu6oK4Zw/PSyD3VAUomQoQcIkChBK6qAkmYoULoNzGqkmgZH8V1AHfK3NyCUg1qUYwB4AygFhJBClBvb9PysvZO0GvpYTR3iTb7+oxu/14/o/nyg5sb/TvYcp23Xe2/U6sY/Xc5o+od3XW89eU9sj0erZ3shklG7TytUvf59fvOG4NiqZ7MVt4wTLHFnI+b84E09P+/Jnu/3Bvv5TL+XnjzwSKv+8e95E/esnXOP/xaQDbrw44Z9rNKk6fCNZdV2uxrLQ72zpabeP3MITdqm0FFEx+DfKhdRM1xSgkcnSxtqZnDpSOVkYUttkeWzoar8xhKzYdc9iKsma8uzujuIGXlZteWoOTBk1O9jxrzDzeUauy7iTpB2U1t30G85h3On9kIn/u0s10JtnWZu07qPt2UuUZnOmArb7TntGNva2+wl9jbjCG/1nHhr00JWU+mUvr3GPg2AyxBKHq7rt1qr9woX/qWE+gW/bnAXAPiz7fFAazGY0/IJ5RIEP9VJbiVjNFyB4Hl5fBPvbMmlZJmj1sxlDeNYbk6xC/hUYQeqKGUDtwEVQqtbIdV7xdeb6d2AQG0ApqN4y/Q4odIqKCQtws3JJcakRNEDJmMiRm57BEXTMCRCtx6kVQmaxY+1S4aIKNByuMTEhETVwDAntwktbgVhVZAf5hawhizcRsQL1m7UPhkrPE8LIeGXL83VhrQswqSVm0PEshEkpzhfshjZaqNWG4OQGAVClLY+xMd+cMIGdegzidT8M91ilvm4rRqx6+UFVCKU4qbpAAA=) format("woff2"); }
+:root { --tinta: 236,233,228; --k: 1; }
+html, body { background: #000000; cursor: none; }
+body { display: grid; place-items: center; }
+#reloj {
+  display: grid; grid-template: repeat(5, 1fr) / repeat(5, 1fr);
+  width: min(86vw, 86vh); height: min(86vw, 86vh);
+  font: 400 calc(min(11vw, 11vh) * var(--k))/1 Futura, "Futura PT", "Dear Cifra", sans-serif;
+  color: rgb(var(--tinta)); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+}
+#reloj span { display: grid; place-items: center; grid-row: 3; }
+</style>
 </head>
 <body>
-  <div id="cursor"></div>
+<div id="reloj"><span></span><span></span><span></span><span></span><span></span></div>
+<div id="punto"></div>
+<script data-modulo="reloj.js">
+/* ══════════════════════════════════════════════════════════════════════
+   EL RELOJ DE DEAR:
 
-  <div id="clock">
-    <!-- 25 celdas; sólo las cinco de la fila central llevarán número. -->
-  </div>
+   Hay un solo reloj. Cada página de la serie lleva una copia idéntica de
+   este módulo (fuente/reloj.js); tests/ comprueba que ninguna se aparta.
+   ══════════════════════════════════════════════════════════════════════ */
+const RELOJ = (function () {
+  "use strict";
 
-  <button id="fullscreenButton" onclick="toggleFullscreen()">⛶</button>
-
-  <script>
-  /* ================================================================
-   *  DEAR: TIME
-   *  Cinco números (1..5), cada uno contando 1→2→3→4→5→1 a su propia
-   *  velocidad, derivada de las cinco permutaciones del día natal.
-   *  No hay pausas: un número lento está quieto por lentitud.
-   *  El reloj corre AFUERA: su estado se calcula desde el tiempo real
-   *  transcurrido desde la medianoche del día natal (22 jun 2026), el
-   *  primer día cuya fertilidad (regla canónica Q3) es exactamente 5.
-   *  Se suelta una vez y corre indefinidamente. Determinista.
-   * ================================================================ */
-
-  // ── Origen del sistema y día natal ──────────────────────────────
-  const EPOCH = new Date(2026, 4, 16);            // 16 may 2026, origen Dear:
-  // Día natal de Time: 22 jun 2026 (primer día Q3 == 5). Da la semilla.
-  const NATAL_DAY = new Date(2026, 5, 22);
-  // Un solo tiempo: el origen es un instante absoluto —la medianoche de ese
-  // día en Alemania (UTC+2)—, el mismo en cualquier lugar.
-  const BIRTH = new Date(Date.UTC(2026, 5, 21, 22, 0, 0, 0));
-
-  // ── Núcleo determinista compartido del sistema ──────────────────
-  const MONTH_ABBR = ["JAN","FEB","MAR","APR","MAY","JUN",
-                      "JUL","AUG","SEP","OCT","NOV","DEC"];
-
-  // hashString / formatDateSeed / seed: idénticos al resto de Dear:,
-  // para que Time beba de la misma semilla raíz que las demás obras.
-  function hashString(str){
+  /* 1 · MOTOR
+     Un texto da un número (FNV-1a) y el número, una secuencia (mulberry32).
+     No hay azar: el mismo texto da siempre la misma secuencia. */
+  function hash(texto) {
     let h = 2166136261 >>> 0;
-    for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619); }
+    for (let i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
     return h >>> 0;
   }
-  function formatDateSeed(date){
-    return MONTH_ABBR[date.getMonth()] + "." + date.getDate() + "." + date.getFullYear();
-  }
-  function seedFromDate(date){ return hashString(formatDateSeed(date)); }
-
-  function mulberry32(seed){
-    let a = seed >>> 0;
-    return function(){
+  function secuencia(semilla) {
+    let a = semilla >>> 0;
+    return function () {
       a = (a + 0x6D2B79F5) >>> 0;
       let t = a;
       t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -127,160 +78,217 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  function desde(texto) { return secuencia(hash(texto)); }
 
-  // Permutaciones de {1,2,3,4,5} y firma/rango (idénticos a Thoughts).
-  const FACT = [1,1,2,6,24,120];
-  function getPermutations(arr){
-    if(arr.length===1) return [arr];
-    let res=[];
-    for(let i=0;i<arr.length;i++){
-      const c=arr[i], rem=arr.slice(0,i).concat(arr.slice(i+1));
-      for(const p of getPermutations(rem)) res.push([c].concat(p));
-    }
-    return res;
+  /* 2 · PERMUTACIONES
+     Las 120 ordenaciones de {1,2,3,4,5} y su rango, de 0 a 119 (Lehmer). */
+  function ordenaciones(a) {
+    if (a.length <= 1) return [a];
+    const r = [];
+    a.forEach(function (x, i) {
+      ordenaciones(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (p) { r.push([x].concat(p)); });
+    });
+    return r;
   }
-  const ALL_PERMS = getPermutations([1,2,3,4,5]);          // 120
-  const PERM_STRINGS = ALL_PERMS.map(p=>p.join(','));
-
-  function lehmerRank(p){
-    let r=0;
-    for(let i=0;i<p.length;i++){ let c=0;
-      for(let j=i+1;j<p.length;j++) if(p[j]<p[i]) c++;
-      r += c*FACT[p.length-1-i];
+  const P120 = ordenaciones([1, 2, 3, 4, 5]);
+  function rango(p) {
+    const F = [1, 1, 2, 6, 24];
+    let r = 0;
+    for (let i = 0; i < 5; i++) {
+      let menores = 0;
+      for (let j = i + 1; j < 5; j++) if (p[j] < p[i]) menores++;
+      r += menores * F[4 - i];
     }
     return r;
   }
-  // ── Regla canónica de fertilidad (Q3) ───────────────────────────
-  // fertilidad(fecha) = 1 + ( [ rdig(día)·rdig(mes)·rdig(sumaCifrasAño)
-  //                              + día + mes ] mod 24 )
-  function rdig(n){ n=Math.abs(n); if(n===0) return 0; const r=n%9; return r===0?9:r; }
-  function sumaCifrasAnio(y){ return String(y).split('').reduce((a,b)=>a+(+b),0); }
-  function fertility(date){
-    const dia = date.getDate(), mes = date.getMonth()+1;
-    const sY  = sumaCifrasAnio(date.getFullYear());
-    const k = rdig(dia)*rdig(mes)*rdig(sY) + dia + mes;
-    return 1 + (((k % 24) + 24) % 24);
-  }
-
-  // ── Selección de las cinco permutaciones del día natal ──────────
-  // El día natal tiene fertilidad 5: engendra exactamente cinco
-  // permutaciones. Se eligen deterministamente desde la semilla del
-  // día natal, SIN reemplazo (cinco permutaciones únicas). Cada una
-  // dará la velocidad de uno de los cinco números.
-  function pickPerms(date, n){
-    const rng = mulberry32(seedFromDate(date));
-    const idx=[], used=new Set();
-    while(idx.length<n){
-      const i = Math.floor(rng()*PERM_STRINGS.length);
-      if(!used.has(i)){ used.add(i); idx.push(i); }
+  /* n permutaciones distintas, en el orden en que las da la secuencia. */
+  function elegir(sec, n) {
+    const I = [];
+    while (I.length < n) {
+      const i = Math.floor(sec() * 120);
+      if (I.indexOf(i) < 0) I.push(i);
     }
-    return idx.map(i => PERM_STRINGS[i].split(',').map(Number));
+    return I.map(function (i) { return P120[i]; });
   }
 
-  // ── Motor temporal de cada número ───────────────────────────────
-  // Cada número tiene un 'period': cuántos segundos tarda en avanzar
-  // UN paso (de un dígito al siguiente). El período nace del sistema
-  // (ver buildNumbers). El espectro va de ~1 segundo (el más rápido,
-  // titila) a meses por paso (el más lento, estilo Cage/ASLSP): un
-  // número que casi nunca cambia, indiferente a si alguien lo mira.
+  /* 3 · ORIGEN
+     El día natal no se escribe: se calcula. Es el primero, desde la fecha de
+     referencia, cuya fertilidad es exactamente 5:
+       fertilidad = 1 + ( [ r(día)·r(mes)·r(cifras del año) + día + mes ] mod 24 )
+     con r = raíz digital. El origen es la medianoche de ese día en Alemania:
+     un instante, el mismo en cualquier lugar. */
+  const MESES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const DIA = 86400000;
+  function raiz(n) { return n === 0 ? 0 : 1 + (n - 1) % 9; }
+  function fertilidad(dia, mes, anio) {
+    const cifras = String(anio).split("").reduce(function (s, c) { return s + Number(c); }, 0);
+    return 1 + (raiz(dia) * raiz(mes) * raiz(cifras) + dia + mes) % 24;
+  }
+  function escribir(ms) {                                   // "JUN.22.2026"
+    const d = new Date(ms);
+    return MESES[d.getUTCMonth()] + "." + d.getUTCDate() + "." + d.getUTCFullYear();
+  }
+  const referencia = Date.UTC(2026, 4, 16);
+  let natal = referencia;
+  while (fertilidad(new Date(natal).getUTCDate(), new Date(natal).getUTCMonth() + 1,
+                    new Date(natal).getUTCFullYear()) !== 5) natal += DIA;
+  const ORIGEN = natal - 2 * 3600 * 1000;                   // Alemania en junio: UTC+2
 
-  // K: único parámetro del espectro, y nace del sistema — es 5, los
-  // cinco elementos de la permutación (y la fertilidad del día natal).
-  // El espectro de velocidad no se fija a mano: nace del rango de
-  // Lehmer de cada permutación (0..119, del sistema), del rango máximo
-  // (119), de la base 2 (la más elemental) y de K=5.
-  const K = 5;
+  /* 4 · MANECILLAS
+     El día natal engendra cinco permutaciones. Cada una es una manecilla:
+     cuenta 1, 2, 3, 4, 5, 1… y da un paso cada 2^((119 − rango) / 5) segundos. */
+  const PASO = elegir(desde(escribir(natal)), 5).map(function (p) { return Math.pow(2, (119 - rango(p)) / 5); });
+  function cifra(i, s) { return ((Math.floor(s / PASO[i]) % 5) + 5) % 5 + 1; }
+  function segundos(ms) { return (ms - ORIGEN) / 1000; }
 
-  function buildNumbers(date){
-    const perms = pickPerms(date, 5);
-    return perms.map((perm) => {
-      // Velocidad de cada número: período (segundos por paso) derivado
-      // enteramente del sistema. rank alto → exponente bajo → rápido;
-      // rank bajo → exponente alto → lentísimo (estilo Cage).
-      //   período = 2 ^ ( (119 − rank) / 5 )
-      const lr = lehmerRank(perm);                  // 0..119
-      const period = Math.pow(2, (119 - lr) / K);   // segundos por paso
-      return { perm, period, startValue: 1 };
+  /* 5 · OBRAS
+     El título de una obra da su genoma: una permutación. La obra engendra una
+     pieza cada vez que las cuatro manecillas lentas marcan las cifras segunda
+     a quinta del genoma. La primera, que da una vuelta cada seis segundos,
+     pasa por la cifra que falta dentro de ese mismo estado. */
+  function obra(titulo) {
+    const genoma = P120[Math.floor(desde(titulo)() * 120)];
+    const L = rango(genoma);
+
+    /* Tramos de [a, b) en que la manecilla i marca su cifra del genoma. */
+    function* tramos(i, a, b) {
+      let k = Math.floor(a / PASO[i]);
+      while (((k % 5) + 5) % 5 !== genoma[i] - 1) k++;
+      for (; k * PASO[i] < b; k += 5) {
+        const x = Math.max(a, k * PASO[i]), y = Math.min(b, (k + 1) * PASO[i]);
+        if (y - x > 0.002) yield [x, y];                    // menos es redondeo, no estado
+      }
+    }
+    /* Instantes de nacimiento en [a, b), en segundos desde el origen. */
+    function* nacimientos(a, b) {
+      for (const n3 of tramos(2, a, b))
+        for (const n2 of tramos(1, n3[0], n3[1]))
+          for (const n5 of tramos(4, n2[0], n2[1]))
+            for (const n4 of tramos(3, n5[0], n5[1])) yield n4[0];
+    }
+    /* Las piezas que existen en el instante ms. Antes de nacer la primera, las
+       prenatales (n ≤ 0): la estación anterior al origen, calculada hacia atrás
+       con la misma regla. Desde que nace la primera, solo las vivas. */
+    function piezas(ms) {
+      const vivas = Array.from(nacimientos(0, segundos(ms)));
+      const lista = vivas.length ? vivas : Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0));
+      const primera = vivas.length ? 1 : 1 - lista.length;
+      return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
+    }
+    /* Instante del primer nacimiento posterior a ms. */
+    function proxima(ms) {
+      const s = Math.max(0, segundos(ms));
+      for (const t of nacimientos(Math.max(0, s - 5 * PASO[3]), s + 25 * PASO[2]))
+        if (t > s + 0.01) return ORIGEN + t * 1000;
+      return Infinity;
+    }
+    return {
+      titulo: titulo, genoma: genoma, L: L,
+      nacimientos: nacimientos, piezas: piezas, proxima: proxima,
+      phi: function (n) { return 1 + (((L + n) % 24) + 24) % 24; },          // Φ, de 1 a 24
+      semilla: function (n) { return genoma.join(",") + "#" + n; }
+    };
+  }
+
+  /* La fecha de una pieza se escribe en la hora del origen, no en la del
+     aparato: la misma pieza lleva la misma fecha en todas partes. */
+  function fecha(ms) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", year: "numeric", month: "numeric", day: "numeric" })
+      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = Number(x.value); });
+    return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
+  }
+
+  return {
+    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    P120: P120, PASO: PASO,
+    hash: hash, secuencia: secuencia, desde: desde, rango: rango, elegir: elegir,
+    segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
+  };
+})();
+</script>
+<script data-modulo="pantalla.js">
+/* ══════════════════════════════════════════════════════════════════════
+   LA PANTALLA
+
+   Pantalla completa y puntero: lo único que comparten las seis obras.
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  const d = document, raiz = d.documentElement;
+
+  /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
+     iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
+  if (d.fullscreenEnabled || d.webkitFullscreenEnabled) {
+    const activa = function () { return d.fullscreenElement || d.webkitFullscreenElement; };
+    const b = d.createElement("button");
+    b.id = "pantalla"; b.type = "button"; b.setAttribute("aria-label", "fullscreen");
+    b.innerHTML = '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor"><path d="M.5 4V.5H4M9 .5h3.5V4M12.5 9v3.5H9M4 12.5H.5V9"/></svg>';
+    b.addEventListener("click", function () {
+      if (activa()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else (raiz.requestFullscreen || raiz.webkitRequestFullscreen).call(raiz);
+    });
+    d.body.appendChild(b);
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) {
+      d.addEventListener(e, function () { raiz.classList.toggle("sola", !!activa()); });
     });
   }
 
-  // Estado de un número en el instante 'elapsed' (segundos desde BIRTH).
-  // Devuelve { value (1..5) }. Avanza un paso cada 'period' segundos,
-  // de forma constante. Sin pausa: el descanso vive en la lentitud
-  // misma de los números lentos (un número que cambia cada meses está,
-  // por su naturaleza, casi siempre quieto). Determinista y reproducible.
-  function numberStateAt(num, elapsed){
-    const steps = Math.floor(elapsed / num.period);
-    const value = ((num.startValue - 1 + steps) % 5) + 1;   // 1..5
-    return { value };
-  }
-
-  // ── Render ──────────────────────────────────────────────────────
-  const clockEl = document.getElementById('clock');
-  const cells = [];
-  // 25 celdas; la fila central es la fila 3 → índices 10..14.
-  const CENTER_ROW_START = 10;
-  for(let i=0;i<25;i++){
-    const cell = document.createElement('div');
-    cell.className = 'digit';
-    clockEl.appendChild(cell);
-    cells.push(cell);
-  }
-
-  let NUMBERS = buildNumbers(NATAL_DAY);
-
-  function elapsedSeconds(){
-    return (Date.now() - BIRTH.getTime()) / 1000;     // segundos reales desde el nacimiento
-  }
-
-  let lastShown = [null,null,null,null,null];
-  function render(){
-    const elapsed = elapsedSeconds();
-    if(elapsed < 0){
-      // Antes del nacimiento (no debería ocurrir en uso normal): vacío.
-      for(let k=0;k<5;k++) cells[CENTER_ROW_START+k].textContent = '';
-    } else {
-      for(let k=0;k<5;k++){
-        const st = numberStateAt(NUMBERS[k], elapsed);
-        const cell = cells[CENTER_ROW_START + k];
-        if(st.value !== lastShown[k]){
-          cell.textContent = st.value;
-          lastShown[k] = st.value;
-        }
-      }
-    }
-    requestAnimationFrame(render);
-  }
-  render();
-
-  // ── Cursor personalizado ────────────────────────────────────────
-  const cursor = document.getElementById('cursor');
-  window.addEventListener('pointermove', e=>{
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top  = e.clientY + 'px';
+  /* ── Puntero ── Donde la obra lleva el suyo (#punto), lo sigue. Desaparece tras
+     tres segundos quieto y al salir de la ventana: nada queda encima de la obra. */
+  const punto = d.getElementById("punto");
+  let reposo = 0;
+  function ocultar() { raiz.classList.add("quieto"); }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+    raiz.classList.remove("quieto");
+    clearTimeout(reposo);
+    reposo = setTimeout(ocultar, 3000);
   });
+  raiz.addEventListener("mouseleave", ocultar);
+  if (punto) ocultar();
 
-  // ── Pantalla completa ───────────────────────────────────────────
-  function toggleFullscreen(){
-    const doc=document, el=doc.documentElement;
-    const isFs = doc.fullscreenElement || doc.webkitFullscreenElement;
-    try{
-      if(!isFs){ if(el.requestFullscreen) el.requestFullscreen(); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); }
-      else { if(doc.exitFullscreen) doc.exitFullscreen(); else if(doc.webkitExitFullscreen) doc.webkitExitFullscreen(); }
-    }catch(e){}
-  }
-  </script>
-<script>
-/* Pantalla completa: solo se ofrece donde el navegador la permite.
-   En iPhone (Safari) la API no existe para páginas; ahí el botón se oculta
-   y la vía es "Añadir a pantalla de inicio", que abre la obra sin barras. */
-(function(){var d=document;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled)){d.documentElement.classList.add('nofs');}})();
+  /* Un botón pulsado con el puntero no se queda marcado. */
+  d.addEventListener("click", function (e) { if (e.detail && d.activeElement && d.activeElement.tagName === "BUTTON") d.activeElement.blur(); });
+})();
 </script>
-<style>.nofs #clkFS,.nofs #fullscreenButton,.nofs #fsb{display:none !important}</style>
-<style>
-/* En pantallas táctiles no hay puntero: el cursor propio se quedaría
-   inmóvil donde se tocó por última vez, encima de la obra. Se oculta. */
-@media (hover: none), (pointer: coarse){ #customCursor, #cursor{display:none !important} }
-</style>
+<script id="obra">
+/* ══════════════════════════════════════════════════════════════════════
+   DEAR: TIME — una arquitectura para el tiempo
+
+   Las cinco manecillas del reloj de Dear:, visibles y sin uso. Ocupan la fila
+   central de la retícula de 5 × 5. Cada una cuenta 1, 2, 3, 4, 5, 1… a su paso.
+
+   No hay pausas: un número lento está quieto por lentitud. El estado se calcula
+   del instante, contado desde el origen; nadie lo pone en marcha al entrar.
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  const celdas = document.querySelectorAll("#reloj span");
+  function mostrar() {
+    const s = RELOJ.segundos(Date.now());
+    celdas.forEach(function (c, i) {
+      const n = s < 0 ? "" : String(RELOJ.cifra(i, s));     // antes del origen no hay cifras
+      if (c.textContent !== n) c.textContent = n;
+    });
+    /* Se vuelve a mirar justo cuando la manecilla rápida da su paso siguiente. */
+    const paso = RELOJ.PASO[0];
+    clearTimeout(mostrar.espera);
+    mostrar.espera = setTimeout(mostrar, Math.max(5, (paso - ((s % paso) + paso) % paso) * 1000 + 1));
+  }
+  mostrar();
+  document.addEventListener("visibilitychange", mostrar);
+
+  /* La cifra mide lo mismo con cualquier letra instalada: el 2 alza 0,761 del cuerpo. */
+  function medir() {
+    const c = document.createElement("canvas").getContext("2d");
+    c.font = '400 1000px Futura, "Futura PT", "Dear Cifra", sans-serif';
+    document.documentElement.style.setProperty("--k", (761 / (c.measureText("2").actualBoundingBoxAscent || 761)).toFixed(4));
+  }
+  medir();
+  if (document.fonts) document.fonts.load('400 40px "Dear Cifra"', "2").then(medir, function () {});
+})();
+</script>
 </body>
 </html>

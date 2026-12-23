@@ -1,0 +1,26 @@
+/* ── LA LÁMINA ── el panel de la obra ── */
+body { background: #ffffff; }
+#app { position: fixed; inset: 0; display: grid; place-items: center; }
+#plan { display: block; width: 96%; height: 96%; }                 /* el cuadrado cabe siempre en lo que se ve */
+#panel {
+  position: fixed; left: 10px; bottom: 50px; z-index: 250; display: none;
+  width: 320px; max-width: calc(100vw - 20px); max-height: min(78vh, 720px); overflow: hidden auto;
+  padding: 14px 16px 16px; border: 1px solid rgba(0,0,0,.10); border-radius: 6px;
+  background: rgba(255,255,255,.92); box-shadow: 0 4px 16px rgba(0,0,0,.05);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font: 200 12px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111111;
+}
+.ui #panel { display: block; }
+.sola #panel { display: none; }
+#panel h2 { margin: 0 0 10px; font: inherit; }
+#panel button {
+  display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px;
+  font: inherit; line-height: 1; color: inherit; background: rgba(0,0,0,.06); cursor: pointer;
+}
+#panel button:hover { background: rgba(0,0,0,.12); }
+#panel button:disabled { opacity: .4; }
+#panel details { margin-top: 12px; }
+#panel summary { cursor: pointer; }
+#panel dl { display: grid; grid-template-columns: 88px 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 11px; }
+#panel dt { color: rgba(0,0,0,.45); }
+#panel dd { margin: 0; color: rgba(0,0,0,.68); overflow-wrap: anywhere; }
