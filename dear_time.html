@@ -86,8 +86,7 @@
    *  DEAR: TIME
    *  Cinco números (1..5), cada uno contando 1→2→3→4→5→1 a su propia
    *  velocidad, derivada de las cinco permutaciones del día natal.
-   *  Cada número además "respira": corre un tramo, se detiene un tramo.
-   *  Cuando se detiene, se congela en su valor.
+   *  No hay pausas: un número lento está quieto por lentitud.
    *  El reloj corre AFUERA: su estado se calcula desde el tiempo real
    *  transcurrido desde la medianoche del día natal (22 jun 2026), el
    *  primer día cuya fertilidad (regla canónica Q3) es exactamente 5.
@@ -96,9 +95,11 @@
 
   // ── Origen del sistema y día natal ──────────────────────────────
   const EPOCH = new Date(2026, 4, 16);            // 16 may 2026, origen Dear:
-  // Día natal de Time: medianoche del 22 jun 2026 (primer día Q3 == 5).
-  // Anclado a hora local del dispositivo (el tiempo "afuera" del espectador).
-  const BIRTH = new Date(2026, 5, 22, 0, 0, 0, 0);
+  // Día natal de Time: 22 jun 2026 (primer día Q3 == 5). Da la semilla.
+  const NATAL_DAY = new Date(2026, 5, 22);
+  // Un solo tiempo: el origen es un instante absoluto —la medianoche de ese
+  // día en Alemania (UTC+2)—, el mismo en cualquier lugar.
+  const BIRTH = new Date(Date.UTC(2026, 5, 21, 22, 0, 0, 0));
 
   // ── Núcleo determinista compartido del sistema ──────────────────
   const MONTH_ABBR = ["JAN","FEB","MAR","APR","MAY","JUN",
@@ -165,7 +166,7 @@
   // El día natal tiene fertilidad 5: engendra exactamente cinco
   // permutaciones. Se eligen deterministamente desde la semilla del
   // día natal, SIN reemplazo (cinco permutaciones únicas). Cada una
-  // dará la velocidad y la respiración de uno de los cinco números.
+  // dará la velocidad de uno de los cinco números.
   function pickPerms(date, n){
     const rng = mulberry32(seedFromDate(date));
     const idx=[], used=new Set();
@@ -226,7 +227,7 @@
     cells.push(cell);
   }
 
-  let NUMBERS = buildNumbers(BIRTH);
+  let NUMBERS = buildNumbers(NATAL_DAY);
 
   function elapsedSeconds(){
     return (Date.now() - BIRTH.getTime()) / 1000;     // segundos reales desde el nacimiento

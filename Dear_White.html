@@ -30,14 +30,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;cursor:none}
    Sin forma. Su arquitectura es el tiempo: habita el tiempo de Dear:.
    Su presencia luminosa es la fase continua del número lento (N3,
    "Cage") de Dear: Time — ciclo ~16 meses, onda simétrica
-   brasa→plenitud→brasa, tan lenta que no se percibe transcurrir.
+   plenitud→brasa→plenitud, tan lenta que no se percibe transcurrir.
    Bebe del MISMO reloj que Time: mismo BIRTH, mismo hash, mismo
    mulberry32, misma fórmula de período. White y Time son dos caras
    del único tiempo de Dear: — número (Time) y duración (White).
    ───────────────────────────────────────────────────────────── */
 
 // ── Núcleo canónico (idéntico a Dear: Time) ──────────────────
-const BIRTH = new Date(2026, 5, 22, 0,0,0,0);   // Big Bang: 22 jun 2026, 00:00
+const NATAL_DAY = new Date(2026, 5, 22);                    // da la semilla
+// Un solo tiempo: el origen es un instante absoluto —la medianoche del
+// 22 jun 2026 en Alemania (UTC+2)—, el mismo en cualquier lugar.
+const BIRTH = new Date(Date.UTC(2026, 5, 21, 22, 0, 0, 0));
 const MONTH_ABBR = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 function hashString(str){
   let h = 2166136261 >>> 0;
@@ -96,7 +99,7 @@ function buildNumbers(date){
 // ── El número lento (N3, el de Cage) ─────────────────────────
 // Es el de período mayor (rank menor). Lo hallamos por el sistema,
 // no a mano: el de mayor 'period' entre los cinco del día natal.
-const NUMBERS = buildNumbers(BIRTH);
+const NUMBERS = buildNumbers(NATAL_DAY);
 let SLOW = NUMBERS[0];
 for(const nb of NUMBERS) if(nb.period > SLOW.period) SLOW = nb;
 const CYCLE = SLOW.period * 5;   // ciclo completo (5 posiciones) en segundos
@@ -129,17 +132,22 @@ function resize(){
   cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
   cv.style.width=W+'px'; cv.style.height=H+'px';
 }
+let shown = -1;
 function render(){
   const e = elapsedSeconds();
-  let v;
-  if(e < 0){ v = 0; }                       // antes del Big Bang: oscuridad
-  else { v = Math.round(lightAt(e)*255); }   // el único blanco, a su presencia de hoy
-  ctx.fillStyle = `rgb(${v},${v},${v})`;
+  // antes del Big Bang, oscuridad; después, el único blanco a su presencia de hoy
+  const v = e < 0 ? 0 : Math.round(lightAt(e)*255);
+  if(v === shown) return;                    // el valor tarda días en cambiar: no se repinta sin motivo
+  shown = v;
+  const c = `rgb(${v},${v},${v})`;
+  ctx.fillStyle = c;
   ctx.fillRect(0,0,cv.width,cv.height);
-  requestAnimationFrame(render);
+  // Sin borde: el fondo de la página toma el mismo valor, y con él las barras del navegador.
+  document.documentElement.style.background = c;
+  document.body.style.background = c;
 }
-resize(); render();
-window.addEventListener('resize',()=>{DPR=Math.max(1,window.devicePixelRatio||1);resize();});
+resize(); render(); setInterval(render, 1000);
+window.addEventListener('resize',()=>{DPR=Math.max(1,window.devicePixelRatio||1);resize();shown=-1;render();});
 
 // ── Cursor propio ────────────────────────────────────────────
 const cur=document.getElementById('cursor');

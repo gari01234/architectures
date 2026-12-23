@@ -201,15 +201,17 @@
     //
     //  Una pieza de Dear: Architectures.
     //
-    //  Cada día, una casa. La fecha es la semilla literal del sistema,
-    //  en formato MMM.DD.YYYY al estilo de los Today Series de On
-    //  Kawara. Misma fecha, misma casa, siempre.
+    //  Cada pieza, una planta. La semilla es el genoma de la obra más
+    //  el ordinal de la pieza; el reloj decide cuándo nace. Misma
+    //  semilla, misma planta, siempre.
     //
-    //  Fecha cero del sistema: 16 de mayo de 2026.
+    //  Fecha de referencia: 16 de mayo de 2026. Origen del reloj: 22
+    //  de junio de 2026.
     //
-    //  Régimen temporal heredado de Hanne Darboven: el calendario
-    //  produce material verificable. La obra no se consume; se
-    //  espera. Cada casa requiere su día para existir.
+    //  La obra empezó con la fecha como semilla, al estilo de los
+    //  Today Series de On Kawara, y con el régimen de Hanne Darboven:
+    //  la obra no se consume; se espera. Bajo el reloj, la fecha solo
+    //  dice cuándo nació la pieza.
     //
     //  Sistema combinatorio cerrado: universo de 120 permutaciones
     //  de {1,2,3,4,5}. Cada cuarto deriva determinísticamente de
@@ -943,14 +945,12 @@
  
     // ── Fechas ─────────────────────────────────────────────────────
     //
-    //   La fecha es la semilla. Sin transformación. Formato:
-    //   "MAY.16.2026" (mes en tres letras mayúsculas, día sin
-    //   relleno de cero, año cuatro dígitos, separados por punto).
-    //   Al estilo de los Today Series de On Kawara.
+    //   Formato de la fecha: "MAY.16.2026" (mes en tres letras
+    //   mayúsculas, día sin relleno de cero, año de cuatro dígitos),
+    //   al estilo de los Today Series de On Kawara. Ya no es semilla:
+    //   dice cuándo nació la pieza.
     //
-    //   Una fecha → una casa. Misma fecha, siempre la misma casa.
-    //   No hay fechas futuras ni anteriores a la fundación: la obra
-    //   solo existe entre la fecha cero y hoy.
+    //   Hacia atrás se recorren todas las piezas; hacia adelante, no.
     const MONTH_NAMES = [
       "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
       "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
@@ -972,7 +972,9 @@
        Semilla de la pieza n: hash(genoma + '#' + n). Fertilidad: la escalera
        Φ = 1 + ((L + n) mod 24), continua a través del nacimiento. */
     const CLK = (function(){
-      const BIRTH_MS = new Date(2026, 5, 22, 0, 0, 0, 0).getTime();
+      // Un solo tiempo: el origen es un instante absoluto —la medianoche del
+      // 22 jun 2026 en Alemania (UTC+2)—, el mismo en cualquier lugar.
+      const BIRTH_MS = Date.UTC(2026, 5, 21, 22, 0, 0, 0);
       const TITLE = "Dear: Poems";
       function chash(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
       function crng(seed){ let a=seed>>>0; return function(){ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
@@ -1025,12 +1027,42 @@
         while(lo<=hi){ const m=(lo+hi)>>1; if(times[m]<=ms){ ans=m; lo=m+1; } else hi=m-1; }
         return ans;
       }
-      return { times:times, count:times.length, preCount:preCount,
+      // Nacimientos con la página abierta: cuando las manecillas alcanzan de
+      // nuevo el genoma, la pieza se añade a la lista sin recargar.
+      function nextAfter(ms){
+        const a=(ms-BIRTH_MS)/1000, b=a+15*P_N3;      // horizonte: tres años-grandes
+        const ok=function(t){ return hand(t,PER[0])===TGT[0] && hand(t,PER[1])===TGT[1] &&
+                                     hand(t,PER[2])===TGT[2] && hand(t,PER[3])===TGT[3]; };
+        const evts=[];
+        for(const per of PER){ for(let t=(Math.floor(a/per)+1)*per; t<=b; t+=per) evts.push(t); }
+        evts.sort(function(x,y){return x-y;});
+        let inState=ok(a+1e-3);
+        for(let i=0;i<evts.length;i++){ const now=ok(evts[i]+1e-3); if(now && !inState) return BIRTH_MS+evts[i]*1000; inState=now; }
+        return Infinity;
+      }
+      let next=null;
+      function grow(ms){
+        if(next===null) next=nextAfter(times.length ? times[times.length-1] : BIRTH_MS);
+        let added=0;
+        while(ms>=next){ times.push(next); next=nextAfter(next); added++; }
+        return added;
+      }
+      return { times:times, get count(){ return times.length; }, preCount:preCount, grow:grow,
                GENOME:GENOME, L:L, ord:ord, phi:phi, seedStr:seedStr, idxAt:idxAt,
                BIRTH_MS:BIRTH_MS };
     })();
  
  
+    // La fecha de una pieza se escribe en la hora del origen (Alemania), no en la
+    // del aparato: la misma pieza lleva la misma fecha en todas partes.
+    function formatBorn(date) {
+      const p = {};
+      new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin",
+        year: "numeric", month: "numeric", day: "numeric" })
+        .formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
+      return MONTH_NAMES[p.month - 1] + "." + parseInt(p.day, 10) + "." + p.year;
+    }
+
     function formatDateSeed(date) {
       const m = MONTH_NAMES[date.getMonth()];
       const d = date.getDate();
@@ -1087,22 +1119,18 @@
  
     // ── Generación de la casa del día ──────────────────────────────
     //
-    //   El número de cuartos también deriva determinísticamente
-    //   de la fecha. No hay control manual.
+    //   El número de cuartos deriva del ordinal de la pieza (Φ).
+    //   No hay control manual.
     function generate(date) {
       window.CLK_GO = generate; window.CLK_REF = CLK;
       currentDate = date;
       const kIdx = CLK.idxAt(date.getTime()); window.CLK_CUR = kIdx;
       const seed = CLK.seedStr(kIdx);   // genoma + '#' + ordinal
-      const bornLabel = 'piece ' + CLK.ord(kIdx) + (CLK.ord(kIdx) <= 0 ? ' (prenatal)' : '') + ' · ' + formatDateSeed(new Date(CLK.times[kIdx]));
+      const bornLabel = 'piece ' + CLK.ord(kIdx) + (CLK.ord(kIdx) <= 0 ? ' (prenatal)' : '') + ' · ' + formatBorn(new Date(CLK.times[kIdx]));
  
-      // N pedido = fertilidad canónica (Q3, rango 1..24) mapeada
-      // proporcionalmente a la escala de la casa-poema (1..7). Así la
-      // fertilidad del día se SIENTE en el tamaño de la casa: días de
-      // Q3 bajo dan casas pequeñas e íntimas; días de Q3 alto, casas
-      // llenas. La rejilla 5×5 no sostiene más de ~7 recintos, de ahí
-      // el tope del rango. generateHouse baja desde este N buscando la
-      // mayor casa válida.
+      // N pedido = Φ de la pieza (1..24) llevada a la escala de la
+      // retícula (1..7): la rejilla 5×5 no sostiene más de ~7 recintos.
+      // generateHouse baja desde este N buscando la mayor planta válida.
       const n = Math.max(1, Math.round(CLK.phi(kIdx) * 7 / 24));   // la escalera, mapeada a 1..7
  
       const house = generateHouse(seed, n);
@@ -1381,11 +1409,11 @@
   </script>
  
 <script>
+/* Flechas del teclado ← →: el mismo recorrido por piezas que ‹ › en pantalla. */
 document.addEventListener('keydown', function(e){
   if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
-  var cur = (typeof window.CLK_CUR==='number') ? window.CLK_CUR : CLK.idxAt(Date.now());
-  var nk = Math.max(0, Math.min(CLK.count-1, cur + (e.key==='ArrowRight'?1:-1)));
-  if(nk!==cur && typeof generate==='function'){ generate(new Date(CLK.times[nk]+1000)); }
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
+  if(typeof CLKNAV==='function') CLKNAV(e.key==='ArrowRight' ? 1 : -1);
 });
 </script>
  
@@ -1471,5 +1499,19 @@ document.addEventListener('fullscreenchange',fs);document.addEventListener('webk
 <style>
 body:not(.ui) #dayTitle, body:not(.ui) #pieceTitle, body:not(.ui) #homeLink{display:none !important}
 </style>
+<script>
+/* Si nace una pieza mientras la página está abierta y se está mirando la
+   última, la obra pasa a la nueva. Quien recorre piezas anteriores no se mueve. */
+(function(){
+  setInterval(function(){
+    var C=window.CLK_REF||((typeof CLK!=='undefined')?CLK:null); if(!C||!C.grow) return;
+    var last=C.count-1, here=(typeof window.CLK_CUR==='number')?window.CLK_CUR:last;
+    if(C.grow(Date.now())>0 && here===last){
+      var go=window.CLK_GO||((typeof generateCycleScene==='function')?generateCycleScene:null);
+      if(go) go(new Date(C.times[C.count-1]+1000));
+    }
+  },1000);
+})();
+</script>
 </body>
 </html>

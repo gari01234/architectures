@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dear: Architectures</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; }
+    html { height: 100%; }
+    html, body { width: 100%; margin: 0; }
 
     body {
       background: #ffffff;
@@ -16,7 +17,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 48px 24px;
+      /* Crece con el contenido: en pantallas bajas se desplaza, no se corta. */
+      position: relative;
+      padding: 48px 24px 56px;
       min-height: 100%;
     }
 
@@ -107,7 +110,7 @@
     }
 
     footer {
-      position: fixed;
+      position: absolute;
       bottom: 20px;
       left: 0; right: 0;
       text-align: center;
@@ -128,7 +131,6 @@
     <a href="dear_letters.html">Letters</a>
     <a href="Dear_White.html">White</a>
     <a href="dear_time.html">Time</a>
-    <a class="info" href="information.html">Information</a>
   </nav>
 
   <section id="calendar">
@@ -150,7 +152,7 @@
     const P120=cperms([1,2,3,4,5]);
     function clehmer(p){const F=[1,1,2,6,24,120];let r=0;for(let i=0;i<p.length;i++){let c=0;for(let j=i+1;j<p.length;j++)if(p[j]<p[i])c++;r+=c*F[p.length-1-i];}return r;}
     function firstPerm(seedStr){const g=crng(chash(seedStr));return P120[Math.floor(g()*120)];}
-    const BIRTH_MS=new Date(2026,5,22,0,0,0,0).getTime();
+    const BIRTH_MS=Date.UTC(2026,5,21,22,0,0,0);   // medianoche del 22 jun 2026 en Alemania: un solo tiempo
     const natal=(function(){const g=crng(chash("JUN.22.2026"));const idx=[],u=new Set();while(idx.length<5){const i=Math.floor(g()*120);if(!u.has(i)){u.add(i);idx.push(i);}}return idx.map(i=>Math.pow(2,(119-clehmer(P120[i]))/5));})();
     const PER=[natal[1],natal[2],natal[3],natal[4]];
     function hand(t,per){const s=Math.floor(t/per);return((s%5)+5)%5+1;}
@@ -179,14 +181,16 @@
     }
 
     const MON=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-    function fmt(ms){const d=new Date(ms);return d.getDate()+" "+MON[d.getMonth()];}
+    // Fechas en la hora del origen (Alemania), iguales en cualquier lugar.
+    function parts(ms){const p={};new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Berlin",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value;});return{d:+p.day,m:p.month-1,y:+p.year};}
+    function fmt(ms){const d=parts(ms);return d.d+" "+MON[d.m];}
     function fmtRange(a,b){
-      const da=new Date(a), db=new Date(b);
-      if(da.getDate()===db.getDate() && da.getMonth()===db.getMonth())
-        return fmt(a)+" "+db.getFullYear();
-      if(da.getMonth()===db.getMonth())
-        return da.getDate()+"–"+db.getDate()+" "+MON[db.getMonth()]+" "+db.getFullYear();
-      return fmt(a)+" – "+fmt(b)+" "+db.getFullYear();
+      const da=parts(a), db=parts(b);
+      if(da.d===db.d && da.m===db.m)
+        return fmt(a)+" "+db.y;
+      if(da.m===db.m)
+        return da.d+"–"+db.d+" "+MON[db.m]+" "+db.y;
+      return fmt(a)+" – "+fmt(b)+" "+db.y;
     }
 
     const OBRAS=[["Poems","Dear: Poems"],["Words","Dear: Words"],

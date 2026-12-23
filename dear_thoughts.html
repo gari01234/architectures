@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>PRMTTN</title>
+  <title>Dear: Thoughts</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- iOS: al guardar en la pantalla de inicio, abrir sin barra de
        Safari (modo app, pantalla completa real). En iPad/iPhone esta
@@ -981,15 +981,14 @@ function rebuildSceneColours(){
     const permutationStrings = allPermutations.map(p=>p.join(','));
  
     // ════════════════════════════════════════════════════════════════
-    //  Dear: Thoughts — régimen calendárico
+    //  Dear: Thoughts — régimen del reloj
     //
-    //  Cada ciclo de 6 días, una escena fija. La fecha del primer
-    //  día del ciclo es la semilla del sistema.
+    //  Cada pieza, una escena fija. La semilla es el genoma de la obra
+    //  más el ordinal de la pieza; el reloj decide cuándo nace.
     //
-    //  EPOCH = 16 de mayo de 2026 (compartida con Dear: Architectures).
+    //  Fecha de referencia: 16 de mayo de 2026. Origen: 22 de junio.
     //
-    //  Determinismo total: misma fecha → misma escena, siempre.
-    //  El sistema permanece invariante en el tiempo.
+    //  Determinismo: misma semilla → misma escena, siempre.
     // ════════════════════════════════════════════════════════════════
  
     const EPOCH_THOUGHTS = new Date(2026, 4, 16); // mes 4 = mayo (0-indexed)
@@ -1007,7 +1006,9 @@ function rebuildSceneColours(){
        Semilla de la pieza n: hash(genoma + '#' + n). Fertilidad: la escalera
        Φ = 1 + ((L + n) mod 24), continua a través del nacimiento. */
     const CLK = (function(){
-      const BIRTH_MS = new Date(2026, 5, 22, 0, 0, 0, 0).getTime();
+      // Un solo tiempo: el origen es un instante absoluto —la medianoche del
+      // 22 jun 2026 en Alemania (UTC+2)—, el mismo en cualquier lugar.
+      const BIRTH_MS = Date.UTC(2026, 5, 21, 22, 0, 0, 0);
       const TITLE = "Dear: Thoughts";
       function chash(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
       function crng(seed){ let a=seed>>>0; return function(){ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
@@ -1060,7 +1061,27 @@ function rebuildSceneColours(){
         while(lo<=hi){ const m=(lo+hi)>>1; if(times[m]<=ms){ ans=m; lo=m+1; } else hi=m-1; }
         return ans;
       }
-      return { times:times, count:times.length, preCount:preCount,
+      // Nacimientos con la página abierta: cuando las manecillas alcanzan de
+      // nuevo el genoma, la pieza se añade a la lista sin recargar.
+      function nextAfter(ms){
+        const a=(ms-BIRTH_MS)/1000, b=a+15*P_N3;      // horizonte: tres años-grandes
+        const ok=function(t){ return hand(t,PER[0])===TGT[0] && hand(t,PER[1])===TGT[1] &&
+                                     hand(t,PER[2])===TGT[2] && hand(t,PER[3])===TGT[3]; };
+        const evts=[];
+        for(const per of PER){ for(let t=(Math.floor(a/per)+1)*per; t<=b; t+=per) evts.push(t); }
+        evts.sort(function(x,y){return x-y;});
+        let inState=ok(a+1e-3);
+        for(let i=0;i<evts.length;i++){ const now=ok(evts[i]+1e-3); if(now && !inState) return BIRTH_MS+evts[i]*1000; inState=now; }
+        return Infinity;
+      }
+      let next=null;
+      function grow(ms){
+        if(next===null) next=nextAfter(times.length ? times[times.length-1] : BIRTH_MS);
+        let added=0;
+        while(ms>=next){ times.push(next); next=nextAfter(next); added++; }
+        return added;
+      }
+      return { times:times, get count(){ return times.length; }, preCount:preCount, grow:grow,
                GENOME:GENOME, L:L, ord:ord, phi:phi, seedStr:seedStr, idxAt:idxAt,
                BIRTH_MS:BIRTH_MS };
     })();
@@ -1092,11 +1113,14 @@ function rebuildSceneColours(){
     // Formato Kawara: MMM.DD.YYYY (e.g. "MAY.16.2026").
     const MONTH_ABBR = ["JAN","FEB","MAR","APR","MAY","JUN",
                         "JUL","AUG","SEP","OCT","NOV","DEC"];
+    // La fecha de una pieza se escribe en la hora del origen (Alemania), no en la
+    // del aparato: la misma pieza lleva la misma fecha en todas partes.
     function formatKawara(date) {
-      const m = MONTH_ABBR[date.getMonth()];
-      const d = String(date.getDate()).padStart(2, "0");
-      const y = date.getFullYear();
-      return `${m}.${d}.${y}`;
+      const p = {};
+      new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin",
+        year: "numeric", month: "numeric", day: "numeric" })
+        .formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
+      return MONTH_ABBR[p.month - 1] + "." + parseInt(p.day, 10) + "." + p.year;
     }
  
     // Semilla entera derivada de la fecha (estable, determinista).
@@ -1203,12 +1227,12 @@ function rebuildSceneColours(){
       return true;  // íntegro en las 120 manifestaciones
     }
  
-    // Genera la escena del ciclo correspondiente a `date`.
-    // Determinista: misma fecha → misma escena, siempre.
+    // Genera la escena de la pieza vigente en `date`.
+    // Determinista: misma pieza → misma escena, siempre.
     // No usa Math.random en ningún punto.
     //
     // Flujo (admisibilidad universal):
-    //   1. La fecha produce una semilla fija.
+    //   1. El genoma y el ordinal de la pieza producen una semilla fija.
     //   2. La semilla inicializa un generador determinista (mulberry32).
     //   3. El generador NO produce la escena final, sino una secuencia
     //      ORDENADA de candidatos. Cada candidato es un subconjunto
@@ -1741,7 +1765,7 @@ function saveImage(){
   final.toBlob((blob)=>{
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'PRMTTN_A2.png';
+    a.download = 'dear_thoughts_A2.png';
     document.body.appendChild(a); a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(a.href);
@@ -1857,7 +1881,8 @@ function layoutLeftControlsPanel(){
   if(panelStyle.display === 'none') return;
  
   const panelRect = panel.getBoundingClientRect();
-  const safe = Math.max(180, Math.floor(window.innerHeight - panelRect.top - 20));
+  // Termina por encima de los botones y las flechas de abajo a la izquierda.
+  const safe = Math.max(180, Math.floor(window.innerHeight - panelRect.top - 140));
   panel.style.maxHeight = safe + 'px';
 }
  
@@ -2033,7 +2058,7 @@ function exportCurrentConfiguration(){
       const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'prmttn_config_pretty.json';
+      a.href = url; a.download = 'dear_thoughts_config.json';
       document.body.appendChild(a); a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
@@ -2109,9 +2134,9 @@ function exportCurrentConfiguration(){
       toggleXRay('OFF');
       enterBuildRenderBoost();
  
-      // Genera la escena del ciclo de 6 días al que pertenece hoy.
-      // Determinista: misma fecha → misma escena, siempre.
-      // Inicializa también el calendario: rango [EPOCH, hoy].
+      // Genera la escena de la pieza vigente hoy.
+      // Determinista: misma pieza → misma escena, siempre.
+      // Inicializa también el rango de fechas del archivo.
       const today = new Date();
       const dateInput = document.getElementById('dateInput');
       if (dateInput) {
@@ -2316,16 +2341,11 @@ function exportCurrentConfiguration(){
  
  
 <script>
-/* Navegación por ordinal: ← → recorren las piezas (preestreno + vida). */
+/* Flechas del teclado ← →: el mismo recorrido por piezas que ‹ › en pantalla. */
 document.addEventListener('keydown', function(e){
   if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
-  var cur = (typeof window.CLK_CUR==='number') ? window.CLK_CUR : CLK.idxAt(Date.now());
-  var nk = Math.max(0, Math.min(CLK.count-1, cur + (e.key==='ArrowRight'?1:-1)));
-  if(nk===cur) return;
-  var inp = document.getElementById('dateInput');
-  var d = new Date(CLK.times[nk]+1000);
-  if(inp){ inp.value = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-  if(typeof onDateChange==='function') onDateChange();
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
+  if(typeof CLKNAV==='function') CLKNAV(e.key==='ArrowRight' ? 1 : -1);
 });
 </script>
  
@@ -2429,5 +2449,19 @@ body:not(.ui) #dayTitle, body:not(.ui) #pieceTitle, body:not(.ui) #homeLink{disp
    inmóvil donde se tocó por última vez, encima de la obra. Se oculta. */
 @media (hover: none), (pointer: coarse){ #customCursor, #cursor{display:none !important} }
 </style>
+<script>
+/* Si nace una pieza mientras la página está abierta y se está mirando la
+   última, la obra pasa a la nueva. Quien recorre piezas anteriores no se mueve. */
+(function(){
+  setInterval(function(){
+    var C=window.CLK_REF||((typeof CLK!=='undefined')?CLK:null); if(!C||!C.grow) return;
+    var last=C.count-1, here=(typeof window.CLK_CUR==='number')?window.CLK_CUR:last;
+    if(C.grow(Date.now())>0 && here===last){
+      var go=window.CLK_GO||((typeof generateCycleScene==='function')?generateCycleScene:null);
+      if(go) go(new Date(C.times[C.count-1]+1000));
+    }
+  },1000);
+})();
+</script>
 </body>
 </html>
