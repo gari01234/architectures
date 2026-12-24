@@ -46,6 +46,28 @@ test("cada obra nace cuando le toca", () => {
   }
 });
 
+test("una pieza nace en el instante en que las cinco manecillas marcan su genoma, y solo la primera vez", () => {
+  for (const f of VIVAS) {
+    const { OBRA, RELOJ } = obra(f), g = OBRA.reloj.genoma, marcan = (s, cuantas) => g.every((c, i) => i >= 5 - cuantas ? RELOJ.cifra(i, s) === c : true);
+    let antes = -Infinity;
+    for (const s of [...OBRA.reloj.prenatales(), ...OBRA.reloj.nacimientos(0, Infinity)]) {
+      assert.ok(marcan(s + 1e-4, 5));
+      assert.ok(!marcan(s - 1e-3, 5));
+      let t = s;                                            // hacia atrás, mientras las cuatro lentas sigan ahí, no había sonado todavía
+      for (let i = 0; i < 4 && marcan(t - 1e-3, 4); i++) { t -= RELOJ.PASO[0]; assert.ok(!marcan(t, 5)); }
+      assert.ok(!marcan(t - 1e-3, 4));
+      assert.ok(s - antes > 5 * RELOJ.PASO[0]);
+      antes = s;
+    }
+    /* Se pregunte desde donde se pregunte, los nacimientos son los mismos: tampoco cambian si se empieza con un estado ya abierto. */
+    const todos = [...OBRA.reloj.nacimientos(0, 4e8)];
+    for (const s of todos.slice(0, 200)) for (const d of [-1, 0, 0.5, 3, 700, 1800, 9000]) {
+      const a = Math.max(0, s + d);
+      assert.deepEqual([...OBRA.reloj.nacimientos(a, a + 3e6)], todos.filter((x) => x >= a && x < a + 3e6));
+    }
+  }
+});
+
 test("la curva: cada genoma tiene, en el plano de su obra, los puntos que la obra necesita", () => {
   const casos = [["dear_poems.html", 113, 1, 120, [120, 1]], ["dear_letters.html", 16231, 1, 16225, [16225, 1]],
                  ["dear_words.html", 8039, 1, 7976, [3988, 2]], ["dear_thoughts.html", 11, 4, 14400, [120, 120]]];
@@ -68,7 +90,7 @@ test("la curva: cada genoma tiene, en el plano de su obra, los puntos que la obr
 
 test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   const HUELLAS = {
-    "dear_poems.html": { "-55..-1": "15941e3243b847690f01998f76009366", "1..27": "81f62549fa4b798c0da481659d7439da", "28..539": "1c8a6b1a299c1c93319251e66a076649" },
+    "dear_poems.html": { "-55..-1": "15941e3243b847690f01998f76009366", "1..27": "81f62549fa4b798c0da481659d7439da", "28..539": "0d499b0fd5d9ca825e8ea1b6c465a3af" },
     "dear_words.html": { "1..47": "ffec53ea3b170aaf4b2979fdeb3a0594", "48..639": "c385abc577549ea99b9c35e6a57a1d5c" },
     "dear_letters.html": { "-72..-1": "931d56bb70566df2fafc69259f873670", "1..872": "581dc37a0a80abb55def5f0165bdcc59" },
     "dear_thoughts.html": { "-30..-1": "997fed15a750336d4af87d5026a68a93", "1..1128": "21f32297938a7e68cde41a9c68702cb4" }
@@ -290,5 +312,6 @@ test("White: de 255 a 150, los 105 valores del número de su genoma", () => {
 test("el calendario anuncia el final de las obras que se acaban", () => {
   const lista = [...leer("index.html").matchAll(/\["(\w+)"(?:, (\d+))?\]/g)].map((m) => [m[1], Number(m[2] || 0)]);
   assert.deepEqual(lista, [["Poems", 539], ["Words", 639], ["Letters", 872], ["Thoughts", 1128]]);
+  assert.doesNotMatch(leer("index.html"), /\b4\d\d \* DIA/);   // el plazo sale del reloj
   for (const [nombre, ultima] of lista) assert.ok(leer("dear_" + nombre.toLowerCase() + ".html").includes('RELOJ.obra("Dear: ' + nombre + '", ' + ultima + ")"));
 });

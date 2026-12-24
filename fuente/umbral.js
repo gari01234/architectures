@@ -46,7 +46,7 @@ function UMBRAL(obra) {
   atras.addEventListener("click", function () { mover(-1); });
   adelante.addEventListener("click", function () { mover(1); });
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" || e.altKey || e.ctrlKey || e.metaKey) return;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
     mover(e.key === "ArrowRight" ? 1 : -1);
   });

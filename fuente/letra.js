@@ -77,5 +77,5 @@ const LETRA = (function () {
     }, function () {});
   }
 
-  return { ancho: ancho, altura: ALTURA / 1000, escribir: escribir, centrar: centrar, alEstarLista: alEstarLista, PILA: PILA, RESERVA: RESERVA };
+  return { ancho: ancho, altura: ALTURA / 1000, centrar: centrar, alEstarLista: alEstarLista, RESERVA: RESERVA };
 })();

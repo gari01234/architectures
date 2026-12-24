@@ -135,14 +135,13 @@ const CURVA = (function () {
       });
       return V;
     }
-    return { q: q, puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, veces: veces, vueltas: vueltas };
+    return { q: q, puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, vueltas: vueltas };
   }
 
   /* 3 · LA FILA
-     El recorrido es una vuelta cerrada que empieza y acaba en el cero, el nacimiento. Las
-     piezas vivas, 1, 2, 3…, lo andan hacia adelante; las prenatales, −1, −2, −3…, hacia
-     atrás. Lo que salió antes de nacer no vuelve: la obra se acaba donde las vivas llegan
-     a lo que ya anduvieron las prenatales.
+     Las piezas vivas, 1, 2, 3…, andan el recorrido desde el principio hacia adelante; las
+     prenatales, −1, −2, −3…, desde el final hacia atrás. Lo que salió antes de nacer no
+     vuelve: la obra se acaba donde las vivas llegan a lo que ya anduvieron las prenatales.
      viene(k) es el elemento del paso k, contado desde 0, o null si en ese punto no cabe
      nada. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, o
      undefined si no queda ninguno, y devuelve los lugares de los elegidos. Los demás

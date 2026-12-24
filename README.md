@@ -28,7 +28,7 @@ El título de una obra da su genoma, y el genoma, cuándo nacen sus piezas. Las 
 3. La suma decide lo que es de toda la pieza: el lugar de los recintos y de las puertas, los vanos, el color.
 4. Nada sale dos veces, tampoco lo que salió en una pieza prenatal: ni una planta en Poems, ni una palabra en Words, ni un lugar en Letters, ni una permutación en la misma lectura en Thoughts. Cuando no queda nada, nace una pieza vacía y la obra se acaba.
 
-White y Time solo leen el reloj.
+White y Time leen el reloj. El genoma de White decide además hasta dónde baja su luz: es la permutación 105, y baja 105 valores.
 
 Poems, Words y Letters dibujan la misma retícula de 5 × 5. Su lado son 125 partes, 5 × 5 × 5:
 

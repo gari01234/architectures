@@ -25,8 +25,8 @@
   }
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y no queda nada encima de la obra. Donde esta lleva su propio
-     puntero (#punto), lo sigue. */
+     ventana, y el puntero desaparece; en White y en Time, también el botón. Donde la
+     obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;
   function ocultar() { raiz.classList.add("quieto"); }

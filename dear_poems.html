@@ -104,11 +104,9 @@ const RELOJ = (function () {
 
   /* 1 · MOTOR
      Un texto da un número (FNV-1a) y el número, una secuencia (mulberry32).
-     No hay azar: el mismo texto da siempre la misma secuencia. Con `previo`, el
-     cálculo sigue donde lo dejó otro texto: hash(b, hash(a)) es hash(a + b). */
-  function hash(texto, previo) {
-    let h = previo === undefined ? 2166136261 : previo;
-    texto = String(texto);
+     No hay azar: el mismo texto da siempre la misma secuencia. */
+  function hash(texto) {
+    let h = 2166136261;
     for (let i = 0; i < texto.length; i++) {
       h ^= texto.charCodeAt(i);
       h = Math.imul(h, 16777619);
@@ -190,10 +188,10 @@ const RELOJ = (function () {
 
   /* 5 · OBRAS
      El título de una obra da su genoma: una permutación. La obra engendra una
-     pieza cada vez que las cuatro manecillas lentas marcan las cifras segunda
-     a quinta del genoma. La primera, que da una vuelta cada seis segundos,
-     pasa por la cifra que falta dentro de ese mismo estado. Una obra que se acaba
-     no engendra más: `ultima` es el número de su última pieza. */
+     pieza en el instante en que las cinco manecillas marcan las cinco cifras del
+     genoma. La primera da una vuelta cada seis segundos y vuelve a pasar por la suya
+     muchas veces mientras las otras no se mueven: eso no es otra pieza. Una obra que se
+     acaba no engendra más: `ultima` es el número de su última pieza. */
   function obra(titulo, ultima) {
     const genoma = P120[Math.floor(desde(titulo)() * 120)];
     const L = rango(genoma);
@@ -207,15 +205,24 @@ const RELOJ = (function () {
         if (y - x > 0.002) yield [x, y];                    // menos es redondeo, no estado
       }
     }
-    /* Instantes de nacimiento en [a, b), en segundos desde el origen. */
+    /* Desde el instante s, el primero en que la manecilla rápida marca su cifra. */
+    function alMarcar(s) {
+      let k = Math.floor(s / PASO[0]);
+      while (((k % 5) + 5) % 5 !== genoma[0] - 1) k++;
+      return Math.max(s, k * PASO[0]);
+    }
+    /* Instantes de nacimiento en [a, b), en segundos desde el origen. Un estado de las
+       cuatro lentas dura, como mucho, un paso de la cuarta: se mira desde uno antes, por
+       si en `a` ya estaba abierto. */
     let fin = Infinity;
     function* nacimientos(a, b) {
-      for (const n3 of tramos(2, a, b))
+      for (const n3 of tramos(2, a - PASO[3], b))
         for (const n2 of tramos(1, n3[0], n3[1]))
           for (const n5 of tramos(4, n2[0], n2[1]))
             for (const n4 of tramos(3, n5[0], n5[1])) {
-              if (n4[0] > fin) return;
-              yield n4[0];
+              const s = alMarcar(n4[0]);
+              if (s > fin) return;
+              if (s >= a && s < n4[1]) yield s;
             }
     }
     if (ultima) {
@@ -261,8 +268,7 @@ const RELOJ = (function () {
   return {
     REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
-    hash: hash, secuencia: secuencia, desde: desde, rango: rango, elegir: elegir,
-    segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
+    rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };
 })();
 </script>
@@ -404,14 +410,13 @@ const CURVA = (function () {
       });
       return V;
     }
-    return { q: q, puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, veces: veces, vueltas: vueltas };
+    return { q: q, puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, vueltas: vueltas };
   }
 
   /* 3 · LA FILA
-     El recorrido es una vuelta cerrada que empieza y acaba en el cero, el nacimiento. Las
-     piezas vivas, 1, 2, 3…, lo andan hacia adelante; las prenatales, −1, −2, −3…, hacia
-     atrás. Lo que salió antes de nacer no vuelve: la obra se acaba donde las vivas llegan
-     a lo que ya anduvieron las prenatales.
+     Las piezas vivas, 1, 2, 3…, andan el recorrido desde el principio hacia adelante; las
+     prenatales, −1, −2, −3…, desde el final hacia atrás. Lo que salió antes de nacer no
+     vuelve: la obra se acaba donde las vivas llegan a lo que ya anduvieron las prenatales.
      viene(k) es el elemento del paso k, contado desde 0, o null si en ese punto no cabe
      nada. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, o
      undefined si no queda ninguno, y devuelve los lugares de los elegidos. Los demás
@@ -531,7 +536,7 @@ const LETRA = (function () {
     }, function () {});
   }
 
-  return { ancho: ancho, altura: ALTURA / 1000, escribir: escribir, centrar: centrar, alEstarLista: alEstarLista, PILA: PILA, RESERVA: RESERVA };
+  return { ancho: ancho, altura: ALTURA / 1000, centrar: centrar, alEstarLista: alEstarLista, RESERVA: RESERVA };
 })();
 </script>
 <script data-modulo="pantalla.js">
@@ -562,8 +567,8 @@ const LETRA = (function () {
   }
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y no queda nada encima de la obra. Donde esta lleva su propio
-     puntero (#punto), lo sigue. */
+     ventana, y el puntero desaparece; en White y en Time, también el botón. Donde la
+     obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;
   function ocultar() { raiz.classList.add("quieto"); }
@@ -634,7 +639,7 @@ function UMBRAL(obra) {
   atras.addEventListener("click", function () { mover(-1); });
   adelante.addEventListener("click", function () { mover(1); });
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" || e.altKey || e.ctrlKey || e.metaKey) return;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
     mover(e.key === "ArrowRight" ? 1 : -1);
   });
@@ -811,8 +816,9 @@ const OBRA = (function () {
   });
 
   /* ── LA PLANTA ── Conviven los recintos que su propia suma coloca sin que se pisen.
-     La pieza tiene Φ/24 de 7, y al menos uno. El primero de la fila entra siempre; con
-     él, los más próximos que cierran la planta. Los demás esperan a la siguiente.
+     La pieza tiene Φ/24 de 7, y al menos uno. Entra el primero de la fila y, con él, los
+     más próximos que cierran la planta; si es de un solo recinto, el primero que aún no ha
+     estado solo. Los demás esperan a la siguiente.
      Una planta no se repite. De un solo recinto hay 120: cuando Φ pide uno y todos han
      estado ya solos, nace la hoja en blanco y la obra se acaba. */
   function cierra(K) {
@@ -890,7 +896,9 @@ const OBRA = (function () {
             if (vacio && inicio === null) inicio = c;
             if (!vacio && inicio !== null) {
               const centro = Math.max(inicio + ESQUINA, Math.min(c - ESQUINA, S[vertical ? 1 : 0]));
-              const lejos = Math.hypot(S[vertical ? 0 : 1] - lado[1], S[vertical ? 1 : 0] - centro);
+              /* En unidades de 1/11.300 de celda todo son enteros: dos muros a la misma distancia empatan
+                 de verdad, y vale el primero. */
+              const a = Math.round(11300 * (S[vertical ? 0 : 1] - lado[1])), b = Math.round(11300 * (S[vertical ? 1 : 0] - centro)), lejos = a * a + b * b;
               if (!mejor || lejos < mejor.lejos) mejor = { lejos: lejos, vertical: vertical, muro: lado[1], centro: centro };
               inicio = null;
             }
@@ -938,7 +946,7 @@ const OBRA = (function () {
     p.recintos.forEach(function (r) {
       rect(ox + r.x * c, oy + r.y * c, r.w * c, r.h * c, { fill: "none", stroke: "#000000", "stroke-width": MURO * c });
     });
-    const grueso = MURO * 1.2 * c, hueco = PUERTA * c;
+    const grueso = MURO * 2 * c, hueco = PUERTA * c;        // el blanco tapa el muro entero, también su borde suavizado
     p.puertas.forEach(function (d) {
       if (d.vertical) rect(ox + d.muro * c - grueso / 2, oy + d.centro * c - hueco / 2, grueso, hueco, { fill: "#ffffff" });
       else rect(ox + d.centro * c - hueco / 2, oy + d.muro * c - grueso / 2, hueco, grueso, { fill: "#ffffff" });
