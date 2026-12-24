@@ -934,43 +934,33 @@ const OBRA = (function () {
   const PALABRA = Math.max.apply(null, [].concat.apply([], VOCABULARIOS).map(LETRA.ancho));   // la más larga
   const CUERPO = Math.floor(DENTRO / PALABRA / PARTE) * PARTE;
   const RENGLON = Math.floor((DENTRO - LETRA.altura * CUERPO) / 4 / PARTE) * PARTE;
-  /* Lo que ocupa un poema: a lo ancho, su palabra más larga; a lo alto, del primer renglón
-     escrito al último. */
-  function ocupa(p) {
-    const t = poema(p), escritos = t.filter(Boolean), renglones = 4 - (t[0] && t[4] ? 0 : 1);
-    return [CUERPO * Math.max.apply(null, escritos.map(LETRA.ancho)), RENGLON * renglones + LETRA.altura * CUERPO];
-  }
 
-  /* ── LAS PUERTAS ── Una por cada par de recintos que comparten muro, donde cae la suma
-     de los dos. Una a la calle por cada grupo de recintos comunicados, en el punto de su
-     fachada más próximo a la suma del grupo: ningún recinto queda sin salida. Un patio
-     cerrado no es calle.
-     Por una puerta pasan los poemas de los recintos que comunica, enteros, sin girar y sin
-     tocar: mide lo que el mayor de ellos, a lo ancho o a lo alto según el muro, y un muro a
-     cada lado. Entre la puerta y la esquina cabe otro, también en una pared de una celda. */
+  /* ── LAS PUERTAS ── Una por cada par de recintos que comparten muro, y una a la calle por
+     cada grupo de recintos comunicados: ninguno queda sin salida. Un patio cerrado no es
+     calle. La puerta se abre donde cae la suma de los recintos que une: a la misma altura
+     del muro que la suma en la retícula. La de la calle, en el tramo de fachada donde queda
+     más cerca de la suma del grupo.
+     Los poemas pasan como se escriben, letra a letra: todas las puertas miden una letra y un
+     muro a cada lado, 5 partes. Entre la puerta y la esquina cabe otro. */
+  const PUERTA = CUERPO + 2 * MURO, ESQUINA = MURO / 2 + MURO + PUERTA / 2;   // lo más cerca de la esquina que llega el centro de una puerta
   const PASOS = new Map(PERM.map(function (p, k) { return [rango(p), k]; }));
   function lugar(recintos) {                                // el punto de la suma, en celdas de la retícula
     const P = PUNTO[sumar(recintos.map(function (r) { return PASOS.get(rango(r.perm)); }))] || [0, 0];
     return P.map(function (c) { return 5 * (c + 0.5) / LADO; });
   }
-  function ancho(recintos, vertical) {
-    return Math.max.apply(null, recintos.map(function (r) { return ocupa(r.perm)[vertical ? 1 : 0]; })) + 2 * MURO;
-  }
-  function esquina(a) { return MURO / 2 + MURO + a / 2; }   // lo más cerca de la esquina que llega el centro de una puerta de ancho a
   function puertas(R) {
     const P = [], grupo = R.map(function (_, i) { return i; });
     const raiz = function (i) { return grupo[i] === i ? i : raiz(grupo[i]); };
-    const interior = function (a, b, vertical, muro, desde, hasta) {
-      const A = ancho([a, b], vertical), E = esquina(A);
-      return { vertical: vertical, muro: muro, ancho: A, centro: desde + E + lugar([a, b])[vertical ? 1 : 0] / 5 * (hasta - desde - 2 * E) };
+    const puerta = function (S, vertical, muro, desde, hasta) {   // en un tramo de muro, donde cae la suma S
+      return { vertical: vertical, muro: muro, centro: desde + ESQUINA + S[vertical ? 1 : 0] / 5 * (hasta - desde - 2 * ESQUINA) };
     };
     R.forEach(function (a, i) {
       R.forEach(function (b, j) {
         if (j <= i) return;
         const x0 = Math.max(a.x, b.x), x1 = Math.min(a.x + a.w, b.x + b.w);
         const y0 = Math.max(a.y, b.y), y1 = Math.min(a.y + a.h, b.y + b.h);
-        if (x0 === x1 && y1 > y0) P.push(interior(a, b, true, x0, y0, y1));
-        else if (y0 === y1 && x1 > x0) P.push(interior(a, b, false, y0, x0, x1));
+        if (x0 === x1 && y1 > y0) P.push(puerta(lugar([a, b]), true, x0, y0, y1));
+        else if (y0 === y1 && x1 > x0) P.push(puerta(lugar([a, b]), false, y0, x0, x1));
         else return;
         grupo[raiz(i)] = raiz(j);
       });
@@ -989,21 +979,21 @@ const OBRA = (function () {
     R.forEach(function (_, i) { const g = raiz(i); if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(R[i]); });
     grupos.forEach(function (miembros) {
       const S = lugar(miembros);
-      let mejor = null;
+      let mejor = null, cerca = Infinity;
       miembros.forEach(function (r) {
         [[false, r.y, r.y - 1], [false, r.y + r.h, r.y + r.h], [true, r.x, r.x - 1], [true, r.x + r.w, r.x + r.w]].forEach(function (lado) {
           const vertical = lado[0], desde = vertical ? r.y : r.x, hasta = vertical ? r.y + r.h : r.x + r.w;
-          const A = ancho(miembros, vertical), E = esquina(A);
           let inicio = null;
           for (let c = desde; c <= hasta; c++) {
             const vacio = c < hasta && (vertical ? libre(lado[2], c) : libre(c, lado[2]));
             if (vacio && inicio === null) inicio = c;
             if (!vacio && inicio !== null) {
-              const centro = Math.max(inicio + E, Math.min(c - E, S[vertical ? 1 : 0]));
-              /* En unidades de 1/5.650.000 de celda todo son enteros: dos muros a la misma distancia
-                 empatan de verdad, y vale el primero. */
-              const a = Math.round(5650000 * (S[vertical ? 0 : 1] - lado[1])), b = Math.round(5650000 * (S[vertical ? 1 : 0] - centro)), lejos = a * a + b * b;
-              if (!mejor || lejos < mejor.lejos) mejor = { lejos: lejos, vertical: vertical, muro: lado[1], ancho: A, centro: centro };
+              const d = puerta(S, vertical, lado[1], inicio, c);
+              /* En unidades de 1/5.650 de celda todo son enteros. Si dos quedan a la misma distancia,
+                 vale la del recinto que entró antes; en el mismo, los muros del ancho van antes que los
+                 del alto, como en la lectura. */
+              const a = Math.round(5650 * (S[vertical ? 0 : 1] - d.muro)), b = Math.round(5650 * (S[vertical ? 1 : 0] - d.centro)), lejos = a * a + b * b;
+              if (lejos < cerca) { cerca = lejos; mejor = d; }
               inicio = null;
             }
           }
@@ -1025,9 +1015,8 @@ const OBRA = (function () {
     p.recintos.forEach(function (r) {
       rect(ox + r.x * c, oy + r.y * c, r.w * c, r.h * c, { fill: "none", stroke: "#000000", "stroke-width": MURO * c });
     });
-    const grueso = MURO * 2 * c;                            // el blanco tapa el muro entero, también su borde suavizado
+    const grueso = MURO * 2 * c, hueco = PUERTA * c;        // el blanco tapa el muro entero, también su borde suavizado
     p.puertas.forEach(function (d) {
-      const hueco = d.ancho * c;
       if (d.vertical) rect(ox + d.muro * c - grueso / 2, oy + d.centro * c - hueco / 2, grueso, hueco, { fill: "#ffffff" });
       else rect(ox + d.centro * c - hueco / 2, oy + d.muro * c - grueso / 2, hueco, grueso, { fill: "#ffffff" });
     });
@@ -1045,6 +1034,8 @@ const OBRA = (function () {
 (function () {
   "use strict";
   const plan = document.getElementById("plan");
+  /* La retícula no se ve, solo la casa: llega a media celda del borde. El campo mide seis. */
+  const CELDA = 1600 / 6;
   let actual = null;
   const lamina = LAMINA({
     titulo: OBRA.titulo,
@@ -1054,7 +1045,7 @@ const OBRA = (function () {
       g.setAttribute("viewBox", "0 0 1600 1600");
       g.setAttribute("x", (2970 - lado) / 2); g.setAttribute("y", (4200 - lado) / 2);
       g.setAttribute("width", lado); g.setAttribute("height", lado);
-      OBRA.dibujar(g, actual, 200, 200, 240);
+      OBRA.dibujar(g, actual, CELDA / 2, CELDA / 2, CELDA);
       svg.appendChild(g);
       if (!conLeyenda) return;
       lamina.leyenda(svg, "DEAR: POEMS — " + actual.semilla + " — RULES " + RELOJ.REGLAS, 2770, 3947, 35, "end");
@@ -1066,7 +1057,7 @@ const OBRA = (function () {
     mostrar: function (p, siguiente) {
       actual = OBRA.pieza(p.n);
       plan.textContent = "";
-      OBRA.dibujar(plan, actual, 200, 200, 240);              // la retícula, donde la de Words y Letters
+      OBRA.dibujar(plan, actual, CELDA / 2, CELDA / 2, CELDA);
       lamina.datos([
         ["piece", p.n], ["opened", RELOJ.fecha(p.ms).texto], ["until", siguiente ? RELOJ.fecha(siguiente.ms).texto : "now"],
         ["seed", actual.semilla], ["rooms", actual.recintos.length], ["sum", actual.suma.join(",")]

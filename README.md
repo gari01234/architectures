@@ -19,7 +19,7 @@ El título de una obra da su genoma, y el genoma, cuándo nacen sus piezas. Las 
 | Obra | Plano | Puntos | Qué son | Última pieza |
 |---|---|---|---|---|
 | Poems | 113 | 120 | un recinto por permutación | 539 |
-| Words | 8.059 | 8.085 | un lugar por palabra, y el cero | 649 |
+| Words | 8.191 | 8.040 = 8.036 + 4 | un lugar por palabra, y los cuatro puntos que son su propio opuesto: el cero y otros tres | 645 |
 | Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 872 |
 | Thoughts | 14.641 = 11⁴ | 14.400 = 120 × 120 | cada permutación en cada lectura | 1.128 |
 
@@ -36,19 +36,26 @@ Poems, Words y Letters dibujan la misma retícula de 5 × 5. Su lado son 125 par
 - Words: el muro mide 3; la letra, 5.
 - Letters: la columna mide 3; la letra, 5.
 - Entre dos cosas que no se tocan cabe un muro; en Letters, una columna.
-- Una abertura mide lo que pasa por ella, entero y sin girar, y un muro a cada lado. En Poems pasan poemas: los de los recintos que la puerta comunica. En Words, palabras: las que salen de una pieza y las que entran en la siguiente.
+- Una abertura deja pasar una letra, con un muro a cada lado: mide 5 en Poems y 11 en Words. Se abre donde cae la suma.
+- En la pantalla y en la lámina, Words y Letters dibujan la retícula en el mismo sitio. La de Poems no se ve, solo la casa, y llega más cerca del borde: a media celda.
 
 Time ocupa la fila central de la misma retícula; su cifra mide 16.
 
 ## El diccionario de Words
 
-La lista de partida son las 10.000 palabras más usadas del inglés en la red (Google Trillion Word Corpus). Salen los nombres propios, las siglas, las abreviaturas, los fragmentos y las voces de otras lenguas. Gentilicios, idiomas, religiones, meses, días y fiestas se quedan. Una palabra que es también nombre propio se queda si al menos una de cada diez veces va en minúscula en SUBTLEX-US, 51 millones de palabras de subtítulos; con menos de cien apariciones decide el diccionario. Diez cumplen la regla y quedan fuera, porque hoy se leen solo como nombre o como marca: *ana, dee, dell, google, intel, java, kay, soma, surrey* y *yahoo*. Limpia, la lista tiene 8.086 palabras; la curva, 8.084 lugares: entran las más usadas, y *configurations* y *poison* quedan fuera.
+La lista de partida son las 10.000 formas más usadas del inglés en la red (Google Trillion Word Corpus). Entran todas las que son palabras, sin mirar cuántas: 8.036. La curva tiene un lugar para cada una. Salen:
+
+- Los nombres propios. La palabra que es también nombre propio se queda si al menos una de cada diez veces va en minúscula en SUBTLEX-US, 51 millones de palabras de subtítulos; con menos de cien apariciones decide el diccionario. Gentilicios, idiomas, religiones, meses, días y fiestas se quedan. Nueve cumplen la regla y salen, porque están en la lista como nombre o como marca: *ana, dee, dell, google, java, kay, soma, surrey* y *yahoo*.
+- Las siglas y las abreviaturas, también las de unidades: *amp*, como *km*.
+- La forma corta de una palabra, si en esos subtítulos se dice menos que la entera: *exec* y *executive*, *info* e *information*. Si se dice más, se queda: *phone* y *telephone*, *gym* y *gymnasium*.
+- Los prefijos sueltos, los fragmentos y las faltas de ortografía.
+- Las voces de otras lenguas que el diccionario inglés no recoge.
 
 ## Antes de cambiar algo
 
 1. Lo nacido no cambia. Una pieza es su semilla (`genoma#número`) y las reglas; `tests/` guarda la huella de todas, también de las que faltan por nacer. Si una regla cambia alguna pieza, cambia también la fecha de las reglas, `REGLAS` en `fuente/reloj.js`: va en la leyenda de la lámina.
 2. Hay un solo reloj. Se edita en `fuente/reloj.js`, nunca dentro de una página.
-3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 8.084 palabras: no tiene piezas prenatales.
+3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 8.036 palabras: no tiene piezas prenatales.
 4. La velocidad de cada glifo de Thoughts la determina su firma: en cada paso de la manecilla más rápida avanza tantas partes de una vuelta de 120 como mide su amplitud, de 2 a 6. No se cambia. El ángulo se calcula del instante, contado desde el origen; no se acumula ni empieza al entrar.
 5. La composición no depende de la letra instalada: los anchos están en `fuente/letra.js`.
 6. Las piezas vivas se cuentan 1, 2, 3…; las prenatales, −1, −2, −3… No hay pieza 0.
