@@ -32,7 +32,7 @@ test("el ángulo se calcula en cada fotograma del instante, no se acumula", () =
 /* Desde el 23 de diciembre de 2026, por decisión del autor, las escenas no salen del
    generador sino de la curva del genoma: 120 permutaciones × 120 lecturas. */
 test("la curva decide qué glifos conviven; el que no cabe espera", () => {
-  assert.match(html, /CURVA\.fila\(viene, CURVA\.losQueCaben\(reloj\.phi/);
+  assert.match(html, /CURVA\.fila\(14400, reloj\.prenatales\(\)\.length, viene, CURVA\.losQueCaben\(reloj\.phi/);
   assert.doesNotMatch(html, /RELOJ\.elegir|RELOJ\.desde/);
   const { OBRA } = obra("dear_thoughts.html");
   assert.equal(OBRA.LECTURAS.length, 120);

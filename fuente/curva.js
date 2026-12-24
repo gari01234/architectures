@@ -14,7 +14,9 @@
    necesita. La ley es la misma en todas:
      1. el recorrido por los puntos dice en qué orden vienen los elementos;
      2. el que no cabe espera a la pieza siguiente;
-     3. la suma decide lo que es de toda la pieza.
+     3. la suma decide lo que es de toda la pieza;
+     4. nada sale dos veces. Cuando no queda nada, nace una pieza vacía, y la siguiente
+        sería otra vez la misma: la obra se acaba.
    ══════════════════════════════════════════════════════════════════════ */
 const CURVA = (function () {
   "use strict";
@@ -137,30 +139,35 @@ const CURVA = (function () {
   }
 
   /* 3 · LA FILA
-     Las piezas se hacen en orden: de la 1 hacia adelante y, las prenatales, de la −1
-     hacia atrás; no hay pieza 0. viene(k) es el elemento k del recorrido, con k = 0, 1,
-     2… o −1, −2…: null si en ese punto no hay nada, undefined si el recorrido se ha
-     acabado. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, y
-     devuelve los lugares de los elegidos. Los demás siguen en la fila. */
-  function fila(viene, tomar) {
-    const hechas = new Map([[0, []]]), adelante = { n: 1, k: 0, d: 1, espera: [] }, atras = { n: -1, k: -1, d: -1, espera: [] };
+     El recorrido es una vuelta cerrada que empieza y acaba en el cero, el nacimiento. Las
+     piezas vivas, 1, 2, 3…, lo andan hacia adelante; las prenatales, −1, −2, −3…, hacia
+     atrás. Lo que salió antes de nacer no vuelve: la obra se acaba donde las vivas llegan
+     a lo que ya anduvieron las prenatales.
+     viene(k) es el elemento del paso k, contado desde 0, o null si en ese punto no cabe
+     nada. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, o
+     undefined si no queda ninguno, y devuelve los lugares de los elegidos. Los demás
+     siguen en la fila. Un recorrido de largo infinito da vueltas sin acabarse. */
+  function fila(largo, prenatales, viene, tomar) {
+    const hechas = new Map(), dados = new Set();            // los pasos que ya han dado su elemento
+    const adelante = { n: 1, k: 0, d: 1, espera: [] }, atras = { n: -1, k: -1, d: -1, espera: [] };
     function hacer(L) {
       const I = tomar(L.n, function (i) {
         while (L.espera.length <= i) {
-          const x = viene(L.k);
-          if (x === undefined) return undefined;
-          if (x !== null) L.espera.push(x);
+          if (L.k === largo || L.k < -largo) return undefined;
+          const k = largo === Infinity ? L.k : resto(L.k, largo), x = dados.has(k) ? null : viene(k);
+          if (x !== null) L.espera.push({ k: k, x: x });
           L.k += L.d;
         }
-        return L.espera[i];
+        return L.espera[i].x;
       });
-      hechas.set(L.n, I.map(function (i) { return L.espera[i]; }));
+      hechas.set(L.n, I.map(function (i) { dados.add(L.espera[i].k); return L.espera[i].x; }));
       L.espera = L.espera.filter(function (_, i) { return I.indexOf(i) < 0; });
       L.n += L.d;
     }
     return function (n) {
-      while (!hechas.has(n)) hacer(n > 0 ? adelante : atras);
-      return hechas.get(n);
+      while (atras.n >= -prenatales) hacer(atras);
+      while (adelante.n <= n) hacer(adelante);
+      return hechas.get(n) || [];                           // no hay pieza 0, ni prenatal antes de la primera
     };
   }
   /* Quién entra: el primero de la fila que cabe con los que ya están, y así hasta Φ. */

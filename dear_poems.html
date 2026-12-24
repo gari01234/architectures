@@ -222,13 +222,15 @@ const RELOJ = (function () {
       let n = 0;
       for (const s of nacimientos(0, Infinity)) if (++n === ultima) { fin = s; break; }
     }
+    /* Las prenatales: la estación anterior al origen, calculada hacia atrás con la misma
+       regla. */
+    function prenatales() { return Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0)); }
     /* Las piezas que existen en el instante ms. Antes de nacer la primera, las
-       prenatales: la estación anterior al origen, calculada hacia atrás con la misma
-       regla. Desde que nace la primera, solo las vivas. Las vivas se cuentan 1, 2, 3…;
-       las prenatales, −1, −2, −3…, desde la más próxima. No hay pieza 0. */
+       prenatales. Desde que nace la primera, solo las vivas. Las vivas se cuentan
+       1, 2, 3…; las prenatales, −1, −2, −3…, desde la más próxima. No hay pieza 0. */
     function piezas(ms) {
       const vivas = Array.from(nacimientos(0, segundos(ms)));
-      const lista = vivas.length ? vivas : Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0));
+      const lista = vivas.length ? vivas : prenatales();
       const primera = vivas.length ? 1 : -lista.length;
       return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
     }
@@ -241,7 +243,7 @@ const RELOJ = (function () {
     }
     return {
       titulo: titulo, genoma: genoma, L: L,
-      nacimientos: nacimientos, piezas: piezas, proxima: proxima,
+      nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, proxima: proxima,
       phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
       semilla: function (n) { return genoma.join(",") + "#" + n; }
     };
@@ -281,7 +283,9 @@ const RELOJ = (function () {
    necesita. La ley es la misma en todas:
      1. el recorrido por los puntos dice en qué orden vienen los elementos;
      2. el que no cabe espera a la pieza siguiente;
-     3. la suma decide lo que es de toda la pieza.
+     3. la suma decide lo que es de toda la pieza;
+     4. nada sale dos veces. Cuando no queda nada, nace una pieza vacía, y la siguiente
+        sería otra vez la misma: la obra se acaba.
    ══════════════════════════════════════════════════════════════════════ */
 const CURVA = (function () {
   "use strict";
@@ -404,30 +408,35 @@ const CURVA = (function () {
   }
 
   /* 3 · LA FILA
-     Las piezas se hacen en orden: de la 1 hacia adelante y, las prenatales, de la −1
-     hacia atrás; no hay pieza 0. viene(k) es el elemento k del recorrido, con k = 0, 1,
-     2… o −1, −2…: null si en ese punto no hay nada, undefined si el recorrido se ha
-     acabado. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, y
-     devuelve los lugares de los elegidos. Los demás siguen en la fila. */
-  function fila(viene, tomar) {
-    const hechas = new Map([[0, []]]), adelante = { n: 1, k: 0, d: 1, espera: [] }, atras = { n: -1, k: -1, d: -1, espera: [] };
+     El recorrido es una vuelta cerrada que empieza y acaba en el cero, el nacimiento. Las
+     piezas vivas, 1, 2, 3…, lo andan hacia adelante; las prenatales, −1, −2, −3…, hacia
+     atrás. Lo que salió antes de nacer no vuelve: la obra se acaba donde las vivas llegan
+     a lo que ya anduvieron las prenatales.
+     viene(k) es el elemento del paso k, contado desde 0, o null si en ese punto no cabe
+     nada. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, o
+     undefined si no queda ninguno, y devuelve los lugares de los elegidos. Los demás
+     siguen en la fila. Un recorrido de largo infinito da vueltas sin acabarse. */
+  function fila(largo, prenatales, viene, tomar) {
+    const hechas = new Map(), dados = new Set();            // los pasos que ya han dado su elemento
+    const adelante = { n: 1, k: 0, d: 1, espera: [] }, atras = { n: -1, k: -1, d: -1, espera: [] };
     function hacer(L) {
       const I = tomar(L.n, function (i) {
         while (L.espera.length <= i) {
-          const x = viene(L.k);
-          if (x === undefined) return undefined;
-          if (x !== null) L.espera.push(x);
+          if (L.k === largo || L.k < -largo) return undefined;
+          const k = largo === Infinity ? L.k : resto(L.k, largo), x = dados.has(k) ? null : viene(k);
+          if (x !== null) L.espera.push({ k: k, x: x });
           L.k += L.d;
         }
-        return L.espera[i];
+        return L.espera[i].x;
       });
-      hechas.set(L.n, I.map(function (i) { return L.espera[i]; }));
+      hechas.set(L.n, I.map(function (i) { dados.add(L.espera[i].k); return L.espera[i].x; }));
       L.espera = L.espera.filter(function (_, i) { return I.indexOf(i) < 0; });
       L.n += L.d;
     }
     return function (n) {
-      while (!hechas.has(n)) hacer(n > 0 ? adelante : atras);
-      return hechas.get(n);
+      while (atras.n >= -prenatales) hacer(atras);
+      while (adelante.n <= n) hacer(adelante);
+      return hechas.get(n) || [];                           // no hay pieza 0, ni prenatal antes de la primera
     };
   }
   /* Quién entra: el primero de la fila que cabe con los que ya están, y así hasta Φ. */
@@ -756,6 +765,8 @@ function LAMINA(obra) {
 
    Las palabras no nombran: residen.
 
+   Ninguna planta aparece dos veces. La obra termina en la pieza 539, la hoja en blanco.
+
    Procede de los generadores de plantas anteriores de la serie, que empezaron
    con la fecha como semilla (On Kawara) y con el régimen de Hanne Darboven: la
    obra no se consume, se espera. Bajo el reloj, la fecha solo dice cuándo nació
@@ -763,7 +774,7 @@ function LAMINA(obra) {
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
-  const reloj = RELOJ.obra("Dear: Poems"), rango = RELOJ.rango, resto = CURVA.resto;
+  const reloj = RELOJ.obra("Dear: Poems", 539), rango = RELOJ.rango, resto = CURVA.resto;
 
   /* ── LA CURVA ── En el plano de 113, la curva de Poems tiene 120 puntos, contando
      el cero: uno por permutación. De izquierda a derecha, los puntos son las
@@ -774,7 +785,8 @@ const OBRA = (function () {
   const PERM = PUNTO.map(function (P) { return RELOJ.P120[orden.get(curva.clave(P))]; });
   function sumar(K) { return K.reduce(function (s, k) { return s + k; }, 0) % 120; }
 
-  /* El recorrido no se acaba: P, 2P, 3P… y, tras el cero, otra vez P. */
+  /* El recorrido no se acaba: P, 2P, 3P… y, tras el cero, otra vez P. Los recintos vuelven;
+     lo que no vuelve es la casa. */
   function viene(k) { return resto(k + 1, 120); }
 
   /* ── EL RECINTO ── Los recintos de una planta se suman, y la suma es otro punto. Su
@@ -801,59 +813,73 @@ const OBRA = (function () {
   /* ── LA PLANTA ── Conviven los recintos que su propia suma coloca sin que se pisen.
      La pieza tiene Φ/24 de 7, y al menos uno. El primero de la fila entra siempre; con
      él, los más próximos que cierran la planta. Los demás esperan a la siguiente.
-     Una planta no se repite. Las de un solo recinto son 120, y vuelven cuando han
-     salido todas. */
+     Una planta no se repite. De un solo recinto hay 120: cuando Φ pide uno y todos han
+     estado ya solos, nace la hoja en blanco y la obra se acaba. */
   function cierra(K) {
     const celdas = CELDAS[sumar(K)];
     let ocupadas = 0;
     for (const k of K) { if (ocupadas & celdas[k]) return false; ocupadas |= celdas[k]; }
     return true;
   }
-  const HABIDAS = new Map();                                // las que ya han salido, por tamaño y por sentido
-  const conviven = CURVA.fila(viene, function (n, ver) {
-    const m = Math.max(1, Math.round(reloj.phi(n) * 7 / 24)), I = [0], clase = n > 0 ? m : -m;
-    if (!HABIDAS.has(clase)) HABIDAS.set(clase, new Set());
-    const habidas = HABIDAS.get(clase);
-    const nombre = function () { return I.map(ver).sort(function (a, b) { return a - b; }).join(); };
+  const HABIDAS = new Set();                                // las que ya han salido
+  const conviven = CURVA.fila(Infinity, reloj.prenatales().length, viene, function (n, ver) {
+    const m = Math.max(1, Math.round(reloj.phi(n) * 7 / 24)), I = [0];
+    const casa = function () { return I.map(ver).sort(function (a, b) { return a - b; }).join(); };
     const elegir = function (j, ultimo) {                   // del lugar j al penúltimo, los primeros que valen
-      if (j >= m - 1) return cierra(I.map(ver)) && !habidas.has(nombre());
+      if (j >= m - 1) return cierra(I.map(ver)) && !HABIDAS.has(casa());
       for (I[j] = I[j - 1] + 1; I[j] <= ultimo - (m - 1 - j); I[j]++) if (elegir(j + 1, ultimo)) return true;
       return false;
     };
-    for (let ultimo = m - 1; ; ultimo++) {
-      if (ultimo === 240) { habidas.clear(); ultimo = m - 1; }   // dos vueltas sin ninguna nueva: han salido todas
+    for (let ultimo = m - 1; ultimo < 240; ultimo++) {      // en dos vueltas han pasado todos los recintos
       I[m - 1] = ultimo;
-      if (elegir(1, ultimo)) break;
+      if (elegir(1, ultimo)) { HABIDAS.add(casa()); return I; }
     }
-    habidas.add(nombre());
-    return I;
+    return [];
   });
   function pieza(n) {
     const K = conviven(n), suma = sumar(K), R = K.map(function (k) { return recinto(PERM[k], suma); });
     return { n: n, semilla: reloj.semilla(n), suma: PERM[suma], recintos: R, puertas: puertas(R) };
   }
 
-  /* ── LAS PUERTAS ── De 0,4 celdas, en el centro del tramo. Una por cada par de
-     recintos que comparten muro. Una al exterior por cada grupo de recintos
-     comunicados, en su tramo libre más largo: ningún recinto queda sin salida. */
+  /* ── LAS PUERTAS ── Una por cada par de recintos que comparten muro, donde cae la suma
+     de los dos. Una a la calle por cada grupo de recintos comunicados, en el punto de su
+     fachada más próximo a la suma del grupo: ningún recinto queda sin salida. Un patio
+     cerrado no es calle. Entre una puerta y la esquina cabe siempre un muro. */
+  const PASOS = new Map(PERM.map(function (p, k) { return [rango(p), k]; }));
+  function lugar(recintos) {                                // el punto de la suma, en celdas de la retícula
+    const P = PUNTO[sumar(recintos.map(function (r) { return PASOS.get(rango(r.perm)); }))] || [0, 0];
+    return P.map(function (c) { return 5 * (c + 0.5) / LADO; });
+  }
+  const PARTE = 1 / 25, MURO = PARTE, PUERTA = 10 * PARTE, ESQUINA = MURO / 2 + MURO + PUERTA / 2;   // en celdas
   function puertas(R) {
     const P = [], grupo = R.map(function (_, i) { return i; });
     const raiz = function (i) { return grupo[i] === i ? i : raiz(grupo[i]); };
+    const entre = function (c, a, b) { return a + ESQUINA + c / 5 * (b - a - 2 * ESQUINA); };
     R.forEach(function (a, i) {
       R.forEach(function (b, j) {
         if (j <= i) return;
         const x0 = Math.max(a.x, b.x), x1 = Math.min(a.x + a.w, b.x + b.w);
         const y0 = Math.max(a.y, b.y), y1 = Math.min(a.y + a.h, b.y + b.h);
-        if (x0 === x1 && y1 > y0) P.push({ vertical: true, muro: x0, centro: (y0 + y1) / 2 });
-        else if (y0 === y1 && x1 > x0) P.push({ vertical: false, muro: y0, centro: (x0 + x1) / 2 });
+        if (x0 === x1 && y1 > y0) P.push({ vertical: true, muro: x0, centro: entre(lugar([a, b])[1], y0, y1) });
+        else if (y0 === y1 && x1 > x0) P.push({ vertical: false, muro: y0, centro: entre(lugar([a, b])[0], x0, x1) });
         else return;
         grupo[raiz(i)] = raiz(j);
       });
     });
-    const libre = function (x, y) { return !R.some(function (r) { return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; }); };
+    /* La calle: las celdas vacías a las que se llega desde fuera de la retícula. */
+    const calle = new Set(), quedan = [[-1, -1]];
+    while (quedan.length) {
+      const [x, y] = quedan.pop();
+      if (x < -1 || y < -1 || x > 5 || y > 5 || calle.has(x + "," + y)) continue;
+      if (R.some(function (r) { return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; })) continue;
+      calle.add(x + "," + y);
+      quedan.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    const libre = function (x, y) { return calle.has(x + "," + y); };
     const grupos = new Map();
     R.forEach(function (_, i) { const g = raiz(i); if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(R[i]); });
     grupos.forEach(function (miembros) {
+      const S = lugar(miembros);
       let mejor = null;
       miembros.forEach(function (r) {
         [[false, r.y, r.y - 1], [false, r.y + r.h, r.y + r.h], [true, r.x, r.x - 1], [true, r.x + r.w, r.x + r.w]].forEach(function (lado) {
@@ -863,7 +889,9 @@ const OBRA = (function () {
             const vacio = c < hasta && (vertical ? libre(lado[2], c) : libre(c, lado[2]));
             if (vacio && inicio === null) inicio = c;
             if (!vacio && inicio !== null) {
-              if (!mejor || c - inicio > mejor.largo) mejor = { largo: c - inicio, vertical: vertical, muro: lado[1], centro: (inicio + c) / 2 };
+              const centro = Math.max(inicio + ESQUINA, Math.min(c - ESQUINA, S[vertical ? 1 : 0]));
+              const lejos = Math.hypot(S[vertical ? 0 : 1] - lado[1], S[vertical ? 1 : 0] - centro);
+              if (!mejor || lejos < mejor.lejos) mejor = { lejos: lejos, vertical: vertical, muro: lado[1], centro: centro };
               inicio = null;
             }
           }
@@ -890,10 +918,17 @@ const OBRA = (function () {
     return palabras;
   }
 
-  /* ── EL DIBUJO ── La planta con la esquina en (ox, oy) y celdas de lado c. El lado de la
-     retícula son 125 partes, 5 × 5 × 5; el de una celda, 25; el muro mide 1. */
+  /* ── LAS MEDIDAS ── El lado de la retícula son 125 partes, 5 × 5 × 5; el de una celda, 25.
+     El muro mide 1. La letra y el renglón son los mayores, en partes enteras, con los que
+     cualquier poema cabe en un recinto de una celda y queda, hasta cada muro, el grosor de
+     otro: 3 y 4. */
+  const DENTRO = 1 - 3 * MURO;                              // una celda, menos medio muro y un muro a cada lado
+  const PALABRA = Math.max.apply(null, [].concat.apply([], VOCABULARIOS).map(LETRA.ancho));   // la más larga
+  const CUERPO = Math.floor(DENTRO / PALABRA / PARTE) * PARTE;
+  const RENGLON = Math.floor((DENTRO - LETRA.altura * CUERPO) / 4 / PARTE) * PARTE;
+
+  /* ── EL DIBUJO ── La planta con la esquina en (ox, oy) y celdas de lado c. */
   function dibujar(svg, p, ox, oy, c) {
-    const MURO = c / 25;
     function rect(x, y, w, h, at) {
       const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", w); r.setAttribute("height", h);
@@ -901,17 +936,16 @@ const OBRA = (function () {
       svg.appendChild(r);
     }
     p.recintos.forEach(function (r) {
-      rect(ox + r.x * c, oy + r.y * c, r.w * c, r.h * c, { fill: "none", stroke: "#000000", "stroke-width": MURO });
+      rect(ox + r.x * c, oy + r.y * c, r.w * c, r.h * c, { fill: "none", stroke: "#000000", "stroke-width": MURO * c });
     });
-    const grueso = MURO * 1.2, hueco = 0.4 * c;
+    const grueso = MURO * 1.2 * c, hueco = PUERTA * c;
     p.puertas.forEach(function (d) {
       if (d.vertical) rect(ox + d.muro * c - grueso / 2, oy + d.centro * c - hueco / 2, grueso, hueco, { fill: "#ffffff" });
       else rect(ox + d.centro * c - hueco / 2, oy + d.muro * c - grueso / 2, hueco, grueso, { fill: "#ffffff" });
     });
     p.recintos.forEach(function (r) {
-      const cuerpo = c * 0.10, renglon = cuerpo * 1.5;
       poema(r.perm).forEach(function (palabra, i) {
-        if (palabra) LETRA.escribir(svg, palabra, ox + (r.x + r.w / 2) * c, oy + (r.y + r.h / 2) * c + (i - 2) * renglon, cuerpo);
+        if (palabra) LETRA.centrar(svg, palabra, ox + (r.x + r.w / 2) * c, oy + (r.y + r.h / 2 + (i - 2) * RENGLON) * c, CUERPO * c);
       });
     });
   }

@@ -222,13 +222,15 @@ const RELOJ = (function () {
       let n = 0;
       for (const s of nacimientos(0, Infinity)) if (++n === ultima) { fin = s; break; }
     }
+    /* Las prenatales: la estación anterior al origen, calculada hacia atrás con la misma
+       regla. */
+    function prenatales() { return Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0)); }
     /* Las piezas que existen en el instante ms. Antes de nacer la primera, las
-       prenatales: la estación anterior al origen, calculada hacia atrás con la misma
-       regla. Desde que nace la primera, solo las vivas. Las vivas se cuentan 1, 2, 3…;
-       las prenatales, −1, −2, −3…, desde la más próxima. No hay pieza 0. */
+       prenatales. Desde que nace la primera, solo las vivas. Las vivas se cuentan
+       1, 2, 3…; las prenatales, −1, −2, −3…, desde la más próxima. No hay pieza 0. */
     function piezas(ms) {
       const vivas = Array.from(nacimientos(0, segundos(ms)));
-      const lista = vivas.length ? vivas : Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0));
+      const lista = vivas.length ? vivas : prenatales();
       const primera = vivas.length ? 1 : -lista.length;
       return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
     }
@@ -241,7 +243,7 @@ const RELOJ = (function () {
     }
     return {
       titulo: titulo, genoma: genoma, L: L,
-      nacimientos: nacimientos, piezas: piezas, proxima: proxima,
+      nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, proxima: proxima,
       phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
       semilla: function (n) { return genoma.join(",") + "#" + n; }
     };
@@ -281,7 +283,9 @@ const RELOJ = (function () {
    necesita. La ley es la misma en todas:
      1. el recorrido por los puntos dice en qué orden vienen los elementos;
      2. el que no cabe espera a la pieza siguiente;
-     3. la suma decide lo que es de toda la pieza.
+     3. la suma decide lo que es de toda la pieza;
+     4. nada sale dos veces. Cuando no queda nada, nace una pieza vacía, y la siguiente
+        sería otra vez la misma: la obra se acaba.
    ══════════════════════════════════════════════════════════════════════ */
 const CURVA = (function () {
   "use strict";
@@ -404,30 +408,35 @@ const CURVA = (function () {
   }
 
   /* 3 · LA FILA
-     Las piezas se hacen en orden: de la 1 hacia adelante y, las prenatales, de la −1
-     hacia atrás; no hay pieza 0. viene(k) es el elemento k del recorrido, con k = 0, 1,
-     2… o −1, −2…: null si en ese punto no hay nada, undefined si el recorrido se ha
-     acabado. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, y
-     devuelve los lugares de los elegidos. Los demás siguen en la fila. */
-  function fila(viene, tomar) {
-    const hechas = new Map([[0, []]]), adelante = { n: 1, k: 0, d: 1, espera: [] }, atras = { n: -1, k: -1, d: -1, espera: [] };
+     El recorrido es una vuelta cerrada que empieza y acaba en el cero, el nacimiento. Las
+     piezas vivas, 1, 2, 3…, lo andan hacia adelante; las prenatales, −1, −2, −3…, hacia
+     atrás. Lo que salió antes de nacer no vuelve: la obra se acaba donde las vivas llegan
+     a lo que ya anduvieron las prenatales.
+     viene(k) es el elemento del paso k, contado desde 0, o null si en ese punto no cabe
+     nada. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, o
+     undefined si no queda ninguno, y devuelve los lugares de los elegidos. Los demás
+     siguen en la fila. Un recorrido de largo infinito da vueltas sin acabarse. */
+  function fila(largo, prenatales, viene, tomar) {
+    const hechas = new Map(), dados = new Set();            // los pasos que ya han dado su elemento
+    const adelante = { n: 1, k: 0, d: 1, espera: [] }, atras = { n: -1, k: -1, d: -1, espera: [] };
     function hacer(L) {
       const I = tomar(L.n, function (i) {
         while (L.espera.length <= i) {
-          const x = viene(L.k);
-          if (x === undefined) return undefined;
-          if (x !== null) L.espera.push(x);
+          if (L.k === largo || L.k < -largo) return undefined;
+          const k = largo === Infinity ? L.k : resto(L.k, largo), x = dados.has(k) ? null : viene(k);
+          if (x !== null) L.espera.push({ k: k, x: x });
           L.k += L.d;
         }
-        return L.espera[i];
+        return L.espera[i].x;
       });
-      hechas.set(L.n, I.map(function (i) { return L.espera[i]; }));
+      hechas.set(L.n, I.map(function (i) { dados.add(L.espera[i].k); return L.espera[i].x; }));
       L.espera = L.espera.filter(function (_, i) { return I.indexOf(i) < 0; });
       L.n += L.d;
     }
     return function (n) {
-      while (!hechas.has(n)) hacer(n > 0 ? adelante : atras);
-      return hechas.get(n);
+      while (atras.n >= -prenatales) hacer(atras);
+      while (adelante.n <= n) hacer(adelante);
+      return hechas.get(n) || [];                           // no hay pieza 0, ni prenatal antes de la primera
     };
   }
   /* Quién entra: el primero de la fila que cabe con los que ya están, y así hasta Φ. */
@@ -757,57 +766,49 @@ function LAMINA(obra) {
 
    Letra es a palabra lo que columna es a muro: la unidad mínima del lenguaje
    sobre la unidad mínima del soporte. El alfabeto no se gasta: cada pieza
-   dispone otra vez de las veintiséis. La obra se acaba cuando cada letra ha pasado
-   por cada lugar: son 1.056 piezas.
+   dispone otra vez de las veintiséis. Lo que se gasta son los lugares: ninguna letra
+   vuelve a uno en el que ya ha estado otra. Cuando se acaban, nacen las columnas solas,
+   y la obra termina: es la pieza 872.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
-  const reloj = RELOJ.obra("Dear: Letters", 1056), resto = CURVA.resto;
+  const reloj = RELOJ.obra("Dear: Letters", 872);
 
   /* ── LAS COLUMNAS ── En los 36 cruces de la retícula de 5 × 5. Su diámetro es el
      grosor del muro de Words: el muro, reducido a sus extremos. El lado de la retícula
-     son 125 partes, 5 × 5 × 5: la columna mide 3 y la letra, 5. */
-  const LADO = 1200, PARTE = LADO / 125, X0 = 200, X1 = X0 + LADO, RADIO = 3 * PARTE / 2;
+     son 125 partes, 5 × 5 × 5: la columna mide 3 y la letra, 5. Entre dos cosas que no se
+     tocan cabe siempre una columna. */
+  const LADO = 1200, PARTE = LADO / 125, X0 = 200, X1 = X0 + LADO, COLUMNA = 3 * PARTE, RADIO = COLUMNA / 2, CUERPO = 5 * PARTE;
   const COLUMNAS = [];
   for (let f = 0; f <= 5; f++) for (let c = 0; c <= 5; c++) COLUMNAS.push({ x: X0 + c * LADO / 5, y: X0 + f * LADO / 5 });
 
-  /* ── LA CURVA ── En el plano de 643, la curva de Letters tiene 625 puntos: 5 × 5 × 5 × 5.
-     Uno es el cero. Quedan 624: 24 para cada letra. El plano es la retícula, y cada
-     punto, una letra en su lugar: de izquierda a derecha, A, B, C… Z, A, B, C… */
-  const PLANO = 643, curva = CURVA(reloj.genoma, PLANO), VUELTA = curva.vueltas()[0];
-  const CUERPO = 5 * PARTE, AIRE = CUERPO / 4;
+  /* ── LA CURVA ── En la retícula caben 25 × 25 letras: 625 lugares y, sin contar el cero,
+     624. En el plano de 16.231, la curva de Letters tiene 26 × 624 puntos, además del cero:
+     624 para cada letra. El plano es la retícula, y cada punto, una letra en su lugar: de
+     izquierda a derecha, A, B, C… Z, A, B, C… Un solo recorrido pasa por todos. */
+  const PLANO = 16231, curva = CURVA(reloj.genoma, PLANO), VUELTA = curva.vueltas()[0].filter(Boolean);
   const orden = new Map(curva.puntos.map(function (P, i) { return [curva.clave(P), i]; }));
   function lugar(c) { return X0 + (c + 0.5) / PLANO * LADO; }
-  function letra(P, vuelta) {
-    const l = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[resto(orden.get(curva.clave(P)) + vuelta, 26)];
-    return { texto: l, x: lugar(P[0]), y: lugar(P[1]), w: LETRA.ancho(l) * CUERPO, h: LETRA.altura * CUERPO };
-  }
-  /* El punto que cae en una columna o en el borde queda vacío. */
+  /* El punto que cae en una columna, junto a ella o en el borde queda vacío. */
   function enElBlanco(c) {
     const desde = X0 + RADIO, hasta = X1 - RADIO;
     if (c.x - c.w / 2 < desde || c.x + c.w / 2 > hasta || c.y - c.h / 2 < desde || c.y + c.h / 2 > hasta) return false;
     return COLUMNAS.every(function (o) {
       const dx = Math.max(Math.abs(o.x - c.x) - c.w / 2, 0), dy = Math.max(Math.abs(o.y - c.y) - c.h / 2, 0);
-      return dx * dx + dy * dy >= (RADIO + AIRE) * (RADIO + AIRE);
+      return dx * dx + dy * dy >= (RADIO + COLUMNA) * (RADIO + COLUMNA);
     });
   }
-  /* Cada punto da a la vez la letra y su lugar. Al acabar una vuelta empieza otra: el
-     alfabeto corre una letra y el paso se multiplica por 26, las letras que hay. Así una
-     letra no vuelve a un lugar hasta que ha pasado por todos, y son 26 vueltas. Los pasos
-     se cuentan módulo 625, y en esa cuenta 26 elevado a v es 1 + 25 · v. */
   function viene(k) {
-    if (k === 26 * 625) return undefined;                   // cada letra ha pasado por cada lugar
-    const v = Math.floor(k / 625), i = resto(k, 625) * resto(1 + 25 * v, 625) % 625;
-    if (!i) return null;                                    // el cero no está en el plano
-    const c = letra(VUELTA[i - 1], v);
+    const P = VUELTA[k], l = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[orden.get(curva.clave(P)) % 26];
+    const c = { texto: l, x: lugar(P[0]), y: lugar(P[1]), w: LETRA.ancho(l) * CUERPO, h: LETRA.altura * CUERPO };
     return enElBlanco(c) ? c : null;
   }
 
   /* ── LA PIEZA ── Φ letras. La que toca a otra, o ya está en la pieza, espera a la
      siguiente. */
-  const conviven = CURVA.fila(viene, CURVA.losQueCaben(reloj.phi, function (c, puestas) {
+  const conviven = CURVA.fila(VUELTA.length, reloj.prenatales().length, viene, CURVA.losQueCaben(reloj.phi, function (c, puestas) {
     return !puestas.some(function (q) {
-      return q.texto === c.texto || Math.abs(q.x - c.x) < (q.w + c.w) / 2 + AIRE && Math.abs(q.y - c.y) < (q.h + c.h) / 2 + AIRE;
+      return q.texto === c.texto || Math.abs(q.x - c.x) < (q.w + c.w) / 2 + COLUMNA && Math.abs(q.y - c.y) < (q.h + c.h) / 2 + COLUMNA;
     });
   }));
   function pieza(n) { return { n: n, semilla: reloj.semilla(n), letras: conviven(n) }; }

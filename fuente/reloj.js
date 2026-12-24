@@ -127,13 +127,15 @@ const RELOJ = (function () {
       let n = 0;
       for (const s of nacimientos(0, Infinity)) if (++n === ultima) { fin = s; break; }
     }
+    /* Las prenatales: la estación anterior al origen, calculada hacia atrás con la misma
+       regla. */
+    function prenatales() { return Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0)); }
     /* Las piezas que existen en el instante ms. Antes de nacer la primera, las
-       prenatales: la estación anterior al origen, calculada hacia atrás con la misma
-       regla. Desde que nace la primera, solo las vivas. Las vivas se cuentan 1, 2, 3…;
-       las prenatales, −1, −2, −3…, desde la más próxima. No hay pieza 0. */
+       prenatales. Desde que nace la primera, solo las vivas. Las vivas se cuentan
+       1, 2, 3…; las prenatales, −1, −2, −3…, desde la más próxima. No hay pieza 0. */
     function piezas(ms) {
       const vivas = Array.from(nacimientos(0, segundos(ms)));
-      const lista = vivas.length ? vivas : Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0));
+      const lista = vivas.length ? vivas : prenatales();
       const primera = vivas.length ? 1 : -lista.length;
       return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
     }
@@ -146,7 +148,7 @@ const RELOJ = (function () {
     }
     return {
       titulo: titulo, genoma: genoma, L: L,
-      nacimientos: nacimientos, piezas: piezas, proxima: proxima,
+      nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, proxima: proxima,
       phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
       semilla: function (n) { return genoma.join(",") + "#" + n; }
     };
