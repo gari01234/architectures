@@ -170,8 +170,12 @@ const RELOJ = (function () {
     return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
   }
 
+  /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
+     fecha: va en la leyenda de la lámina, junto a la semilla. */
+  const REGLAS = "DEC.24.2026";
+
   return {
-    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
     rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };

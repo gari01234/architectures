@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dear: White</title>
-<meta name="description" content="Una arquitectura para el blanco">
+<meta name="description" content="An architecture for white">
 <meta property="og:title" content="Dear: White">
-<meta property="og:description" content="Una arquitectura para el blanco">
+<meta property="og:description" content="An architecture for white">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,25 +15,30 @@
 /* ── LA PANTALLA ── */
 :root { --tinta: 0,0,0; }
 * { box-sizing: border-box; }
-html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-#pantalla {
-  position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
-  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s; -webkit-tap-highlight-color: transparent;
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+#salida, #pantalla {
+  position: fixed; z-index: 260; right: 8px; bottom: 6px; height: 44px; padding: 0 10px; border: 0; background: transparent;
+  display: grid; place-items: center; color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s;
+  -webkit-tap-highlight-color: transparent;
 }
+#salida ~ #pantalla { right: 50px; }
+#salida svg { display: block; width: 20px; height: 1px; }
 #pantalla svg { display: block; width: 13px; height: 13px; }
 #punto {
   position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
   background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
-.quieto #punto, .sola #pantalla { display: none !important; }
+.quieto #punto, .sola #pantalla, .sola #salida { display: none !important; }
 .quieto, .quieto * { cursor: none !important; }
 @media (hover: none), (pointer: coarse) { #punto { display: none; } }
-@media (hover: hover) { #pantalla:hover { color: rgba(var(--tinta), .8); } }
+@media (hover: hover) { #salida:hover, #pantalla:hover { color: rgba(var(--tinta), .8); } }
 </style>
 <style>
 html, body { cursor: none; }
-#pantalla { color: rgba(0,0,0,.28); }
-.quieto #pantalla { opacity: 0; }                              /* en reposo, la pantalla entera tiene un solo valor */
+#salida, #pantalla { color: rgba(0,0,0,.28); }
+/* En reposo, la pantalla entera tiene un solo valor. El toque que despierta a la página no pulsa todavía los botones. */
+#salida, #pantalla { transition: color .2s, opacity .6s, visibility 0s .3s; }
+.quieto #salida, .quieto #pantalla { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
 #punto { opacity: .35; }
 </style>
 </head>
@@ -212,8 +217,12 @@ const RELOJ = (function () {
     return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
   }
 
+  /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
+     fecha: va en la leyenda de la lámina, junto a la semilla. */
+  const REGLAS = "DEC.24.2026";
+
   return {
-    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
     rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };
@@ -223,11 +232,20 @@ const RELOJ = (function () {
 /* ══════════════════════════════════════════════════════════════════════
    LA PANTALLA
 
-   Pantalla completa y puntero: lo único que comparten las seis obras.
+   La salida, la pantalla completa y el puntero: lo único que comparten las seis obras.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   const d = document, raiz = d.documentElement;
+
+  /* ── La salida ── Una línea, abajo a la derecha: lleva a la portada de la serie. Dentro
+     de otra página no se ofrece: la portada se abriría en el marco. */
+  if (window.top === window.self) {
+    const a = d.createElement("a");
+    a.id = "salida"; a.href = "index.html"; a.setAttribute("aria-label", "Dear: Architectures");
+    a.innerHTML = '<svg viewBox="0 0 20 1" fill="currentColor"><path d="M0 0h20v1H0z"/></svg>';
+    d.body.appendChild(a);
+  }
 
   /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
      iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
@@ -247,7 +265,7 @@ const RELOJ = (function () {
   }
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y el puntero desaparece; en White y en Time, también el botón. Donde la
+     ventana, y el puntero desaparece; en White y en Time, también los botones. Donde la
      obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;

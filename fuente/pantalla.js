@@ -1,11 +1,20 @@
 /* ══════════════════════════════════════════════════════════════════════
    LA PANTALLA
 
-   Pantalla completa y puntero: lo único que comparten las seis obras.
+   La salida, la pantalla completa y el puntero: lo único que comparten las seis obras.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   const d = document, raiz = d.documentElement;
+
+  /* ── La salida ── Una línea, abajo a la derecha: lleva a la portada de la serie. Dentro
+     de otra página no se ofrece: la portada se abriría en el marco. */
+  if (window.top === window.self) {
+    const a = d.createElement("a");
+    a.id = "salida"; a.href = "index.html"; a.setAttribute("aria-label", "Dear: Architectures");
+    a.innerHTML = '<svg viewBox="0 0 20 1" fill="currentColor"><path d="M0 0h20v1H0z"/></svg>';
+    d.body.appendChild(a);
+  }
 
   /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
      iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
@@ -25,7 +34,7 @@
   }
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y el puntero desaparece; en White y en Time, también el botón. Donde la
+     ventana, y el puntero desaparece; en White y en Time, también los botones. Donde la
      obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;

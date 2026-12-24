@@ -13,6 +13,11 @@ export function obra(archivo) {
   return vm.runInThisContext("(function () {" + reglas.join("\n") + "\n;return { OBRA: OBRA, RELOJ: RELOJ, CURVA: typeof CURVA === 'undefined' ? null : CURVA }; })()");
 }
 
+/* La letra, para medir aparte lo que mide la obra. */
+export function letra(archivo) {
+  return vm.runInThisContext("(function () {" + leer(archivo).match(/<script data-modulo="letra\.js">([\s\S]*?)<\/script>/)[1] + "\n;return { LETRA: LETRA }; })()");
+}
+
 /* La huella de una lista de piezas: cambia si cambia una sola letra, un color o
    una posición. No dice qué contiene: sirve también para lo que no ha nacido. */
 export function huella(piezas) {
@@ -21,7 +26,7 @@ export function huella(piezas) {
 }
 export const tramo = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 export const ver = {
-  "dear_poems.html": (o, n) => { const p = o.pieza(n); return [p.recintos.map((r) => [r.x, r.y, r.w, r.h, o.poema(r.perm)]), p.puertas.map((d) => [d.vertical, d.muro, d.centro])]; },
+  "dear_poems.html": (o, n) => { const p = o.pieza(n); return [p.recintos.map((r) => [r.x, r.y, r.w, r.h, o.poema(r.perm)]), p.puertas.map((d) => [d.vertical, d.muro, d.centro, d.ancho])]; },
   "dear_words.html": (o, n) => { const p = o.pieza(n); return [p.aberturas, p.palabras.map((c) => [c.texto, c.x, c.y])]; },
   "dear_letters.html": (o, n) => o.pieza(n).letras.map((c) => [c.texto, c.x, c.y]),
   "dear_thoughts.html": (o, n) => { const p = o.pieza(n); return [0, 57, 119].map((i) => { const e = o.escena(p, i); return [e.fondo, e.cubo, e.glifos.map((g) => [g.perm, g.lectura, g.x, g.y, g.z, g.alto, g.color])]; }); }

@@ -1,6 +1,6 @@
 /* ── LA LÁMINA ── el panel de la obra ── */
 body { background: #ffffff; }
-#app { position: fixed; inset: 0; display: grid; place-items: center; }
+#app { position: fixed; inset: 0; display: grid; place-items: center; user-select: none; -webkit-user-select: none; }
 #plan { display: block; width: 96%; height: 96%; }                 /* el cuadrado cabe siempre en lo que se ve */
 #panel {
   position: fixed; left: 10px; bottom: 50px; z-index: 250; display: none;

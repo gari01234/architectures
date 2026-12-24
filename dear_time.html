@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dear: Time</title>
-<meta name="description" content="Una arquitectura para el tiempo">
+<meta name="description" content="An architecture for time">
 <meta property="og:title" content="Dear: Time">
-<meta property="og:description" content="Una arquitectura para el tiempo">
+<meta property="og:description" content="An architecture for time">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,20 +15,23 @@
 /* ── LA PANTALLA ── */
 :root { --tinta: 0,0,0; }
 * { box-sizing: border-box; }
-html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-#pantalla {
-  position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
-  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s; -webkit-tap-highlight-color: transparent;
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+#salida, #pantalla {
+  position: fixed; z-index: 260; right: 8px; bottom: 6px; height: 44px; padding: 0 10px; border: 0; background: transparent;
+  display: grid; place-items: center; color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s;
+  -webkit-tap-highlight-color: transparent;
 }
+#salida ~ #pantalla { right: 50px; }
+#salida svg { display: block; width: 20px; height: 1px; }
 #pantalla svg { display: block; width: 13px; height: 13px; }
 #punto {
   position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
   background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
-.quieto #punto, .sola #pantalla { display: none !important; }
+.quieto #punto, .sola #pantalla, .sola #salida { display: none !important; }
 .quieto, .quieto * { cursor: none !important; }
 @media (hover: none), (pointer: coarse) { #punto { display: none; } }
-@media (hover: hover) { #pantalla:hover { color: rgba(var(--tinta), .8); } }
+@media (hover: hover) { #salida:hover, #pantalla:hover { color: rgba(var(--tinta), .8); } }
 </style>
 <style>
 @font-face { font-family: "Dear Cifra"; src: url(data:font/woff2;base64,d09GMgABAAAAAAOYAA8AAAAABjQAAANAAAO1wwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmA/U1RBVDYANBEICoM8gwoBNgIkAxgLDgAEIAWCfAcgG+8EIK4KbGPSWMM4GOvQuLKRpcqz8PybPsVDsR/t7Z5qUkw9ukXzehoKjUZST6YhM4TE0fh/rf3efnEBv8Xc7rsluna3UvFQGEJhujUSK2r9am173yRk1fSh/IdiBqRK6USm401UesQIjlsjWCV2+vtTOdng0TkFQh6QsQFfpibd1vOKVbBCmz5GrAErOFfdFIN4CSuYNHYrbAUCtYAUQpkQqNbBAK1c3TcGLKVQFIBAtYkIVMvvZEcjpBcMp5ZjATDYMe9LUxTnUEZ2Y4ANx1tij5KQiWC4e/x0HsAb05SXEv9jrziSQEB8zhfAUBQhVEq0QhiJcu6oK4Zw/PSyD3VAUomQoQcIkChBK6qAkmYoULoNzGqkmgZH8V1AHfK3NyCUg1qUYwB4AygFhJBClBvb9PysvZO0GvpYTR3iTb7+oxu/14/o/nyg5sb/TvYcp23Xe2/U6sY/Xc5o+od3XW89eU9sj0erZ3shklG7TytUvf59fvOG4NiqZ7MVt4wTLHFnI+b84E09P+/Jnu/3Bvv5TL+XnjzwSKv+8e95E/esnXOP/xaQDbrw44Z9rNKk6fCNZdV2uxrLQ72zpabeP3MITdqm0FFEx+DfKhdRM1xSgkcnSxtqZnDpSOVkYUttkeWzoar8xhKzYdc9iKsma8uzujuIGXlZteWoOTBk1O9jxrzDzeUauy7iTpB2U1t30G85h3On9kIn/u0s10JtnWZu07qPt2UuUZnOmArb7TntGNva2+wl9jbjCG/1nHhr00JWU+mUvr3GPg2AyxBKHq7rt1qr9woX/qWE+gW/bnAXAPiz7fFAazGY0/IJ5RIEP9VJbiVjNFyB4Hl5fBPvbMmlZJmj1sxlDeNYbk6xC/hUYQeqKGUDtwEVQqtbIdV7xdeb6d2AQG0ApqN4y/Q4odIqKCQtws3JJcakRNEDJmMiRm57BEXTMCRCtx6kVQmaxY+1S4aIKNByuMTEhETVwDAntwktbgVhVZAf5hawhizcRsQL1m7UPhkrPE8LIeGXL83VhrQswqSVm0PEshEkpzhfshjZaqNWG4OQGAVClLY+xMd+cMIGdegzidT8M91ilvm4rRqx6+UFVCKU4qbpAAA=) format("woff2"); }
@@ -37,12 +40,14 @@ html, body { background: #000000; cursor: none; }
 body { display: grid; place-items: center; }
 #reloj {
   display: grid; grid-template: repeat(5, 1fr) / repeat(5, 1fr);
-  width: min(86vw, 86vh); height: min(86vw, 86vh);
-  font: 400 calc(min(11vw, 11vh) * var(--k))/1 Futura, "Futura PT", "Dear Cifra", sans-serif;
+  width: 72vmin; height: 72vmin;                               /* la retícula de las otras obras, en el mismo sitio */
+  font: 400 calc(72vmin * 16 / 125 * var(--k))/1 Futura, "Futura PT", "Dear Cifra", sans-serif;   /* la cifra, 16 partes de 125 */
   color: rgb(var(--tinta)); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
 }
 #reloj span { display: grid; place-items: center; grid-row: 3; }
-.quieto #pantalla { opacity: 0; }                              /* en reposo, solo las cinco cifras */
+/* En reposo, solo las cinco cifras. El toque que despierta a la página no pulsa todavía los botones. */
+#salida, #pantalla { transition: color .2s, opacity .6s, visibility 0s .3s; }
+.quieto #salida, .quieto #pantalla { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
 </style>
 </head>
 <body>
@@ -221,8 +226,12 @@ const RELOJ = (function () {
     return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
   }
 
+  /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
+     fecha: va en la leyenda de la lámina, junto a la semilla. */
+  const REGLAS = "DEC.24.2026";
+
   return {
-    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
     rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };
@@ -232,11 +241,20 @@ const RELOJ = (function () {
 /* ══════════════════════════════════════════════════════════════════════
    LA PANTALLA
 
-   Pantalla completa y puntero: lo único que comparten las seis obras.
+   La salida, la pantalla completa y el puntero: lo único que comparten las seis obras.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   const d = document, raiz = d.documentElement;
+
+  /* ── La salida ── Una línea, abajo a la derecha: lleva a la portada de la serie. Dentro
+     de otra página no se ofrece: la portada se abriría en el marco. */
+  if (window.top === window.self) {
+    const a = d.createElement("a");
+    a.id = "salida"; a.href = "index.html"; a.setAttribute("aria-label", "Dear: Architectures");
+    a.innerHTML = '<svg viewBox="0 0 20 1" fill="currentColor"><path d="M0 0h20v1H0z"/></svg>';
+    d.body.appendChild(a);
+  }
 
   /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
      iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
@@ -256,7 +274,7 @@ const RELOJ = (function () {
   }
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y el puntero desaparece; en White y en Time, también el botón. Donde la
+     ventana, y el puntero desaparece; en White y en Time, también los botones. Donde la
      obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;

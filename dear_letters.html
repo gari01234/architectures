@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dear: Letters</title>
-<meta name="description" content="Una arquitectura para las letras">
+<meta name="description" content="An architecture for letters">
 <meta property="og:title" content="Dear: Letters">
-<meta property="og:description" content="Una arquitectura para las letras">
+<meta property="og:description" content="An architecture for letters">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,20 +15,23 @@
 /* ── LA PANTALLA ── */
 :root { --tinta: 0,0,0; }
 * { box-sizing: border-box; }
-html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-#pantalla {
-  position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
-  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s; -webkit-tap-highlight-color: transparent;
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+#salida, #pantalla {
+  position: fixed; z-index: 260; right: 8px; bottom: 6px; height: 44px; padding: 0 10px; border: 0; background: transparent;
+  display: grid; place-items: center; color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s;
+  -webkit-tap-highlight-color: transparent;
 }
+#salida ~ #pantalla { right: 50px; }
+#salida svg { display: block; width: 20px; height: 1px; }
 #pantalla svg { display: block; width: 13px; height: 13px; }
 #punto {
   position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
   background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
-.quieto #punto, .sola #pantalla { display: none !important; }
+.quieto #punto, .sola #pantalla, .sola #salida { display: none !important; }
 .quieto, .quieto * { cursor: none !important; }
 @media (hover: none), (pointer: coarse) { #punto { display: none; } }
-@media (hover: hover) { #pantalla:hover { color: rgba(var(--tinta), .8); } }
+@media (hover: hover) { #salida:hover, #pantalla:hover { color: rgba(var(--tinta), .8); } }
 </style>
 <style data-modulo="umbral.css">
 /* ── EL UMBRAL ── lo que rodea a la obra y no es la obra ── */
@@ -64,7 +67,7 @@ body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
 <style data-modulo="lamina.css">
 /* ── LA LÁMINA ── el panel de la obra ── */
 body { background: #ffffff; }
-#app { position: fixed; inset: 0; display: grid; place-items: center; }
+#app { position: fixed; inset: 0; display: grid; place-items: center; user-select: none; -webkit-user-select: none; }
 #plan { display: block; width: 96%; height: 96%; }                 /* el cuadrado cabe siempre en lo que se ve */
 #panel {
   position: fixed; left: 10px; bottom: 50px; z-index: 250; display: none;
@@ -265,8 +268,12 @@ const RELOJ = (function () {
     return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
   }
 
+  /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
+     fecha: va en la leyenda de la lámina, junto a la semilla. */
+  const REGLAS = "DEC.24.2026";
+
   return {
-    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
     rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };
@@ -543,11 +550,20 @@ const LETRA = (function () {
 /* ══════════════════════════════════════════════════════════════════════
    LA PANTALLA
 
-   Pantalla completa y puntero: lo único que comparten las seis obras.
+   La salida, la pantalla completa y el puntero: lo único que comparten las seis obras.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   const d = document, raiz = d.documentElement;
+
+  /* ── La salida ── Una línea, abajo a la derecha: lleva a la portada de la serie. Dentro
+     de otra página no se ofrece: la portada se abriría en el marco. */
+  if (window.top === window.self) {
+    const a = d.createElement("a");
+    a.id = "salida"; a.href = "index.html"; a.setAttribute("aria-label", "Dear: Architectures");
+    a.innerHTML = '<svg viewBox="0 0 20 1" fill="currentColor"><path d="M0 0h20v1H0z"/></svg>';
+    d.body.appendChild(a);
+  }
 
   /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
      iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
@@ -567,7 +583,7 @@ const LETRA = (function () {
   }
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y el puntero desaparece; en White y en Time, también el botón. Donde la
+     ventana, y el puntero desaparece; en White y en Time, también los botones. Donde la
      obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;
@@ -594,8 +610,8 @@ const LETRA = (function () {
 /* ══════════════════════════════════════════════════════════════════════
    EL UMBRAL
 
-   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, el
-   título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
+   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, deslizar,
+   el título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
    adelante, nada.
    ══════════════════════════════════════════════════════════════════════ */
 function UMBRAL(obra) {
@@ -643,6 +659,51 @@ function UMBRAL(obra) {
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
     mover(e.key === "ArrowRight" ? 1 : -1);
   });
+
+  /* ── Deslizar ── Hacia la izquierda, la pieza siguiente; hacia la derecha, la anterior.
+     Con un dedo, arrastrando con el ratón o con dos dedos en el panel táctil. Un gesto, una
+     pieza. No cuenta el que empieza en un botón o en el panel, ni el que empieza en el borde
+     de la pantalla, que es del teléfono. `libre` dice si la obra deja ese lugar: en Thoughts,
+     el cubo se toca para girarlo. */
+  const libre = obra.libre || function () { return true; };
+  const ajeno = function (e) { return !!(e.target.closest && e.target.closest("button, a, select, input, #panel")); };
+  let desde = null;
+  function empezar(e, x, y) { desde = !ajeno(e) && libre(x, y) ? { x: x, y: y } : null; }
+  function acabar(x, y) {
+    const a = desde;
+    desde = null;
+    if (a && Math.abs(x - a.x) >= 40 && Math.abs(x - a.x) > 1.5 * Math.abs(y - a.y)) mover(x < a.x ? 1 : -1);
+  }
+  const oir = function (tipo, f, activo) { window.addEventListener(tipo, f, { capture: true, passive: !activo }); };
+  oir("touchstart", function (e) {
+    const t = e.touches[0], ampliada = window.visualViewport && window.visualViewport.scale > 1.01;
+    if (e.touches.length === 1) empezar(e, t.clientX, t.clientY);
+    if (e.touches.length > 1 || ampliada || t.clientX < 24 || t.clientX > window.innerWidth - 24) desde = null;
+  });
+  oir("touchend", function (e) { if (!e.touches.length) acabar(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+  oir("touchcancel", function () { desde = null; });
+  oir("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    empezar(e, e.clientX, e.clientY);
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) desde = null;
+  });
+  oir("pointerup", function (e) { if (e.pointerType === "mouse") acabar(e.clientX, e.clientY); });
+  /* El panel táctil no avisa de que se levantan los dedos: sigue mandando impulsos, cada vez
+     más débiles. El gesto siguiente empieza cuando callan o cuando, ya en bajada, vuelven a
+     crecer. */
+  let suma = 0, antes = 0, pico = 0, valle = 0, dado = false;
+  oir("wheel", function (e) {
+    if (ajeno(e) || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();                                     // si no, el navegador vuelve a la página anterior
+    e.stopPropagation();
+    const d = e.deltaX * (e.deltaMode ? 20 : 1), fuerza = Math.abs(d);
+    if (e.timeStamp - antes > 150 || dado && valle < pico / 2 && fuerza > 2 * valle + 10) { suma = pico = 0; dado = false; }
+    antes = e.timeStamp;
+    pico = Math.max(pico, fuerza);
+    valle = fuerza === pico ? fuerza : Math.min(valle, fuerza);
+    suma += d;
+    if (!dado && Math.abs(suma) >= 40) { dado = true; mover(suma > 0 ? 1 : -1); }
+  }, true);
 
   /* ── Nacimientos con la página abierta ── Quien mira la última pieza pasa a la
      nueva; quien recorre las anteriores no se mueve. */
@@ -740,7 +801,8 @@ function LAMINA(obra) {
       img.src = url;
     });
   }
-  /* El título de la lámina: la obra y la semilla con que se regenera la pieza. */
+  /* El título de la lámina: la obra, la semilla con que se regenera la pieza y la fecha de
+     las reglas. */
   function leyenda(svg, texto, x, y, cuerpo, ancla) {
     const t = document.createElementNS(SVG, "text");
     t.setAttribute("x", x); t.setAttribute("y", y);
@@ -847,7 +909,7 @@ const OBRA = (function () {
       g.setAttribute("width", lado); g.setAttribute("height", lado);
       OBRA.dibujar(g, actual);
       svg.appendChild(g);
-      if (conLeyenda) lamina.leyenda(svg, "DEAR: LETTERS — " + actual.semilla, 1485, (4200 - lado) / 2 + 90 * lado / 1600, 41, "middle");
+      if (conLeyenda) lamina.leyenda(svg, "DEAR: LETTERS — " + actual.semilla + " — RULES " + RELOJ.REGLAS, 1485, (4200 - lado) / 2 + 90 * lado / 1600, 41, "middle");
     }
   });
   const umbral = UMBRAL({

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dear: Thoughts</title>
-<meta name="description" content="Una arquitectura para los pensamientos">
+<meta name="description" content="An architecture for thoughts">
 <meta property="og:title" content="Dear: Thoughts">
-<meta property="og:description" content="Una arquitectura para los pensamientos">
+<meta property="og:description" content="An architecture for thoughts">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,20 +15,23 @@
 /* ── LA PANTALLA ── */
 :root { --tinta: 0,0,0; }
 * { box-sizing: border-box; }
-html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-#pantalla {
-  position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
-  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s; -webkit-tap-highlight-color: transparent;
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+#salida, #pantalla {
+  position: fixed; z-index: 260; right: 8px; bottom: 6px; height: 44px; padding: 0 10px; border: 0; background: transparent;
+  display: grid; place-items: center; color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s;
+  -webkit-tap-highlight-color: transparent;
 }
+#salida ~ #pantalla { right: 50px; }
+#salida svg { display: block; width: 20px; height: 1px; }
 #pantalla svg { display: block; width: 13px; height: 13px; }
 #punto {
   position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
   background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
-.quieto #punto, .sola #pantalla { display: none !important; }
+.quieto #punto, .sola #pantalla, .sola #salida { display: none !important; }
 .quieto, .quieto * { cursor: none !important; }
 @media (hover: none), (pointer: coarse) { #punto { display: none; } }
-@media (hover: hover) { #pantalla:hover { color: rgba(var(--tinta), .8); } }
+@media (hover: hover) { #salida:hover, #pantalla:hover { color: rgba(var(--tinta), .8); } }
 </style>
 <style data-modulo="umbral.css">
 /* ── EL UMBRAL ── lo que rodea a la obra y no es la obra ── */
@@ -67,7 +70,7 @@ body { cursor: none; }
 body, button, select, input { font: 400 12px/1.3 Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif; letter-spacing: .06em; }
 #lienzo { position: fixed; inset: 0; display: block; }
 #punto { width: 12px; height: 12px; }
-button { cursor: none !important; }
+a, button { cursor: none !important; }
 #lecturas, .ficha, #panel button {
   border: 0; border-radius: 4px; padding: 8px 12px;
   color: rgba(var(--tinta), .7); background: rgba(255,255,255,.12); transition: background .2s;
@@ -315,8 +318,12 @@ const RELOJ = (function () {
     return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
   }
 
+  /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
+     fecha: va en la leyenda de la lámina, junto a la semilla. */
+  const REGLAS = "DEC.24.2026";
+
   return {
-    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
     rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };
@@ -639,11 +646,20 @@ const OBRA = (function () {
 /* ══════════════════════════════════════════════════════════════════════
    LA PANTALLA
 
-   Pantalla completa y puntero: lo único que comparten las seis obras.
+   La salida, la pantalla completa y el puntero: lo único que comparten las seis obras.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   const d = document, raiz = d.documentElement;
+
+  /* ── La salida ── Una línea, abajo a la derecha: lleva a la portada de la serie. Dentro
+     de otra página no se ofrece: la portada se abriría en el marco. */
+  if (window.top === window.self) {
+    const a = d.createElement("a");
+    a.id = "salida"; a.href = "index.html"; a.setAttribute("aria-label", "Dear: Architectures");
+    a.innerHTML = '<svg viewBox="0 0 20 1" fill="currentColor"><path d="M0 0h20v1H0z"/></svg>';
+    d.body.appendChild(a);
+  }
 
   /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
      iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
@@ -663,7 +679,7 @@ const OBRA = (function () {
   }
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y el puntero desaparece; en White y en Time, también el botón. Donde la
+     ventana, y el puntero desaparece; en White y en Time, también los botones. Donde la
      obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;
@@ -690,8 +706,8 @@ const OBRA = (function () {
 /* ══════════════════════════════════════════════════════════════════════
    EL UMBRAL
 
-   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, el
-   título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
+   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, deslizar,
+   el título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
    adelante, nada.
    ══════════════════════════════════════════════════════════════════════ */
 function UMBRAL(obra) {
@@ -739,6 +755,51 @@ function UMBRAL(obra) {
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
     mover(e.key === "ArrowRight" ? 1 : -1);
   });
+
+  /* ── Deslizar ── Hacia la izquierda, la pieza siguiente; hacia la derecha, la anterior.
+     Con un dedo, arrastrando con el ratón o con dos dedos en el panel táctil. Un gesto, una
+     pieza. No cuenta el que empieza en un botón o en el panel, ni el que empieza en el borde
+     de la pantalla, que es del teléfono. `libre` dice si la obra deja ese lugar: en Thoughts,
+     el cubo se toca para girarlo. */
+  const libre = obra.libre || function () { return true; };
+  const ajeno = function (e) { return !!(e.target.closest && e.target.closest("button, a, select, input, #panel")); };
+  let desde = null;
+  function empezar(e, x, y) { desde = !ajeno(e) && libre(x, y) ? { x: x, y: y } : null; }
+  function acabar(x, y) {
+    const a = desde;
+    desde = null;
+    if (a && Math.abs(x - a.x) >= 40 && Math.abs(x - a.x) > 1.5 * Math.abs(y - a.y)) mover(x < a.x ? 1 : -1);
+  }
+  const oir = function (tipo, f, activo) { window.addEventListener(tipo, f, { capture: true, passive: !activo }); };
+  oir("touchstart", function (e) {
+    const t = e.touches[0], ampliada = window.visualViewport && window.visualViewport.scale > 1.01;
+    if (e.touches.length === 1) empezar(e, t.clientX, t.clientY);
+    if (e.touches.length > 1 || ampliada || t.clientX < 24 || t.clientX > window.innerWidth - 24) desde = null;
+  });
+  oir("touchend", function (e) { if (!e.touches.length) acabar(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+  oir("touchcancel", function () { desde = null; });
+  oir("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    empezar(e, e.clientX, e.clientY);
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) desde = null;
+  });
+  oir("pointerup", function (e) { if (e.pointerType === "mouse") acabar(e.clientX, e.clientY); });
+  /* El panel táctil no avisa de que se levantan los dedos: sigue mandando impulsos, cada vez
+     más débiles. El gesto siguiente empieza cuando callan o cuando, ya en bajada, vuelven a
+     crecer. */
+  let suma = 0, antes = 0, pico = 0, valle = 0, dado = false;
+  oir("wheel", function (e) {
+    if (ajeno(e) || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();                                     // si no, el navegador vuelve a la página anterior
+    e.stopPropagation();
+    const d = e.deltaX * (e.deltaMode ? 20 : 1), fuerza = Math.abs(d);
+    if (e.timeStamp - antes > 150 || dado && valle < pico / 2 && fuerza > 2 * valle + 10) { suma = pico = 0; dado = false; }
+    antes = e.timeStamp;
+    pico = Math.max(pico, fuerza);
+    valle = fuerza === pico ? fuerza : Math.min(valle, fuerza);
+    suma += d;
+    if (!dado && Math.abs(suma) >= 40) { dado = true; mover(suma > 0 ? 1 : -1); }
+  }, true);
 
   /* ── Nacimientos con la página abierta ── Quien mira la última pieza pasa a la
      nueva; quien recorre las anteriores no se mueve. */
@@ -812,24 +873,25 @@ function UMBRAL(obra) {
     } };
   })();
 
-  /* El muro frontal: un marco blanco que acompaña a la mirada (Show Front Wall). */
+  /* El muro frontal: un marco que acompaña a la mirada (Show Front Wall). Es blanco, 255;
+     lo demás lo pone la luz. */
   const marco = (function () {
     const ABIERTO = 100, FUERA = 600, GRUESO = 15, LEJOS = 93, g = new THREE.Group();
     const cuadrado = function (forma, m) { forma.moveTo(-m, -m); forma.lineTo(m, -m); forma.lineTo(m, m); forma.lineTo(-m, m); forma.lineTo(-m, -m); return forma; };
     const forma = cuadrado(new THREE.Shape(), FUERA / 2);
     forma.holes.push(cuadrado(new THREE.Path(), ABIERTO / 2));
-    const poner = function (geo, tono, aspereza, x, y, z, orden, jamba) {
+    const poner = function (geo, aspereza, x, y, z, orden, jamba) {
       const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(Object.assign(
-        { color: lineal(tono), roughness: aspereza, metalness: 0, dithering: true },
+        { color: 0xffffff, roughness: aspereza, metalness: 0, dithering: true },
         jamba ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 } : {})));
       m.position.set(x, y, z); m.renderOrder = orden; m.frustumCulled = false;
       g.add(m);
     };
     poner(new THREE.ExtrudeGeometry(forma, { depth: GRUESO, bevelEnabled: false, steps: 1, curveSegments: 1 }).translate(0, 0, -GRUESO),
-      "#ece9e4", 0.92, 0, 0, -LEJOS, 100000, false);
+      0.92, 0, 0, -LEJOS, 100000, false);
     const m = ABIERTO / 2 + GRUESO / 2, z = -LEJOS - GRUESO / 2;
     [[-m, 0], [m, 0], [0, m], [0, -m]].forEach(function (p) {
-      poner(new THREE.BoxGeometry(p[0] ? GRUESO : ABIERTO, p[0] ? ABIERTO : GRUESO, GRUESO), "#dedad4", 0.95, p[0], p[1], z, 100001, true);
+      poner(new THREE.BoxGeometry(p[0] ? GRUESO : ABIERTO, p[0] ? ABIERTO : GRUESO, GRUESO), 0.95, p[0], p[1], z, 100001, true);
     });
     const luz = new THREE.DirectionalLight(0xffffff, 0.65);
     luz.position.set(-LEJOS * 0.8, LEJOS * 1.2, -LEJOS * 0.2);
@@ -863,17 +925,20 @@ function UMBRAL(obra) {
     $("lectura").value = escena.lectura;
     Array.from($("permutaciones").options).forEach(function (o) { o.selected = elegidos.some(function (g) { return clave(g.perm) === o.value; }); });
   }
+  /* El fondo no lo ilumina nadie. El valor que da la curva se toma como luz, no como color,
+     y por eso se ve más oscuro: donde la carta dice 86, 59, 36 la pantalla muestra 24, 11, 4.
+     Es parte de la regla. Un fondo puesto a mano se ve como se elige. */
+  function comoSeVe(hex) { return "#" + lineal(hex).getHexString(); }
   function pintar() {
-    const fondo = aMano.fondo || hexa(escena.fondo);
-    mundo.background = lineal(fondo);
+    mundo.background = aMano.fondo ? new THREE.Color(aMano.fondo) : lineal(hexa(escena.fondo));
     cubo.material.color.copy(lineal(aMano.cubo || hexa(escena.cubo)));
     glifos.children.forEach(function (m) { m.material.color.copy(lineal(aMano.glifos[clave(m.userData.perm)] || hexa(m.userData.color))); });
-    /* El fondo llega a la pantalla en sus valores lineales. De ese color, el que se
-       ve, sale la tinta de los textos y de la retícula: negra o blanca, la que se lea. */
-    const visto = "#" + mundo.background.getHexString(), c = lineal(visto);
+    /* Del fondo que se ve sale la tinta de los textos y de la retícula: negra o blanca, la
+       que se lea. */
+    const visto = aMano.fondo || comoSeVe(hexa(escena.fondo)), c = lineal(visto);
     const claro = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.18, raiz = document.documentElement.style;
     reticula.tintar(claro);
-    raiz.background = document.querySelector('meta[name="theme-color"]').content = marco.visible ? "#e8e7e4" : visto;
+    raiz.background = document.querySelector('meta[name="theme-color"]').content = marco.visible ? "#ececec" : visto;
     raiz.setProperty("--tinta", marco.visible || claro ? "0,0,0" : "255,255,255");
     listarColores();
   }
@@ -971,7 +1036,7 @@ function UMBRAL(obra) {
       borrar.addEventListener("click", function () { poner(null); pintar(); });
       caja.appendChild(d);
     };
-    fila("Background", aMano.fondo || hexa(escena.fondo), aMano.fondo, function (v) { aMano.fondo = v; });
+    fila("Background", aMano.fondo || comoSeVe(hexa(escena.fondo)), aMano.fondo, function (v) { aMano.fondo = v; });
     fila("Cube walls", aMano.cubo || hexa(escena.cubo), aMano.cubo, function (v) { aMano.cubo = v; });
     escena.glifos.slice().sort(function (a, b) { return a.rango - b.rango; }).forEach(function (g) {
       const k = clave(g.perm);
@@ -1032,7 +1097,7 @@ function UMBRAL(obra) {
     const L = OBRA.LECTURAS[escena.lectura], colores = {};
     escena.glifos.forEach(function (g) { const k = clave(g.perm); colores[k] = aMano.glifos[k] || hexa(g.color); });
     descargar(new Blob([JSON.stringify({
-      piece: origen && origen.piece, seed: origen && origen.seed,
+      piece: origen && origen.piece, seed: origen && origen.seed, rules: RELOJ.REGLAS,
       perms: escena.glifos.map(function (g) { return clave(g.perm); }), readings: escena.glifos.map(function (g) { return g.lectura + 1; }), mapping: { forma: L[0], color: L[1], x: L[2], y: L[3], z: L[4] },
       colors: colores, bg: aMano.fondo || hexa(escena.fondo), cube: aMano.cubo || hexa(escena.cubo),
       sum: escena.suma, globalShift: escena.desplazamiento,
@@ -1057,13 +1122,25 @@ function UMBRAL(obra) {
       const o = j.overrides || {};
       Object.keys(o.perms || {}).forEach(function (k) { if (todas.has(k) && valido(o.perms[k])) aMano.glifos[k] = valido(o.perms[k]); });
       aMano.fondo = valido(o.bg); aMano.cubo = valido(o.cube);
-      /* Lo guardado se abre como se guardó: un color que la regla ya no da se conserva. */
+      /* Lo guardado se abre como se guardó: un color que la regla ya no da se conserva. Los
+         archivos sin fecha de reglas oscurecían también el fondo puesto a mano. */
       const canon = OBRA.escena(elegidos, avance), propio = function (h, c) { return valido(h) && valido(h) !== hexa(c) ? valido(h) : null; };
       canon.glifos.forEach(function (g) { const k = clave(g.perm), c = propio((j.colors || {})[k], g.color); if (c) aMano.glifos[k] = c; });
-      aMano.fondo = aMano.fondo || propio(j.bg, canon.fondo); aMano.cubo = aMano.cubo || propio(j.cube, canon.cubo);
+      if (aMano.fondo && !j.rules) aMano.fondo = comoSeVe(aMano.fondo);
+      if (!aMano.fondo && propio(j.bg, canon.fondo)) aMano.fondo = comoSeVe(propio(j.bg, canon.fondo));
+      aMano.cubo = aMano.cubo || propio(j.cube, canon.cubo);
       componer();
     }).catch(function () { $("abrirJson").textContent = "Not a Thoughts file"; setTimeout(function () { $("abrirJson").textContent = "Load JSON"; }, 2500); });
   });
+
+  /* ── TOCAR ── Lo que empieza sobre el cubo lo gira; lo que empieza fuera cambia de pieza. */
+  const rayo = new THREE.Raycaster();
+  function fueraDelCubo(x, y) {
+    rayo.setFromCamera(new THREE.Vector2(2 * x / window.innerWidth - 1, 1 - 2 * y / window.innerHeight), camara);
+    const encima = rayo.intersectObject(cubo).length > 0;
+    mando.enableRotate = encima;
+    return !encima;
+  }
 
   /* ── ENTRAR ── */
   camara.position.set(0, 0, 50);
@@ -1071,7 +1148,7 @@ function UMBRAL(obra) {
   medir();
   mirar(new URLSearchParams(location.search).get("view") || "front");
   const umbral = UMBRAL({
-    titulo: OBRA.titulo, reloj: OBRA.reloj,
+    titulo: OBRA.titulo, reloj: OBRA.reloj, libre: fueraDelCubo,
     mostrar: function (p) { elegidos = OBRA.pieza(p.n); origen = { piece: p.n, seed: OBRA.reloj.semilla(p.n) }; avance = 0; soltar(); componer(); }
   });
   fotograma();

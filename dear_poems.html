@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dear: Poems</title>
-<meta name="description" content="Una arquitectura para los poemas">
+<meta name="description" content="An architecture for poems">
 <meta property="og:title" content="Dear: Poems">
-<meta property="og:description" content="Una arquitectura para los poemas">
+<meta property="og:description" content="An architecture for poems">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,20 +15,23 @@
 /* ── LA PANTALLA ── */
 :root { --tinta: 0,0,0; }
 * { box-sizing: border-box; }
-html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-#pantalla {
-  position: fixed; z-index: 260; right: 6px; bottom: 6px; padding: 10px; border: 0; background: transparent;
-  color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s; -webkit-tap-highlight-color: transparent;
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+#salida, #pantalla {
+  position: fixed; z-index: 260; right: 8px; bottom: 6px; height: 44px; padding: 0 10px; border: 0; background: transparent;
+  display: grid; place-items: center; color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s;
+  -webkit-tap-highlight-color: transparent;
 }
+#salida ~ #pantalla { right: 50px; }
+#salida svg { display: block; width: 20px; height: 1px; }
 #pantalla svg { display: block; width: 13px; height: 13px; }
 #punto {
   position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
   background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
-.quieto #punto, .sola #pantalla { display: none !important; }
+.quieto #punto, .sola #pantalla, .sola #salida { display: none !important; }
 .quieto, .quieto * { cursor: none !important; }
 @media (hover: none), (pointer: coarse) { #punto { display: none; } }
-@media (hover: hover) { #pantalla:hover { color: rgba(var(--tinta), .8); } }
+@media (hover: hover) { #salida:hover, #pantalla:hover { color: rgba(var(--tinta), .8); } }
 </style>
 <style data-modulo="umbral.css">
 /* ── EL UMBRAL ── lo que rodea a la obra y no es la obra ── */
@@ -64,7 +67,7 @@ body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
 <style data-modulo="lamina.css">
 /* ── LA LÁMINA ── el panel de la obra ── */
 body { background: #ffffff; }
-#app { position: fixed; inset: 0; display: grid; place-items: center; }
+#app { position: fixed; inset: 0; display: grid; place-items: center; user-select: none; -webkit-user-select: none; }
 #plan { display: block; width: 96%; height: 96%; }                 /* el cuadrado cabe siempre en lo que se ve */
 #panel {
   position: fixed; left: 10px; bottom: 50px; z-index: 250; display: none;
@@ -265,8 +268,12 @@ const RELOJ = (function () {
     return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
   }
 
+  /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
+     fecha: va en la leyenda de la lámina, junto a la semilla. */
+  const REGLAS = "DEC.24.2026";
+
   return {
-    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
     rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };
@@ -543,11 +550,20 @@ const LETRA = (function () {
 /* ══════════════════════════════════════════════════════════════════════
    LA PANTALLA
 
-   Pantalla completa y puntero: lo único que comparten las seis obras.
+   La salida, la pantalla completa y el puntero: lo único que comparten las seis obras.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   const d = document, raiz = d.documentElement;
+
+  /* ── La salida ── Una línea, abajo a la derecha: lleva a la portada de la serie. Dentro
+     de otra página no se ofrece: la portada se abriría en el marco. */
+  if (window.top === window.self) {
+    const a = d.createElement("a");
+    a.id = "salida"; a.href = "index.html"; a.setAttribute("aria-label", "Dear: Architectures");
+    a.innerHTML = '<svg viewBox="0 0 20 1" fill="currentColor"><path d="M0 0h20v1H0z"/></svg>';
+    d.body.appendChild(a);
+  }
 
   /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
      iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
@@ -567,7 +583,7 @@ const LETRA = (function () {
   }
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y el puntero desaparece; en White y en Time, también el botón. Donde la
+     ventana, y el puntero desaparece; en White y en Time, también los botones. Donde la
      obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;
@@ -594,8 +610,8 @@ const LETRA = (function () {
 /* ══════════════════════════════════════════════════════════════════════
    EL UMBRAL
 
-   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, el
-   título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
+   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, deslizar,
+   el título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
    adelante, nada.
    ══════════════════════════════════════════════════════════════════════ */
 function UMBRAL(obra) {
@@ -643,6 +659,51 @@ function UMBRAL(obra) {
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
     mover(e.key === "ArrowRight" ? 1 : -1);
   });
+
+  /* ── Deslizar ── Hacia la izquierda, la pieza siguiente; hacia la derecha, la anterior.
+     Con un dedo, arrastrando con el ratón o con dos dedos en el panel táctil. Un gesto, una
+     pieza. No cuenta el que empieza en un botón o en el panel, ni el que empieza en el borde
+     de la pantalla, que es del teléfono. `libre` dice si la obra deja ese lugar: en Thoughts,
+     el cubo se toca para girarlo. */
+  const libre = obra.libre || function () { return true; };
+  const ajeno = function (e) { return !!(e.target.closest && e.target.closest("button, a, select, input, #panel")); };
+  let desde = null;
+  function empezar(e, x, y) { desde = !ajeno(e) && libre(x, y) ? { x: x, y: y } : null; }
+  function acabar(x, y) {
+    const a = desde;
+    desde = null;
+    if (a && Math.abs(x - a.x) >= 40 && Math.abs(x - a.x) > 1.5 * Math.abs(y - a.y)) mover(x < a.x ? 1 : -1);
+  }
+  const oir = function (tipo, f, activo) { window.addEventListener(tipo, f, { capture: true, passive: !activo }); };
+  oir("touchstart", function (e) {
+    const t = e.touches[0], ampliada = window.visualViewport && window.visualViewport.scale > 1.01;
+    if (e.touches.length === 1) empezar(e, t.clientX, t.clientY);
+    if (e.touches.length > 1 || ampliada || t.clientX < 24 || t.clientX > window.innerWidth - 24) desde = null;
+  });
+  oir("touchend", function (e) { if (!e.touches.length) acabar(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+  oir("touchcancel", function () { desde = null; });
+  oir("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    empezar(e, e.clientX, e.clientY);
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) desde = null;
+  });
+  oir("pointerup", function (e) { if (e.pointerType === "mouse") acabar(e.clientX, e.clientY); });
+  /* El panel táctil no avisa de que se levantan los dedos: sigue mandando impulsos, cada vez
+     más débiles. El gesto siguiente empieza cuando callan o cuando, ya en bajada, vuelven a
+     crecer. */
+  let suma = 0, antes = 0, pico = 0, valle = 0, dado = false;
+  oir("wheel", function (e) {
+    if (ajeno(e) || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();                                     // si no, el navegador vuelve a la página anterior
+    e.stopPropagation();
+    const d = e.deltaX * (e.deltaMode ? 20 : 1), fuerza = Math.abs(d);
+    if (e.timeStamp - antes > 150 || dado && valle < pico / 2 && fuerza > 2 * valle + 10) { suma = pico = 0; dado = false; }
+    antes = e.timeStamp;
+    pico = Math.max(pico, fuerza);
+    valle = fuerza === pico ? fuerza : Math.min(valle, fuerza);
+    suma += d;
+    if (!dado && Math.abs(suma) >= 40) { dado = true; mover(suma > 0 ? 1 : -1); }
+  }, true);
 
   /* ── Nacimientos con la página abierta ── Quien mira la última pieza pasa a la
      nueva; quien recorre las anteriores no se mueve. */
@@ -740,7 +801,8 @@ function LAMINA(obra) {
       img.src = url;
     });
   }
-  /* El título de la lámina: la obra y la semilla con que se regenera la pieza. */
+  /* El título de la lámina: la obra, la semilla con que se regenera la pieza y la fecha de
+     las reglas. */
   function leyenda(svg, texto, x, y, cuerpo, ancla) {
     const t = document.createElementNS(SVG, "text");
     t.setAttribute("x", x); t.setAttribute("y", y);
@@ -847,27 +909,68 @@ const OBRA = (function () {
     return { n: n, semilla: reloj.semilla(n), suma: PERM[suma], recintos: R, puertas: puertas(R) };
   }
 
+  /* ── EL POEMA ── Cinco renglones: cuatro palabras y un renglón vacío. Las cuatro
+     primeras cifras eligen una palabra de cada vocabulario; la quinta, el renglón
+     que queda vacío; el rango, el orden. Una permutación, un poema: hay 120. */
+  const VOCABULARIOS = [
+    ["SKIN", "THROAT", "TONGUE", "FINGER", "LUNG"],         // cuerpo
+    ["BATH", "KITCHEN", "LIVING", "BEDROOM", "DINING"],     // cuarto
+    ["CHALK", "GLASS", "BONE", "STONE", "GOLD"],            // materia
+    ["FOLD", "MARK", "TRACE", "BLANK", "SILENCE"]           // huella
+  ];
+  const ORDENES = RELOJ.P120.filter(function (p) { return p[4] === 5; }).map(function (p) { return p.slice(0, 4); });   // los 24 de cuatro
+  function poema(p) {
+    const palabras = ORDENES[rango(p) % 24].map(function (v) { return VOCABULARIOS[v - 1][p[v - 1] - 1]; });
+    palabras.splice(p[4] - 1, 0, "");
+    return palabras;
+  }
+
+  /* ── LAS MEDIDAS ── El lado de la retícula son 125 partes, 5 × 5 × 5; el de una celda, 25.
+     El muro mide 1. La letra y el renglón son los mayores, en partes enteras, con los que
+     cualquier poema cabe en un recinto de una celda y queda, hasta cada muro, el grosor de
+     otro: 3 y 4. */
+  const PARTE = 1 / 25, MURO = PARTE;                       // en celdas
+  const DENTRO = 1 - 3 * MURO;                              // una celda, menos medio muro y un muro a cada lado
+  const PALABRA = Math.max.apply(null, [].concat.apply([], VOCABULARIOS).map(LETRA.ancho));   // la más larga
+  const CUERPO = Math.floor(DENTRO / PALABRA / PARTE) * PARTE;
+  const RENGLON = Math.floor((DENTRO - LETRA.altura * CUERPO) / 4 / PARTE) * PARTE;
+  /* Lo que ocupa un poema: a lo ancho, su palabra más larga; a lo alto, del primer renglón
+     escrito al último. */
+  function ocupa(p) {
+    const t = poema(p), escritos = t.filter(Boolean), renglones = 4 - (t[0] && t[4] ? 0 : 1);
+    return [CUERPO * Math.max.apply(null, escritos.map(LETRA.ancho)), RENGLON * renglones + LETRA.altura * CUERPO];
+  }
+
   /* ── LAS PUERTAS ── Una por cada par de recintos que comparten muro, donde cae la suma
      de los dos. Una a la calle por cada grupo de recintos comunicados, en el punto de su
      fachada más próximo a la suma del grupo: ningún recinto queda sin salida. Un patio
-     cerrado no es calle. Entre una puerta y la esquina cabe siempre un muro. */
+     cerrado no es calle.
+     Por una puerta pasan los poemas de los recintos que comunica, enteros, sin girar y sin
+     tocar: mide lo que el mayor de ellos, a lo ancho o a lo alto según el muro, y un muro a
+     cada lado. Entre la puerta y la esquina cabe otro, también en una pared de una celda. */
   const PASOS = new Map(PERM.map(function (p, k) { return [rango(p), k]; }));
   function lugar(recintos) {                                // el punto de la suma, en celdas de la retícula
     const P = PUNTO[sumar(recintos.map(function (r) { return PASOS.get(rango(r.perm)); }))] || [0, 0];
     return P.map(function (c) { return 5 * (c + 0.5) / LADO; });
   }
-  const PARTE = 1 / 25, MURO = PARTE, PUERTA = 10 * PARTE, ESQUINA = MURO / 2 + MURO + PUERTA / 2;   // en celdas
+  function ancho(recintos, vertical) {
+    return Math.max.apply(null, recintos.map(function (r) { return ocupa(r.perm)[vertical ? 1 : 0]; })) + 2 * MURO;
+  }
+  function esquina(a) { return MURO / 2 + MURO + a / 2; }   // lo más cerca de la esquina que llega el centro de una puerta de ancho a
   function puertas(R) {
     const P = [], grupo = R.map(function (_, i) { return i; });
     const raiz = function (i) { return grupo[i] === i ? i : raiz(grupo[i]); };
-    const entre = function (c, a, b) { return a + ESQUINA + c / 5 * (b - a - 2 * ESQUINA); };
+    const interior = function (a, b, vertical, muro, desde, hasta) {
+      const A = ancho([a, b], vertical), E = esquina(A);
+      return { vertical: vertical, muro: muro, ancho: A, centro: desde + E + lugar([a, b])[vertical ? 1 : 0] / 5 * (hasta - desde - 2 * E) };
+    };
     R.forEach(function (a, i) {
       R.forEach(function (b, j) {
         if (j <= i) return;
         const x0 = Math.max(a.x, b.x), x1 = Math.min(a.x + a.w, b.x + b.w);
         const y0 = Math.max(a.y, b.y), y1 = Math.min(a.y + a.h, b.y + b.h);
-        if (x0 === x1 && y1 > y0) P.push({ vertical: true, muro: x0, centro: entre(lugar([a, b])[1], y0, y1) });
-        else if (y0 === y1 && x1 > x0) P.push({ vertical: false, muro: y0, centro: entre(lugar([a, b])[0], x0, x1) });
+        if (x0 === x1 && y1 > y0) P.push(interior(a, b, true, x0, y0, y1));
+        else if (y0 === y1 && x1 > x0) P.push(interior(a, b, false, y0, x0, x1));
         else return;
         grupo[raiz(i)] = raiz(j);
       });
@@ -890,16 +993,17 @@ const OBRA = (function () {
       miembros.forEach(function (r) {
         [[false, r.y, r.y - 1], [false, r.y + r.h, r.y + r.h], [true, r.x, r.x - 1], [true, r.x + r.w, r.x + r.w]].forEach(function (lado) {
           const vertical = lado[0], desde = vertical ? r.y : r.x, hasta = vertical ? r.y + r.h : r.x + r.w;
+          const A = ancho(miembros, vertical), E = esquina(A);
           let inicio = null;
           for (let c = desde; c <= hasta; c++) {
             const vacio = c < hasta && (vertical ? libre(lado[2], c) : libre(c, lado[2]));
             if (vacio && inicio === null) inicio = c;
             if (!vacio && inicio !== null) {
-              const centro = Math.max(inicio + ESQUINA, Math.min(c - ESQUINA, S[vertical ? 1 : 0]));
-              /* En unidades de 1/11.300 de celda todo son enteros: dos muros a la misma distancia empatan
-                 de verdad, y vale el primero. */
-              const a = Math.round(11300 * (S[vertical ? 0 : 1] - lado[1])), b = Math.round(11300 * (S[vertical ? 1 : 0] - centro)), lejos = a * a + b * b;
-              if (!mejor || lejos < mejor.lejos) mejor = { lejos: lejos, vertical: vertical, muro: lado[1], centro: centro };
+              const centro = Math.max(inicio + E, Math.min(c - E, S[vertical ? 1 : 0]));
+              /* En unidades de 1/5.650.000 de celda todo son enteros: dos muros a la misma distancia
+                 empatan de verdad, y vale el primero. */
+              const a = Math.round(5650000 * (S[vertical ? 0 : 1] - lado[1])), b = Math.round(5650000 * (S[vertical ? 1 : 0] - centro)), lejos = a * a + b * b;
+              if (!mejor || lejos < mejor.lejos) mejor = { lejos: lejos, vertical: vertical, muro: lado[1], ancho: A, centro: centro };
               inicio = null;
             }
           }
@@ -909,31 +1013,6 @@ const OBRA = (function () {
     });
     return P;
   }
-
-  /* ── EL POEMA ── Cinco renglones: cuatro palabras y un renglón vacío. Las cuatro
-     primeras cifras eligen una palabra de cada vocabulario; la quinta, el renglón
-     que queda vacío; el rango, el orden. Una permutación, un poema: hay 120. */
-  const VOCABULARIOS = [
-    ["SKIN", "THROAT", "TONGUE", "FINGER", "LUNG"],         // cuerpo
-    ["BATH", "KITCHEN", "LIVING", "BEDROOM", "DINING"],     // cuarto
-    ["CHALK", "GLASS", "BONE", "STONE", "GOLD"],            // materia
-    ["FOLD", "MARK", "TRACE", "BLANK", "SILENCE"]           // huella
-  ];
-  const ORDENES = RELOJ.P120.filter(function (p) { return p[4] === 5; }).map(function (p) { return p.slice(0, 4); });   // los 24 de cuatro
-  function poema(p) {
-    const palabras = ORDENES[rango(p) % 24].map(function (v) { return VOCABULARIOS[v - 1][p[v - 1] - 1]; });
-    palabras.splice(p[4] - 1, 0, "");
-    return palabras;
-  }
-
-  /* ── LAS MEDIDAS ── El lado de la retícula son 125 partes, 5 × 5 × 5; el de una celda, 25.
-     El muro mide 1. La letra y el renglón son los mayores, en partes enteras, con los que
-     cualquier poema cabe en un recinto de una celda y queda, hasta cada muro, el grosor de
-     otro: 3 y 4. */
-  const DENTRO = 1 - 3 * MURO;                              // una celda, menos medio muro y un muro a cada lado
-  const PALABRA = Math.max.apply(null, [].concat.apply([], VOCABULARIOS).map(LETRA.ancho));   // la más larga
-  const CUERPO = Math.floor(DENTRO / PALABRA / PARTE) * PARTE;
-  const RENGLON = Math.floor((DENTRO - LETRA.altura * CUERPO) / 4 / PARTE) * PARTE;
 
   /* ── EL DIBUJO ── La planta con la esquina en (ox, oy) y celdas de lado c. */
   function dibujar(svg, p, ox, oy, c) {
@@ -946,8 +1025,9 @@ const OBRA = (function () {
     p.recintos.forEach(function (r) {
       rect(ox + r.x * c, oy + r.y * c, r.w * c, r.h * c, { fill: "none", stroke: "#000000", "stroke-width": MURO * c });
     });
-    const grueso = MURO * 2 * c, hueco = PUERTA * c;        // el blanco tapa el muro entero, también su borde suavizado
+    const grueso = MURO * 2 * c;                            // el blanco tapa el muro entero, también su borde suavizado
     p.puertas.forEach(function (d) {
+      const hueco = d.ancho * c;
       if (d.vertical) rect(ox + d.muro * c - grueso / 2, oy + d.centro * c - hueco / 2, grueso, hueco, { fill: "#ffffff" });
       else rect(ox + d.centro * c - hueco / 2, oy + d.muro * c - grueso / 2, hueco, grueso, { fill: "#ffffff" });
     });
@@ -977,7 +1057,7 @@ const OBRA = (function () {
       OBRA.dibujar(g, actual, 200, 200, 240);
       svg.appendChild(g);
       if (!conLeyenda) return;
-      lamina.leyenda(svg, "DEAR: POEMS — " + actual.semilla, 2770, 3947, 35, "end");
+      lamina.leyenda(svg, "DEAR: POEMS — " + actual.semilla + " — RULES " + RELOJ.REGLAS, 2770, 3947, 35, "end");
       lamina.leyenda(svg, actual.recintos.map(function (r) { return "(" + r.perm.join(",") + ")"; }).join("  "), 2770, 4000, 35, "end");
     }
   });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,7 +63,7 @@
       color: rgba(0,0,0,0.38);
     }
 
-    /* ── Calendario: el horario de las piezas que vienen ──
+    /* ── Calendario: cuándo nacen las piezas que vienen ──
        La obra no muestra el futuro; el calendario sí: arqueología
        en las obras, previsión solo aquí. */
     #calendar {
@@ -135,7 +135,7 @@
   </nav>
 
   <section id="calendar">
-    <div class="cal-head">pr&oacute;ximas piezas</div>
+    <div class="cal-head">next pieces</div>
     <div id="calBody"></div>
   </section>
 
@@ -314,8 +314,12 @@ const RELOJ = (function () {
     return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
   }
 
+  /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
+     fecha: va en la leyenda de la lámina, junto a la semilla. */
+  const REGLAS = "DEC.24.2026";
+
   return {
-    REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
     rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
   };
@@ -330,7 +334,7 @@ const RELOJ = (function () {
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
-  const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DIA = 86400;
   function dia(f) { return f.dia + " " + MES[f.mes - 1]; }
   function intervalo(a, b) {
@@ -353,7 +357,7 @@ const RELOJ = (function () {
     return grupos;
   }
   /* Las cuatro se acaban: tras el nombre, el número de su última pieza, la vacía. */
-  const OBRAS = [["Poems", 539], ["Words", 639], ["Letters", 872], ["Thoughts", 1128]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
+  const OBRAS = [["Poems", 539], ["Words", 649], ["Letters", 872], ["Thoughts", 1128]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
   function mostrar() {
     const ahora = Math.max(0, RELOJ.segundos(Date.now())), filas = [];
     OBRAS.forEach(function (o) {
@@ -364,8 +368,8 @@ const RELOJ = (function () {
       const fecha = function (s) { return RELOJ.fecha(RELOJ.ORIGEN + s * 1000); };
       return '<div class="cal-row"><span class="obra">' + f.obra.toUpperCase() + '</span><span class="when">' +
         intervalo(fecha(f.g[0]), fecha(f.g[f.g.length - 1])) + ' &nbsp;<span class="n">' +
-        (f.g.length === 1 ? "1 pieza" : f.g.length + " piezas") + "</span></span></div>";
-    }).join("") || '<div class="cal-empty">— temporada en reposo —</div>';
+        (f.g.length === 1 ? "1 piece" : f.g.length + " pieces") + "</span></span></div>";
+    }).join("") || '<div class="cal-empty">—</div>';
   }
   mostrar();
   setInterval(mostrar, 60000);

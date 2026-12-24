@@ -77,7 +77,8 @@ function LAMINA(obra) {
       img.src = url;
     });
   }
-  /* El título de la lámina: la obra y la semilla con que se regenera la pieza. */
+  /* El título de la lámina: la obra, la semilla con que se regenera la pieza y la fecha de
+     las reglas. */
   function leyenda(svg, texto, x, y, cuerpo, ancla) {
     const t = document.createElementNS(SVG, "text");
     t.setAttribute("x", x); t.setAttribute("y", y);
