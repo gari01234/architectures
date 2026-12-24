@@ -757,15 +757,17 @@ function LAMINA(obra) {
 
    Letra es a palabra lo que columna es a muro: la unidad mínima del lenguaje
    sobre la unidad mínima del soporte. El alfabeto no se gasta: cada pieza
-   dispone otra vez de las veintiséis.
+   dispone otra vez de las veintiséis. La obra se acaba cuando cada letra ha pasado
+   por cada lugar: son 1.056 piezas.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
-  const reloj = RELOJ.obra("Dear: Letters"), resto = CURVA.resto;
+  const reloj = RELOJ.obra("Dear: Letters", 1056), resto = CURVA.resto;
 
   /* ── LAS COLUMNAS ── En los 36 cruces de la retícula de 5 × 5. Su diámetro es el
-     grosor del muro de Words: el muro, reducido a sus extremos. */
-  const LADO = 1200, X0 = 200, X1 = X0 + LADO, RADIO = LADO * 0.027 / 2;
+     grosor del muro de Words: el muro, reducido a sus extremos. El lado de la retícula
+     son 125 partes, 5 × 5 × 5: la columna mide 3 y la letra, 5. */
+  const LADO = 1200, PARTE = LADO / 125, X0 = 200, X1 = X0 + LADO, RADIO = 3 * PARTE / 2;
   const COLUMNAS = [];
   for (let f = 0; f <= 5; f++) for (let c = 0; c <= 5; c++) COLUMNAS.push({ x: X0 + c * LADO / 5, y: X0 + f * LADO / 5 });
 
@@ -773,7 +775,7 @@ const OBRA = (function () {
      Uno es el cero. Quedan 624: 24 para cada letra. El plano es la retícula, y cada
      punto, una letra en su lugar: de izquierda a derecha, A, B, C… Z, A, B, C… */
   const PLANO = 643, curva = CURVA(reloj.genoma, PLANO), VUELTA = curva.vueltas()[0];
-  const CUERPO = LADO * 0.045, AIRE = CUERPO / 4;
+  const CUERPO = 5 * PARTE, AIRE = CUERPO / 4;
   const orden = new Map(curva.puntos.map(function (P, i) { return [curva.clave(P), i]; }));
   function lugar(c) { return X0 + (c + 0.5) / PLANO * LADO; }
   function letra(P, vuelta) {
@@ -794,6 +796,7 @@ const OBRA = (function () {
      letra no vuelve a un lugar hasta que ha pasado por todos, y son 26 vueltas. Los pasos
      se cuentan módulo 625, y en esa cuenta 26 elevado a v es 1 + 25 · v. */
   function viene(k) {
+    if (k === 26 * 625) return undefined;                   // cada letra ha pasado por cada lugar
     const v = Math.floor(k / 625), i = resto(k, 625) * resto(1 + 25 * v, 625) % 625;
     if (!i) return null;                                    // el cero no está en el plano
     const c = letra(VUELTA[i - 1], v);

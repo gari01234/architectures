@@ -342,7 +342,7 @@ const RELOJ = (function () {
     return grupos;
   }
   /* Words y Thoughts se acaban: tras el nombre, el número de su última pieza. */
-  const OBRAS = [["Poems"], ["Words", 640], ["Letters"], ["Thoughts", 1153]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
+  const OBRAS = [["Poems"], ["Words", 639], ["Letters", 1056], ["Thoughts", 1153]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
   function mostrar() {
     const ahora = Math.max(0, RELOJ.segundos(Date.now())), filas = [];
     OBRAS.forEach(function (o) {

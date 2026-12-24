@@ -755,11 +755,11 @@ function LAMINA(obra) {
    con su significado y sin relación con las demás.
 
    La obra nace con el diccionario entero y ninguna palabra aparece dos veces.
-   Cuando se acaban, la obra termina: son 640 piezas.
+   Cuando se acaban, la obra termina: son 639 piezas.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
-  const reloj = RELOJ.obra("Dear: Words", 640);
+  const reloj = RELOJ.obra("Dear: Words", 639);
 
   /* ── EL DICCIONARIO ── 7.975 palabras de una lista de frecuencia del inglés
      (Google Trillion Word Corpus). Quedan fuera los nombres propios, las siglas,
@@ -781,9 +781,10 @@ const OBRA = (function () {
   /* ── LA CURVA ── En el plano de 8.039, la curva de Words tiene 7.975 puntos, además
      del cero: uno por palabra. El recorrido los visita todos, una vez cada uno, en dos
      vueltas. La palabra k está en el punto k. El plano es el recinto, dentro de un
-     margen: la palabra entera cabe siempre entre los muros. */
-  const LADO = 1200, X0 = 200, X1 = X0 + LADO, MURO = LADO * 0.027, HUECO = LADO * 0.10;
-  const CUERPO = LADO * 0.045, MARGEN = LADO * 0.06, AIRE = CUERPO / 4;
+     margen: la palabra entera cabe siempre entre los muros.
+     El lado del recinto son 125 partes, 5 × 5 × 5: el muro mide 3 y la letra, 5. */
+  const LADO = 1200, PARTE = LADO / 125, X0 = 200, X1 = X0 + LADO, MURO = 3 * PARTE, HUECO = LADO * 0.10;
+  const CUERPO = 5 * PARTE, MARGEN = LADO * 0.06, AIRE = CUERPO / 4;
   const PLANO = 8039, curva = CURVA(reloj.genoma, PLANO), PUNTOS = [].concat.apply([], curva.vueltas()).filter(Boolean);
   /* El centro de una caja de ancho `caja` que la coordenada c lleva de `desde` a `hasta`. */
   function lugar(c, caja, desde, hasta) { return desde + caja / 2 + (c + 0.5) / PLANO * (hasta - desde - caja); }
@@ -810,7 +811,8 @@ const OBRA = (function () {
      suma de todas las que han salido hasta una pieza se abre un vano: en el muro más
      cercano de los que siguen cerrados. Ese vano sigue abierto en la pieza siguiente.
      La suma de las 7.975 es cero, y el cero no está en ningún muro: el primer recinto
-     solo tiene el vano que deja al segundo, y el último, solo el que recibe. */
+     solo tiene el vano que deja al segundo, y el último, solo el que recibe. La suma
+     también da cero en la pieza 454: entre ella y la siguiente no hay paso. */
   const VANOS = [{ suma: null, muro: -1 }];                 // el vano que deja cada pieza; antes de la primera, ninguno
   function vano(n) {
     for (let k = VANOS.length; k <= n; k++) {

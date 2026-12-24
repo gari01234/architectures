@@ -32,7 +32,7 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 </style>
 <style>
 @font-face { font-family: "Dear Cifra"; src: url(data:font/woff2;base64,d09GMgABAAAAAAOYAA8AAAAABjQAAANAAAO1wwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmA/U1RBVDYANBEICoM8gwoBNgIkAxgLDgAEIAWCfAcgG+8EIK4KbGPSWMM4GOvQuLKRpcqz8PybPsVDsR/t7Z5qUkw9ukXzehoKjUZST6YhM4TE0fh/rf3efnEBv8Xc7rsluna3UvFQGEJhujUSK2r9am173yRk1fSh/IdiBqRK6USm401UesQIjlsjWCV2+vtTOdng0TkFQh6QsQFfpibd1vOKVbBCmz5GrAErOFfdFIN4CSuYNHYrbAUCtYAUQpkQqNbBAK1c3TcGLKVQFIBAtYkIVMvvZEcjpBcMp5ZjATDYMe9LUxTnUEZ2Y4ANx1tij5KQiWC4e/x0HsAb05SXEv9jrziSQEB8zhfAUBQhVEq0QhiJcu6oK4Zw/PSyD3VAUomQoQcIkChBK6qAkmYoULoNzGqkmgZH8V1AHfK3NyCUg1qUYwB4AygFhJBClBvb9PysvZO0GvpYTR3iTb7+oxu/14/o/nyg5sb/TvYcp23Xe2/U6sY/Xc5o+od3XW89eU9sj0erZ3shklG7TytUvf59fvOG4NiqZ7MVt4wTLHFnI+b84E09P+/Jnu/3Bvv5TL+XnjzwSKv+8e95E/esnXOP/xaQDbrw44Z9rNKk6fCNZdV2uxrLQ72zpabeP3MITdqm0FFEx+DfKhdRM1xSgkcnSxtqZnDpSOVkYUttkeWzoar8xhKzYdc9iKsma8uzujuIGXlZteWoOTBk1O9jxrzDzeUauy7iTpB2U1t30G85h3On9kIn/u0s10JtnWZu07qPt2UuUZnOmArb7TntGNva2+wl9jbjCG/1nHhr00JWU+mUvr3GPg2AyxBKHq7rt1qr9woX/qWE+gW/bnAXAPiz7fFAazGY0/IJ5RIEP9VJbiVjNFyB4Hl5fBPvbMmlZJmj1sxlDeNYbk6xC/hUYQeqKGUDtwEVQqtbIdV7xdeb6d2AQG0ApqN4y/Q4odIqKCQtws3JJcakRNEDJmMiRm57BEXTMCRCtx6kVQmaxY+1S4aIKNByuMTEhETVwDAntwktbgVhVZAf5hawhizcRsQL1m7UPhkrPE8LIeGXL83VhrQswqSVm0PEshEkpzhfshjZaqNWG4OQGAVClLY+xMd+cMIGdegzidT8M91ilvm4rRqx6+UFVCKU4qbpAAA=) format("woff2"); }
-:root { --tinta: 236,233,228; --k: 1; }
+:root { --tinta: 255,255,255; --k: 1; }
 html, body { background: #000000; cursor: none; }
 body { display: grid; place-items: center; }
 #reloj {
@@ -280,6 +280,9 @@ const RELOJ = (function () {
 
    No hay pausas: un número lento está quieto por lentitud. El estado se calcula
    del instante, contado desde el origen; nadie lo pone en marcha al entrar.
+
+   El blanco es el de White, 255: luz de la pantalla, no el color de un pigmento. White
+   recorre los valores intermedios; aquí solo están los dos extremos, 255 y 0.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";

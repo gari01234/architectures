@@ -89,9 +89,6 @@ body { background: #ffffff; }
 #panel dt { color: rgba(0,0,0,.45); }
 #panel dd { margin: 0; color: rgba(0,0,0,.68); overflow-wrap: anywhere; }
 </style>
-<style>
-#plan { width: min(96%, calc(100% - 36px)); height: min(96%, calc(100% - 36px)); }
-</style>
 </head>
 <body>
 <main id="app"><svg id="plan" viewBox="0 0 1600 1600" role="img" aria-label="A plan with a poem in each room"></svg></main>
@@ -893,9 +890,10 @@ const OBRA = (function () {
     return palabras;
   }
 
-  /* ── EL DIBUJO ── La planta con la esquina en (ox, oy) y celdas de lado c. */
+  /* ── EL DIBUJO ── La planta con la esquina en (ox, oy) y celdas de lado c. El lado de la
+     retícula son 125 partes, 5 × 5 × 5; el de una celda, 25; el muro mide 1. */
   function dibujar(svg, p, ox, oy, c) {
-    const MURO = Math.max(6, c * 0.045);
+    const MURO = c / 25;
     function rect(x, y, w, h, at) {
       const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", w); r.setAttribute("height", h);
@@ -929,9 +927,13 @@ const OBRA = (function () {
   const lamina = LAMINA({
     titulo: OBRA.titulo,
     numero: function () { return actual.n; },
-    lamina: function (svg, conLeyenda) {                    // la planta, al 80 % del ancho de la hoja
-      const lado = 2970 * 0.80;
-      OBRA.dibujar(svg, actual, (2970 - lado) / 2, conLeyenda ? 630 : (4200 - lado) / 2, lado / 5);
+    lamina: function (svg, conLeyenda) {                    // el campo, al 86 % del ancho de la hoja
+      const g = document.createElementNS(svg.namespaceURI, "svg"), lado = 2970 * 0.86;
+      g.setAttribute("viewBox", "0 0 1600 1600");
+      g.setAttribute("x", (2970 - lado) / 2); g.setAttribute("y", (4200 - lado) / 2);
+      g.setAttribute("width", lado); g.setAttribute("height", lado);
+      OBRA.dibujar(g, actual, 200, 200, 240);
+      svg.appendChild(g);
       if (!conLeyenda) return;
       lamina.leyenda(svg, "DEAR: POEMS — " + actual.semilla, 2770, 3947, 35, "end");
       lamina.leyenda(svg, actual.recintos.map(function (r) { return "(" + r.perm.join(",") + ")"; }).join("  "), 2770, 4000, 35, "end");
@@ -942,7 +944,7 @@ const OBRA = (function () {
     mostrar: function (p, siguiente) {
       actual = OBRA.pieza(p.n);
       plan.textContent = "";
-      OBRA.dibujar(plan, actual, 120, 120, 272);
+      OBRA.dibujar(plan, actual, 200, 200, 240);              // la retícula, donde la de Words y Letters
       lamina.datos([
         ["piece", p.n], ["opened", RELOJ.fecha(p.ms).texto], ["until", siguiente ? RELOJ.fecha(siguiente.ms).texto : "now"],
         ["seed", actual.semilla], ["rooms", actual.recintos.length], ["sum", actual.suma.join(",")]
