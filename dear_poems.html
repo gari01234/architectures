@@ -874,11 +874,11 @@ const OBRA = (function () {
   const CUERPO = Math.floor(DENTRO / PALABRA / PARTE) * PARTE;
   const RENGLON = Math.floor((DENTRO - LETRA.altura * CUERPO) / 4 / PARTE) * PARTE;
 
-  /* ── LAS PUERTAS ── Una por cada par de recintos que comparten muro, y una a la calle por
+  /* ── LAS PUERTAS ── Una por cada par de recintos que comparten muro, y una al exterior por
      cada grupo de recintos comunicados: ninguno queda sin salida. Un patio cerrado no es
-     calle. La puerta se abre donde cae la suma de los recintos que une: a la misma altura
-     del muro que la suma en la retícula. La de la calle, en el tramo de fachada donde queda
-     más cerca de la suma del grupo.
+     exterior. La puerta se abre donde cae la suma de los recintos que une: a la misma altura
+     del muro que la suma en la retícula. La que da al exterior, en el lado exterior más largo
+     del grupo; si hay varios igual de largos, en el que la deja más cerca de la suma.
      Los poemas pasan como se escriben, letra a letra: todas las puertas miden una letra y un
      muro a cada lado, 5 partes. Entre la puerta y la esquina cabe otro. */
   const PUERTA = CUERPO + 2 * MURO, ESQUINA = MURO / 2 + MURO + PUERTA / 2;   // lo más cerca de la esquina que llega el centro de una puerta
@@ -904,21 +904,21 @@ const OBRA = (function () {
         grupo[raiz(i)] = raiz(j);
       });
     });
-    /* La calle: las celdas vacías a las que se llega desde fuera de la retícula. */
-    const calle = new Set(), quedan = [[-1, -1]];
+    /* El exterior: las celdas vacías a las que se llega desde fuera de la retícula. */
+    const exterior = new Set(), quedan = [[-1, -1]];
     while (quedan.length) {
       const [x, y] = quedan.pop();
-      if (x < -1 || y < -1 || x > 5 || y > 5 || calle.has(x + "," + y)) continue;
+      if (x < -1 || y < -1 || x > 5 || y > 5 || exterior.has(x + "," + y)) continue;
       if (R.some(function (r) { return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; })) continue;
-      calle.add(x + "," + y);
+      exterior.add(x + "," + y);
       quedan.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
     }
-    const libre = function (x, y) { return calle.has(x + "," + y); };
+    const libre = function (x, y) { return exterior.has(x + "," + y); };
     const grupos = new Map();
     R.forEach(function (_, i) { const g = raiz(i); if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(R[i]); });
     grupos.forEach(function (miembros) {
       const S = lugar(miembros);
-      let mejor = null, cerca = Infinity;
+      let mejor = null, largo = 0, cerca = Infinity;
       miembros.forEach(function (r) {
         [[false, r.y, r.y - 1], [false, r.y + r.h, r.y + r.h], [true, r.x, r.x - 1], [true, r.x + r.w, r.x + r.w]].forEach(function (lado) {
           const vertical = lado[0], desde = vertical ? r.y : r.x, hasta = vertical ? r.y + r.h : r.x + r.w;
@@ -932,7 +932,7 @@ const OBRA = (function () {
                  vale la del recinto que entró antes; en el mismo, los muros del ancho van antes que los
                  del alto, como en la lectura. */
               const a = Math.round(5650 * (S[vertical ? 0 : 1] - d.muro)), b = Math.round(5650 * (S[vertical ? 1 : 0] - d.centro)), lejos = a * a + b * b;
-              if (lejos < cerca) { cerca = lejos; mejor = d; }
+              if (c - inicio > largo || c - inicio === largo && lejos < cerca) { largo = c - inicio; cerca = lejos; mejor = d; }
               inicio = null;
             }
           }

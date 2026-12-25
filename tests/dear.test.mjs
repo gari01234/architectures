@@ -111,7 +111,7 @@ test("la curva: ningún plano menor de lado primo da la vuelta que la obra neces
 test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.25.2026");
   const HUELLAS = {
-    "dear_poems.html": { "-55..-1": "9226e922135c2477333e3f3f889b271a", "1..27": "632b08a073d6fa427cb1b9fdff4dbb3b", "28..539": "1fbb817962083f1d7ac1ef6c56173004" },
+    "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
     "dear_words.html": { "1..47": "d6f6c0ee5560052dbf75f6f7f7740aff", "48..431": "3bdae767337d564650db71eb58a936e4" },
     "dear_letters.html": { "-72..-1": "5ce4852ba575ce55634b4592907abab1", "1..874": "4c1b461ae7a0bdb70e7f267dd93889de" },
     "dear_thoughts.html": { "-30..-1": "3a5a481fde31f98467507219e994e3a8", "1..2851": "8caf015c14c2ff32f6015e8edd388f7c" }
@@ -160,7 +160,7 @@ test("Poems: cada planta tiene los recintos que pide Φ, los coloca su propia su
   assert.equal(new Set(RELOJ.P120.map((p) => OBRA.poema(p).join("/"))).size, 120);
 });
 
-test("Poems: una puerta por muro compartido y otra a la calle por cada grupo de recintos, donde cae su suma", () => {
+test("Poems: una puerta por muro compartido y otra al exterior por cada grupo de recintos, en su lado más largo, donde cae la suma", () => {
   const { OBRA, RELOJ, CURVA } = obra("dear_poems.html"), curva = CURVA(OBRA.reloj.genoma, 113);
   const punto = new Map([null].concat(curva.puntos).map((P, i) => [RELOJ.P120[i].join(), P])), parte = 1 / 25;
   const E = 4 * parte;                                      // del eje de la esquina al centro de la puerta: medio muro, un muro y media puerta de 5
@@ -168,14 +168,14 @@ test("Poems: una puerta por muro compartido y otra a la calle por cada grupo de 
   for (const n of [...tramo(-55, -1), ...tramo(1, 538)]) {
     const { recintos: R, puertas: P } = OBRA.pieza(n), dentro = (x, y) => R.findIndex((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
     const sumar = (L) => L.reduce((s, r) => curva.sumar(s, punto.get(R[r].perm.join())), null) || [0, 0];
-    const fuera = new Set(), cola = [[-0.5, -0.5]];         // la calle
+    const fuera = new Set(), cola = [[-0.5, -0.5]];         // el exterior
     while (cola.length) {
       const [x, y] = cola.pop();
       if (x < -1 || y < -1 || x > 6 || y > 6 || fuera.has(x + "," + y) || dentro(x, y) >= 0) continue;
       fuera.add(x + "," + y);
       cola.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
     }
-    const une = R.map(() => new Set()), calle = [];
+    const une = R.map(() => new Set()), salidas = [];
     for (const d of P) {
       const lados = [-0.01, 0.01].map((e) => (d.vertical ? dentro(d.muro + e, d.centro) : dentro(d.centro, d.muro + e))).filter((r) => r >= 0);
       if (lados.length === 2) {
@@ -183,27 +183,27 @@ test("Poems: una puerta por muro compartido y otra a la calle por cada grupo de 
         une[a].add(b); une[b].add(a);
         const [i, j] = d.vertical ? [Math.max(A.y, B.y), Math.min(A.y + A.h, B.y + B.h)] : [Math.max(A.x, B.x), Math.min(A.x + A.w, B.x + B.w)];
         assert.ok(Math.abs(d.centro - cae(sumar(lados), d.vertical, i, j)) < 1e-9);
-      } else calle.push([lados[0], d]);
+      } else salidas.push([lados[0], d]);
       for (const r of lados) {                              // entre la puerta y la esquina cabe un muro
         const [i, j] = d.vertical ? [R[r].y, R[r].y + R[r].h] : [R[r].x, R[r].x + R[r].w];
         assert.ok(d.centro >= i + E - 1e-9 && d.centro <= j - E + 1e-9);
       }
     }
-    /* Cada grupo de recintos comunicados tiene una puerta a la calle, y solo una. */
+    /* Cada grupo de recintos comunicados tiene una puerta al exterior, y solo una. */
     const grupo = (r) => { const g = [r]; for (const x of g) for (const q of une[x]) if (!g.includes(q)) g.push(q); return g.sort((a, b) => a - b); };
-    assert.deepEqual(calle.map(([r]) => grupo(r).join()).sort(), [...new Set(R.map((_, r) => grupo(r).join()))].sort(), "pieza " + n);
-    for (const [r, d] of calle) {
+    assert.deepEqual(salidas.map(([r]) => grupo(r).join()).sort(), [...new Set(R.map((_, r) => grupo(r).join()))].sort(), "pieza " + n);
+    for (const [r, d] of salidas) {
       const g = grupo(r), S = sumar(g), s = S.map((c) => 5 * (c + 0.5) / 113), lugares = [];
       for (const { x, y, w, h } of g.map((q) => R[q])) for (const [v, muro, f] of [[false, y, -0.5], [false, y + h, 0.5], [true, x, -0.5], [true, x + w, 0.5]]) {
         const [i, j] = v ? [y, y + h] : [x, x + w], libre = (c) => c >= i && c < j && fuera.has(v ? muro + f + "," + (c + 0.5) : c + 0.5 + "," + (muro + f));
         for (let a = i; a < j; a++) if (libre(a) && !libre(a - 1)) {
           let b = a;
           while (libre(b)) b++;
-          lugares.push([Math.hypot(s[v ? 0 : 1] - muro, s[v ? 1 : 0] - cae(S, v, a, b)), v, muro, cae(S, v, a, b)]);
+          lugares.push([Math.hypot(s[v ? 0 : 1] - muro, s[v ? 1 : 0] - cae(S, v, a, b)), v, muro, cae(S, v, a, b), b - a]);
         }
       }
-      const cerca = Math.min(...lugares.map((l) => l[0]));
-      assert.ok(lugares.some((l) => l[0] < cerca + 1e-9 && l[1] === d.vertical && l[2] === d.muro && Math.abs(l[3] - d.centro) < 1e-9), "pieza " + n);
+      const largo = Math.max(...lugares.map((l) => l[4])), largos = lugares.filter((l) => l[4] === largo), cerca = Math.min(...largos.map((l) => l[0]));
+      assert.ok(largos.some((l) => l[0] < cerca + 1e-9 && l[1] === d.vertical && l[2] === d.muro && Math.abs(l[3] - d.centro) < 1e-9), "pieza " + n);
     }
     P.forEach((a, i) => P.slice(i + 1).forEach((b) => assert.ok(a.vertical !== b.vertical || a.muro !== b.muro || Math.abs(a.centro - b.centro) >= 6 * parte - 1e-9)));   // y entre dos puertas, otro
   }
