@@ -4,7 +4,7 @@
   font: 400 10px/1 Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
   letter-spacing: .18em;
 }
-#mostrar, #flechas button {
+#mostrar {
   border: 0; border-radius: 0; background: transparent; cursor: pointer; transition: color .2s;
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
 }
@@ -17,13 +17,10 @@
   position: fixed; z-index: 260; top: 14px; right: 16px;
   font: 13px Georgia, serif; letter-spacing: .12em; text-decoration: none; color: rgba(var(--tinta), .4);
 }
-#flechas { position: fixed; z-index: 260; left: 8px; bottom: 6px; display: flex; gap: 6px; }
-#flechas button { padding: 10px; font: 24px/1 Georgia, serif; color: rgba(var(--tinta), .35); }
-#flechas button.fin { color: rgba(var(--tinta), .12); }
-@media (hover: hover) { #mostrar:hover, #serie:hover, #flechas button:not(.fin):hover { color: rgba(var(--tinta), .8); } }
+@media (hover: hover) { #mostrar:hover, #serie:hover { color: rgba(var(--tinta), .8); } }
 /* El título y el enlace a la serie solo aparecen con el panel abierto. */
 body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
 /* En pantalla completa, solo la obra. */
-.sola #mostrar, .sola #titulo, .sola #serie, .sola #flechas { display: none !important; }
+.sola #mostrar, .sola #titulo, .sola #serie { display: none !important; }
 /* En el teléfono el título baja a su propia línea y puede partirse en dos. */
 @media (max-width: 820px) { #titulo { top: 44px; left: 16px; right: 16px; line-height: 1.8; } }

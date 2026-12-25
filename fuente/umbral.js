@@ -1,9 +1,9 @@
 /* ══════════════════════════════════════════════════════════════════════
    EL UMBRAL
 
-   Lo que rodea a la obra y no es la obra: qué pieza se ve, las flechas, deslizar,
-   el título, el enlace a la serie. Hacia atrás se recorre todo lo nacido; hacia
-   adelante, nada.
+   Lo que rodea a la obra y no es la obra: qué pieza se ve, el título, el enlace a la
+   serie. De una pieza a otra se pasa deslizando o con las teclas. Hacia atrás se recorre
+   todo lo nacido; hacia adelante, nada.
    ══════════════════════════════════════════════════════════════════════ */
 function UMBRAL(obra) {
   "use strict";
@@ -19,10 +19,6 @@ function UMBRAL(obra) {
 
   const titulo = crear("header", "titulo", "");
   crear("a", "serie", "Dear: Architectures", { href: "index.html" });
-  const flechas = crear("nav", "flechas",
-    '<button type="button" aria-label="previous piece">&#8249;</button>' +
-    '<button type="button" aria-label="next piece">&#8250;</button>');
-  const atras = flechas.children[0], adelante = flechas.children[1];
 
   /* ── Qué pieza se ve ── Se entra siempre en la vigente. */
   let piezas = reloj.piezas(Date.now());
@@ -33,8 +29,6 @@ function UMBRAL(obra) {
     const p = piezas[aqui];
     titulo.textContent = document.title = obra.titulo + " — piece " + String(p.n).replace(/^-/, "−") +
       (p.n < 0 ? " (prenatal)" : "") + " · " + RELOJ.fecha(p.ms).texto;
-    atras.classList.toggle("fin", aqui === 0);
-    adelante.classList.toggle("fin", aqui === piezas.length - 1);
   }
   function ver(i) {
     aqui = Math.max(0, Math.min(piezas.length - 1, i));
@@ -43,8 +37,6 @@ function UMBRAL(obra) {
   }
   function mover(d) { if (piezas[aqui + d]) ver(aqui + d); }
 
-  atras.addEventListener("click", function () { mover(-1); });
-  adelante.addEventListener("click", function () { mover(1); });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" || e.altKey || e.ctrlKey || e.metaKey) return;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
