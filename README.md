@@ -21,12 +21,12 @@ En Poems, Words y Letters, las cinco cifras del genoma son también los cinco co
 | Obra | Plano | Puntos | Qué son | Última pieza |
 |---|---|---|---|---|
 | Poems | 113 | 120 | un recinto por permutación | 539 |
-| Words | 5.387 | 5.450 = 5.449 + 1 | un lugar por palabra, y el cero | 439 |
-| Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 872 |
+| Words | 5.281 | 5.361 | un lugar por palabra, y el cero | 431 |
+| Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 874 |
 
-Si la curva da ese número en más de un plano, se toma el menor. Solo pasa en Words, que también lo tiene en el de 5.413.
+Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita: de 120 en Poems, de 5.361 en Words y de 16.225 en Letters. Una vuelta de la medida justa existe para cualquier número de palabras: el vocabulario no se ajusta a la curva.
 
-1. El recorrido por los puntos da el orden. En Words, además, el número de cada punto da la palabra siguiente.
+1. De izquierda a derecha, los puntos llevan los elementos por su número. El de una permutación es su rango. El de una palabra o una letra se lo da el motor, del genoma y de ella misma, `genoma#PALABRA`: como el título da el genoma. El recorrido por los puntos dice cuál viene.
 2. Lo que no cabe espera a la pieza siguiente.
 3. La suma decide lo que es de toda la pieza: el lugar de los recintos y de las puertas, los vanos.
 4. Nada sale dos veces, tampoco lo que salió en una pieza prenatal: ni una planta en Poems, ni una palabra en Words, ni un lugar en Letters. Cuando no queda nada, nace una pieza vacía y la obra se acaba. Thoughts sigue la misma ley: ninguna escena sale dos veces.
@@ -55,36 +55,47 @@ Time ocupa la fila central de la misma retícula, en el mismo sitio que Words y 
 
 ## El diccionario de Words
 
-La lista de partida son las 10.000 formas más usadas del inglés en la red (Google Trillion Word Corpus). Cada palabra entra una vez, en la forma en que la da el diccionario. Son 5.449, y la curva tiene un lugar para cada una.
+La lista de partida son las 10.000 formas más usadas del inglés en la red (Google Trillion Word Corpus). De ellas entran las que son palabras, y cada palabra, una vez, en la forma en que la da el diccionario. Son 5.360. La lista se cerró antes de buscar su plano.
 
-Son la misma palabra:
+**Ninguna palabra sale por lo que significa.** Un diccionario también elige, y a veces calla. Por eso no decide uno solo: es una palabra la que da en minúscula alguno de los diccionarios consultados o la que estaba en la lista de su autor, de octubre de 2026. También los nombres de pueblos, lenguas, religiones, partidos, meses, días y fiestas: el inglés los escribe con mayúscula, pero no son de uno solo.
 
-- El singular y el plural: *book* y *books*. El plural sale siempre que su singular está, aunque tenga además otro sentido: *arms*, *glasses*.
+Los diccionarios son SCOWL (en_US, versión 2020.12.07), WordNet 3.1 y dos listas de 275.000 palabras. Las formas que no daba ninguno se leyeron una por una: *phentermine* y *tramadol* están en el Merriam-Webster, y *trackback*, en el Oxford.
+
+No entra lo que no es una palabra por sí solo, aunque algún diccionario lo traiga:
+
+- Los nombres propios, las marcas y las siglas.
+- Las letras, las abreviaturas y los símbolos, también los de unidades: *etc*, *km*, *amp*.
+- Dos palabras escritas como se oyen: *gonna* es *going to*.
+- Lo que queda al quitar un apóstrofo: *cant* es *can't*; *ll*, el final de *you'll*.
+- Los prefijos que no van solos: *non*, *pre*, *multi*. Las voces de otras lenguas: *la*, *sans*. Las erratas: *voyuer*.
+
+**Qué es la misma palabra.**
+
+- El singular y el plural: *book* y *books*, *die* y *dice*. El plural sale siempre que su singular está, aunque tenga además otro sentido: *arms*, *glasses*. Las que acaban en *-s* sin ser un plural y las que no tienen singular se quedan: *news, physics, blues, thanks, pants*.
 - Las formas de un verbo: *accept, accepts, accepted, accepting*.
 - El comparativo y el superlativo: *big, bigger, biggest*; *good, better, best*.
 - Los casos de un pronombre: *I* y *me*; *this* y *these*.
-- Dos grafías: *color* y *colour*. Se queda la que el diccionario da primero.
+- Dos grafías: *color* y *colour*, *light* y *lite*. Se queda la que el diccionario da primero.
+- La forma corta y la entera, si la corta se dice menos en los subtítulos de SUBTLEX-US, 51 millones de palabras: *info* es *information*; *bi*, *bisexual*. Si se dice más, es ya otra palabra: *phone* y *telephone*, *gym* y *gymnasium*.
 
-Si en la lista solo está otra forma, entra la del diccionario: *unite* por *united*, *pupil* por *pupils*.
+Si en la lista solo está otra forma, entra la del diccionario: *unite* por *united*, *pupil* por *pupils*. Las formas son las de WordNet 3.1; donde no alcanza, como en los pronombres, las del Merriam-Webster.
 
-Una forma se queda si es además otra palabra en uso, con cinco apariciones o más en los textos con los que se hizo WordNet: *left*, la izquierda; *thought*, el pensamiento. *Saw*, la sierra, aparece una vez, y sale. Las que acaban en *-ing* se quedan si nombran una cosa, un lugar, un grupo, un texto, un momento o una disciplina, no solo la acción del verbo: *building* y *meeting* sí, *swimming* no. Se quedan también las que acaban en *-s* sin ser un plural y las que no tienen singular: *news, physics, blues, thanks, pants*.
+La forma de una palabra se queda si es además otra. Lo es la que tiene en la lista su propio plural: *meeting*, de *meet*, por *meetings*; *cleaner*, de *clean*, por *cleaners*. La que acaba en *-ing* y no lo tiene nombra la acción, y es el verbo: *swimming* es *swim*. Las demás lo son si aparecen como otra palabra cinco veces o más en los textos con los que se hizo WordNet: *left*, la izquierda; *found*, fundar. *Saw*, la sierra, aparece una vez, y sale.
 
-No entran:
+**Palabras que son también un nombre.** Muchas son además un nombre o una sigla: *rose* y *Rose*, *pin* y *PIN*. Son las que SCOWL, en su tamaño grande, da también con mayúscula. Decide el uso, en los subtítulos:
 
-- Los nombres propios. La palabra que es también nombre propio se queda si, contadas todas sus formas, al menos una de cada diez veces va en minúscula en SUBTLEX-US, 51 millones de palabras de subtítulos; con menos de cien apariciones decide el diccionario. Gentilicios, idiomas, religiones, meses, días y fiestas se quedan. Nueve cumplen la regla y salen, porque están en la lista como nombre o como marca: *ana, dee, dell, google, java, kay, soma, surrey* y *yahoo*.
-- Las siglas y las abreviaturas, también las de unidades: *amp*, como *km*.
-- La forma corta de una palabra, si en esos subtítulos se dice menos que la entera: *exec* y *executive*, *info* e *information*. Si se dice más, se queda: *phone* y *telephone*, *gym* y *gymnasium*.
-- Dos palabras escritas como se oyen: *gonna* es *going to*.
-- Los prefijos sueltos, los fragmentos y las faltas de ortografía.
-- Las voces de otras lenguas que el diccionario inglés no recoge.
+- Se queda la que tiene en la lista otra de sus formas, escrita más veces con minúscula que con mayúscula: *rose*, por *roses*; *god*, por *gods*; *pin*, por *pins*. Un nombre propio no tiene otras formas.
+- Sale la que lleva mayúscula cuatro de cada cinco veces, o más: *china*, *daisy*, *jack*.
+- De las demás, se queda la que va más veces con minúscula, como *bias* o *python*, y la que con minúscula está entre las 10.000 formas más usadas, como *apple* o *fox*.
+- Las que no llegan a tanto se quedan si aparecen como palabra en los textos con los que se hizo WordNet, como *berry* o *constitution*, o si estaban en la lista de octubre, como *atlas*. *Google*, *dell* y *surrey*, no.
 
-El diccionario es WordNet 3.1; donde no alcanza, como en pronombres y preposiciones, el Merriam-Webster.
+Si la palabra solo está en la lista por otra forma, la prueba se hace con esa: *wales* no es *wale*. *Hi* y *oh* llevan mayúscula porque abren la frase: a ellas no se les aplica.
 
 ## Antes de cambiar algo
 
 1. Lo nacido no cambia. Una pieza es su semilla (`genoma#número`) y las reglas; `tests/` guarda la huella de todas, también de las que faltan por nacer. Si una regla cambia alguna pieza, cambia también la fecha de las reglas, `REGLAS` en `fuente/reloj.js`: va en la leyenda de la lámina.
 2. Hay un solo reloj. Se edita en `fuente/reloj.js`, nunca dentro de una página.
-3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 5.449 palabras: no tiene piezas prenatales.
+3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 5.360 palabras: no tiene piezas prenatales.
 4. Las fórmulas de Thoughts son de su autor y no se cambian. `tests/` guarda la huella de 27 de sus 30 escenas prenatales, tomada de la página que publicó en octubre; a las otras tres les faltaban glifos de los que pide Φ. La velocidad cuenta pasos de la manecilla más rápida: en cada uno, un glifo avanza tantas partes de una vuelta de 120 como dice su velocidad. El ángulo se calcula del tiempo que hace que nació la pieza; no se acumula ni empieza al entrar. Los colores no se cambian por la dirección de la página.
 5. La composición no depende de la letra instalada: los anchos están en `fuente/letra.js`.
 6. Las piezas vivas se cuentan 1, 2, 3…; las prenatales, −1, −2, −3… No hay pieza 0.

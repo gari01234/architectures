@@ -305,7 +305,10 @@ const RELOJ = (function () {
       titulo: titulo, genoma: genoma, L: L,
       nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, proxima: proxima,
       phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
-      semilla: function (n) { return genoma.join(",") + "#" + n; }
+      semilla: function (n) { return genoma.join(",") + "#" + n; },
+      /* El número de un elemento de la obra, una palabra o una letra: el genoma y su texto dan
+         un número de 0 a 1, como el título da el genoma. */
+      numero: function (texto) { return desde(genoma.join(",") + "#" + texto)(); }
     };
   }
 
@@ -733,7 +736,7 @@ function UMBRAL(obra) {
     g.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.55), luz);
     g.visible = false;
     mundo.add(g);
-    /* En vertical el hueco se estrecha: deja media celda alrededor del cubo. */
+    /* En vertical el hueco se estrecha hasta media celda del borde: el muro se ve entero. */
     return { grupo: g, ajustar: function (corto) { g.scale.x = g.scale.y = Math.min(1, LEJOS * corto * 6 / 7 / (ABIERTO / 2)); } };
   })();
 

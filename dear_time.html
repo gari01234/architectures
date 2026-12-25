@@ -213,7 +213,10 @@ const RELOJ = (function () {
       titulo: titulo, genoma: genoma, L: L,
       nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, proxima: proxima,
       phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
-      semilla: function (n) { return genoma.join(",") + "#" + n; }
+      semilla: function (n) { return genoma.join(",") + "#" + n; },
+      /* El número de un elemento de la obra, una palabra o una letra: el genoma y su texto dan
+         un número de 0 a 1, como el título da el genoma. */
+      numero: function (texto) { return desde(genoma.join(",") + "#" + texto)(); }
     };
   }
 

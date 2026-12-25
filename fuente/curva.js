@@ -10,8 +10,9 @@
    dan otro punto. Uno no está en el plano, el del infinito: es el cero de la
    suma, y aquí se escribe null.
 
-   Cada obra está en el menor plano en el que su curva da el número que la obra
-   necesita. La ley es la misma en todas:
+   Sumando siempre el mismo punto se da una vuelta y se llega al cero. Cada obra está
+   en el menor plano en el que su curva da la vuelta que la obra necesita. La ley es
+   la misma en todas:
      1. el recorrido por los puntos dice en qué orden vienen los elementos;
      2. el que no cabe espera a la pieza siguiente;
      3. la suma decide lo que es de toda la pieza;
@@ -22,81 +23,32 @@ const CURVA = (function () {
   "use strict";
   const resto = function (a, m) { return ((a % m) + m) % m; };
 
-  /* 1 · EL PLANO
-     Sus coordenadas son los números de 0 a q − 1, que se suman, se restan, se
-     multiplican y se dividen sin salir de ellos. Si el lado es primo, basta el
-     resto de dividir por él. El plano de Thoughts mide 11⁴: cada número son cuatro
-     cifras de base 11, a + b·i + c·j + d·ij, con i² = −1 y j² = 1 + i. */
-  function primo(p) {
-    return {
-      q: p,
-      de: function (n) { return resto(n, p); },
-      mas: function (x, y) { return (x + y) % p; },
-      menos: function (x, y) { return resto(x - y, p); },
-      por: function (x, y) { return x * y % p; },
-      inverso: function (x) {                               // Euclides
-        let r = p, s = x, t = 0, u = 1;
-        while (s) { const c = Math.floor(r / s); [r, s] = [s, r - c * s]; [t, u] = [u, t - c * u]; }
-        return resto(t, p);
-      }
-    };
-  }
-  function cuarta(p) {
-    const P2 = p * p, q = P2 * P2, MAS = [], MENOS = [], EXP = [], LOG = [];
-    /* Suma y resta, cifra a cifra, con una tabla para cada par de cifras. */
-    for (let x = 0; x < P2; x++) for (let y = 0; y < P2; y++) {
-      const a = Math.floor(x / p), b = x % p, c = Math.floor(y / p), d = y % p;
-      MAS.push((a + c) % p * p + (b + d) % p);
-      MENOS.push(resto(a - c, p) * p + resto(b - d, p));
+  /* 1 · LA CURVA DE UN GENOMA, en el plano de lado q
+     El lado es un número primo. Las coordenadas son los números de 0 a q − 1, que se suman,
+     se restan, se multiplican y se dividen sin salir de ellos: basta el resto de dividir
+     por q. */
+  function curva(genoma, q) {
+    const a = genoma[0], b = genoma[1], c = genoma[2], d = genoma[3], e = genoma[4];
+    const r = function (n) { return resto(n, q); };
+    function inverso(n) {                                   // Euclides
+      let u = q, v = r(n), x = 0, y = 1;
+      while (v) { const k = Math.floor(u / v); [u, v] = [v, u - k * v]; [x, y] = [y, x - k * y]; }
+      return r(x);
     }
-    const conTabla = function (T) {
-      return function (x, y) {
-        const u = Math.floor(x / P2), v = Math.floor(y / P2);
-        return T[u * P2 + v] * P2 + T[(x - u * P2) * P2 + y - v * P2];
-      };
-    };
-    /* Producto: (A + B·j)·(C + D·j) = AC + (1 + i)·BD + (AD + BC)·j, con i² = −1. */
-    const cifras = function (n) { return [Math.floor(n / (P2 * p)), Math.floor(n / P2) % p, Math.floor(n / p) % p, n % p]; };
-    const par = function (a, b, c, d) { return [a * c - b * d, a * d + b * c]; };
-    const producto = function (x, y) {
-      const X = cifras(x), Y = cifras(y);
-      const AC = par(X[0], X[1], Y[0], Y[1]), BD = par(X[2], X[3], Y[2], Y[3]), AD = par(X[0], X[1], Y[2], Y[3]), BC = par(X[2], X[3], Y[0], Y[1]);
-      return [AC[0] + BD[0] - BD[1], AC[1] + BD[0] + BD[1], AD[0] + BC[0], AD[1] + BC[1]].reduce(function (n, c) { return n * p + resto(c, p); }, 0);
-    };
-    /* Las potencias de g los recorren todos: multiplicar es sumar exponentes. */
-    const uno = P2 * p;
-    for (let g = 1, n = 0; n !== q - 1; g++) {
-      let x = uno;
-      n = 0;
-      do { EXP[n] = x; LOG[x] = n; x = producto(x, g); n++; } while (x !== uno);
-    }
-    return {
-      q: q,
-      de: function (n) { return resto(n, p) * uno; },
-      mas: conTabla(MAS), menos: conTabla(MENOS),
-      por: function (x, y) { return x && y ? EXP[(LOG[x] + LOG[y]) % (q - 1)] : 0; },
-      inverso: function (x) { return EXP[(q - 1 - LOG[x]) % (q - 1)]; }
-    };
-  }
-
-  /* 2 · LA CURVA DE UN GENOMA, en el plano de lado p, o p⁴ */
-  function curva(genoma, p, potencia) {
-    const F = potencia === 4 ? cuarta(p) : primo(p), q = F.q, mas = F.mas, menos = F.menos, por = F.por, inverso = F.inverso;
-    const g = genoma.map(F.de), a = g[0], b = g[1], c = g[2], d = g[3], e = g[4], dos = F.de(2), tres = F.de(3), medio = inverso(dos);
     const clave = function (P) { return P ? P[0] * q + P[1] : -1; };
 
-    function opuesto(P) { return P && [P[0], menos(0, mas(P[1], mas(por(a, P[0]), c)))]; }
-    /* La recta por P y Q corta a la curva en un tercer punto; la suma es su opuesto. */
+    /* El opuesto de un punto es el otro de su vertical. */
+    function opuesto(P) { return P && [P[0], r(-P[1] - a * P[0] - c)]; }
+    /* La recta por P y Q —la tangente, si son el mismo— corta a la curva en un tercer punto;
+       la suma es su opuesto. */
     function sumar(P, Q) {
       if (!P) return Q;
       if (!Q) return P;
-      let m;
-      if (P[0] !== Q[0]) m = por(menos(Q[1], P[1]), inverso(menos(Q[0], P[0])));
-      else if (clave(Q) === clave(opuesto(P))) return null;
-      else m = por(menos(mas(mas(por(tres, por(P[0], P[0])), por(por(dos, b), P[0])), d), por(a, P[1])),
-                   inverso(mas(mas(por(dos, P[1]), por(a, P[0])), c)));
-      const x = menos(menos(menos(mas(por(m, m), por(a, m)), b), P[0]), Q[0]);
-      return opuesto([x, mas(P[1], por(m, menos(x, P[0])))]);
+      if (clave(Q) === clave(opuesto(P))) return null;
+      const x = P[0], y = P[1];
+      const m = x !== Q[0] ? r((Q[1] - y) * inverso(Q[0] - x)) : r(r(3 * x * x + 2 * b * x + d - a * y) * inverso(2 * y + a * x + c));
+      const z = r(m * m + a * m - b - x - Q[0]);
+      return opuesto([z, r(y + m * (z - x))]);
     }
     function veces(n, P) {
       let R = null;
@@ -106,39 +58,28 @@ const CURVA = (function () {
     /* Todos los puntos del plano que están en la curva, de izquierda a derecha y,
        en la misma vertical, por su altura. */
     const PUNTOS = (function () {
-      const raices = new Map(), T = [];
-      for (let t = 0; t < q; t++) { const s = por(t, t); if (raices.has(s)) raices.get(s).push(t); else raices.set(s, [t]); }
+      const medio = inverso(2), raices = Array.from({ length: q }, function () { return []; }), T = [];
+      for (let t = 0; t < q; t++) raices[t * t % q].push(t);
       for (let x = 0; x < q; x++) {
-        const h = por(mas(por(a, x), c), medio), f = mas(por(mas(por(mas(x, b), x), d), x), e);
-        (raices.get(mas(f, por(h, h))) || []).map(function (r) { return menos(r, h); })
+        const h = r((a * x + c) * medio), f = r(x * x % q * x + b * x * x + d * x + e);
+        raices[r(f + h * h)].map(function (t) { return r(t - h); })
           .sort(function (u, v) { return u - v; }).forEach(function (y) { T.push([x, y]); });
       }
       return T;
     })();
-    /* El recorrido: P, 2P, 3P… hasta el cero, siendo P el primer punto cuya vuelta es
-       la más larga. Si quedan puntos, otra vuelta igual desde el primero que falta. */
-    function vueltas() {
-      const N = PUNTOS.length + 1, factores = [], vistos = new Set(), V = [];
-      for (let k = 2, n = N; n > 1; k++) if (n % k === 0) { factores.push(k); while (n % k === 0) n /= k; }
-      let paso = null, largo = 0;
-      PUNTOS.forEach(function (P) {
-        if (largo && !veces(largo, P)) return;              // su vuelta cabe en la mayor que ya hay
-        let n = N;
-        factores.forEach(function (k) { while (n % k === 0 && !veces(n / k, P)) n /= k; });
-        if (n > largo) { largo = n; paso = P; }
-      });
-      [paso].concat(PUNTOS).forEach(function (P) {
-        if (vistos.has(clave(P))) return;
-        const v = [];
-        for (let i = 0; i < largo; i++, P = sumar(P, paso)) { v.push(P); vistos.add(clave(P)); }
-        V.push(v);
-      });
+    /* El recorrido: P, 2P, 3P… hasta que el paso siguiente es el cero. P es el primer punto
+       cuya vuelta mide lo que la obra necesita. */
+    function vuelta(largo) {
+      const primos = [], V = [];
+      for (let k = 2, n = largo; n > 1; k++) if (n % k === 0) { primos.push(k); while (n % k === 0) n /= k; }
+      const paso = PUNTOS.find(function (P) { return !veces(largo, P) && primos.every(function (k) { return veces(largo / k, P); }); });
+      for (let P = paso; P; P = sumar(P, paso)) V.push(P);
       return V;
     }
-    return { q: q, puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, vueltas: vueltas };
+    return { puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, vuelta: vuelta };
   }
 
-  /* 3 · LA FILA
+  /* 2 · LA FILA
      Las piezas vivas, 1, 2, 3…, andan el recorrido desde el principio hacia adelante; las
      prenatales, −1, −2, −3…, desde el final hacia atrás. Lo que salió antes de nacer no
      vuelve: la obra se acaba donde las vivas llegan a lo que ya anduvieron las prenatales.

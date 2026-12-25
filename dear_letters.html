@@ -255,7 +255,10 @@ const RELOJ = (function () {
       titulo: titulo, genoma: genoma, L: L,
       nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, proxima: proxima,
       phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
-      semilla: function (n) { return genoma.join(",") + "#" + n; }
+      semilla: function (n) { return genoma.join(",") + "#" + n; },
+      /* El número de un elemento de la obra, una palabra o una letra: el genoma y su texto dan
+         un número de 0 a 1, como el título da el genoma. */
+      numero: function (texto) { return desde(genoma.join(",") + "#" + texto)(); }
     };
   }
 
@@ -292,8 +295,9 @@ const RELOJ = (function () {
    dan otro punto. Uno no está en el plano, el del infinito: es el cero de la
    suma, y aquí se escribe null.
 
-   Cada obra está en el menor plano en el que su curva da el número que la obra
-   necesita. La ley es la misma en todas:
+   Sumando siempre el mismo punto se da una vuelta y se llega al cero. Cada obra está
+   en el menor plano en el que su curva da la vuelta que la obra necesita. La ley es
+   la misma en todas:
      1. el recorrido por los puntos dice en qué orden vienen los elementos;
      2. el que no cabe espera a la pieza siguiente;
      3. la suma decide lo que es de toda la pieza;
@@ -304,81 +308,32 @@ const CURVA = (function () {
   "use strict";
   const resto = function (a, m) { return ((a % m) + m) % m; };
 
-  /* 1 · EL PLANO
-     Sus coordenadas son los números de 0 a q − 1, que se suman, se restan, se
-     multiplican y se dividen sin salir de ellos. Si el lado es primo, basta el
-     resto de dividir por él. El plano de Thoughts mide 11⁴: cada número son cuatro
-     cifras de base 11, a + b·i + c·j + d·ij, con i² = −1 y j² = 1 + i. */
-  function primo(p) {
-    return {
-      q: p,
-      de: function (n) { return resto(n, p); },
-      mas: function (x, y) { return (x + y) % p; },
-      menos: function (x, y) { return resto(x - y, p); },
-      por: function (x, y) { return x * y % p; },
-      inverso: function (x) {                               // Euclides
-        let r = p, s = x, t = 0, u = 1;
-        while (s) { const c = Math.floor(r / s); [r, s] = [s, r - c * s]; [t, u] = [u, t - c * u]; }
-        return resto(t, p);
-      }
-    };
-  }
-  function cuarta(p) {
-    const P2 = p * p, q = P2 * P2, MAS = [], MENOS = [], EXP = [], LOG = [];
-    /* Suma y resta, cifra a cifra, con una tabla para cada par de cifras. */
-    for (let x = 0; x < P2; x++) for (let y = 0; y < P2; y++) {
-      const a = Math.floor(x / p), b = x % p, c = Math.floor(y / p), d = y % p;
-      MAS.push((a + c) % p * p + (b + d) % p);
-      MENOS.push(resto(a - c, p) * p + resto(b - d, p));
+  /* 1 · LA CURVA DE UN GENOMA, en el plano de lado q
+     El lado es un número primo. Las coordenadas son los números de 0 a q − 1, que se suman,
+     se restan, se multiplican y se dividen sin salir de ellos: basta el resto de dividir
+     por q. */
+  function curva(genoma, q) {
+    const a = genoma[0], b = genoma[1], c = genoma[2], d = genoma[3], e = genoma[4];
+    const r = function (n) { return resto(n, q); };
+    function inverso(n) {                                   // Euclides
+      let u = q, v = r(n), x = 0, y = 1;
+      while (v) { const k = Math.floor(u / v); [u, v] = [v, u - k * v]; [x, y] = [y, x - k * y]; }
+      return r(x);
     }
-    const conTabla = function (T) {
-      return function (x, y) {
-        const u = Math.floor(x / P2), v = Math.floor(y / P2);
-        return T[u * P2 + v] * P2 + T[(x - u * P2) * P2 + y - v * P2];
-      };
-    };
-    /* Producto: (A + B·j)·(C + D·j) = AC + (1 + i)·BD + (AD + BC)·j, con i² = −1. */
-    const cifras = function (n) { return [Math.floor(n / (P2 * p)), Math.floor(n / P2) % p, Math.floor(n / p) % p, n % p]; };
-    const par = function (a, b, c, d) { return [a * c - b * d, a * d + b * c]; };
-    const producto = function (x, y) {
-      const X = cifras(x), Y = cifras(y);
-      const AC = par(X[0], X[1], Y[0], Y[1]), BD = par(X[2], X[3], Y[2], Y[3]), AD = par(X[0], X[1], Y[2], Y[3]), BC = par(X[2], X[3], Y[0], Y[1]);
-      return [AC[0] + BD[0] - BD[1], AC[1] + BD[0] + BD[1], AD[0] + BC[0], AD[1] + BC[1]].reduce(function (n, c) { return n * p + resto(c, p); }, 0);
-    };
-    /* Las potencias de g los recorren todos: multiplicar es sumar exponentes. */
-    const uno = P2 * p;
-    for (let g = 1, n = 0; n !== q - 1; g++) {
-      let x = uno;
-      n = 0;
-      do { EXP[n] = x; LOG[x] = n; x = producto(x, g); n++; } while (x !== uno);
-    }
-    return {
-      q: q,
-      de: function (n) { return resto(n, p) * uno; },
-      mas: conTabla(MAS), menos: conTabla(MENOS),
-      por: function (x, y) { return x && y ? EXP[(LOG[x] + LOG[y]) % (q - 1)] : 0; },
-      inverso: function (x) { return EXP[(q - 1 - LOG[x]) % (q - 1)]; }
-    };
-  }
-
-  /* 2 · LA CURVA DE UN GENOMA, en el plano de lado p, o p⁴ */
-  function curva(genoma, p, potencia) {
-    const F = potencia === 4 ? cuarta(p) : primo(p), q = F.q, mas = F.mas, menos = F.menos, por = F.por, inverso = F.inverso;
-    const g = genoma.map(F.de), a = g[0], b = g[1], c = g[2], d = g[3], e = g[4], dos = F.de(2), tres = F.de(3), medio = inverso(dos);
     const clave = function (P) { return P ? P[0] * q + P[1] : -1; };
 
-    function opuesto(P) { return P && [P[0], menos(0, mas(P[1], mas(por(a, P[0]), c)))]; }
-    /* La recta por P y Q corta a la curva en un tercer punto; la suma es su opuesto. */
+    /* El opuesto de un punto es el otro de su vertical. */
+    function opuesto(P) { return P && [P[0], r(-P[1] - a * P[0] - c)]; }
+    /* La recta por P y Q —la tangente, si son el mismo— corta a la curva en un tercer punto;
+       la suma es su opuesto. */
     function sumar(P, Q) {
       if (!P) return Q;
       if (!Q) return P;
-      let m;
-      if (P[0] !== Q[0]) m = por(menos(Q[1], P[1]), inverso(menos(Q[0], P[0])));
-      else if (clave(Q) === clave(opuesto(P))) return null;
-      else m = por(menos(mas(mas(por(tres, por(P[0], P[0])), por(por(dos, b), P[0])), d), por(a, P[1])),
-                   inverso(mas(mas(por(dos, P[1]), por(a, P[0])), c)));
-      const x = menos(menos(menos(mas(por(m, m), por(a, m)), b), P[0]), Q[0]);
-      return opuesto([x, mas(P[1], por(m, menos(x, P[0])))]);
+      if (clave(Q) === clave(opuesto(P))) return null;
+      const x = P[0], y = P[1];
+      const m = x !== Q[0] ? r((Q[1] - y) * inverso(Q[0] - x)) : r(r(3 * x * x + 2 * b * x + d - a * y) * inverso(2 * y + a * x + c));
+      const z = r(m * m + a * m - b - x - Q[0]);
+      return opuesto([z, r(y + m * (z - x))]);
     }
     function veces(n, P) {
       let R = null;
@@ -388,39 +343,28 @@ const CURVA = (function () {
     /* Todos los puntos del plano que están en la curva, de izquierda a derecha y,
        en la misma vertical, por su altura. */
     const PUNTOS = (function () {
-      const raices = new Map(), T = [];
-      for (let t = 0; t < q; t++) { const s = por(t, t); if (raices.has(s)) raices.get(s).push(t); else raices.set(s, [t]); }
+      const medio = inverso(2), raices = Array.from({ length: q }, function () { return []; }), T = [];
+      for (let t = 0; t < q; t++) raices[t * t % q].push(t);
       for (let x = 0; x < q; x++) {
-        const h = por(mas(por(a, x), c), medio), f = mas(por(mas(por(mas(x, b), x), d), x), e);
-        (raices.get(mas(f, por(h, h))) || []).map(function (r) { return menos(r, h); })
+        const h = r((a * x + c) * medio), f = r(x * x % q * x + b * x * x + d * x + e);
+        raices[r(f + h * h)].map(function (t) { return r(t - h); })
           .sort(function (u, v) { return u - v; }).forEach(function (y) { T.push([x, y]); });
       }
       return T;
     })();
-    /* El recorrido: P, 2P, 3P… hasta el cero, siendo P el primer punto cuya vuelta es
-       la más larga. Si quedan puntos, otra vuelta igual desde el primero que falta. */
-    function vueltas() {
-      const N = PUNTOS.length + 1, factores = [], vistos = new Set(), V = [];
-      for (let k = 2, n = N; n > 1; k++) if (n % k === 0) { factores.push(k); while (n % k === 0) n /= k; }
-      let paso = null, largo = 0;
-      PUNTOS.forEach(function (P) {
-        if (largo && !veces(largo, P)) return;              // su vuelta cabe en la mayor que ya hay
-        let n = N;
-        factores.forEach(function (k) { while (n % k === 0 && !veces(n / k, P)) n /= k; });
-        if (n > largo) { largo = n; paso = P; }
-      });
-      [paso].concat(PUNTOS).forEach(function (P) {
-        if (vistos.has(clave(P))) return;
-        const v = [];
-        for (let i = 0; i < largo; i++, P = sumar(P, paso)) { v.push(P); vistos.add(clave(P)); }
-        V.push(v);
-      });
+    /* El recorrido: P, 2P, 3P… hasta que el paso siguiente es el cero. P es el primer punto
+       cuya vuelta mide lo que la obra necesita. */
+    function vuelta(largo) {
+      const primos = [], V = [];
+      for (let k = 2, n = largo; n > 1; k++) if (n % k === 0) { primos.push(k); while (n % k === 0) n /= k; }
+      const paso = PUNTOS.find(function (P) { return !veces(largo, P) && primos.every(function (k) { return veces(largo / k, P); }); });
+      for (let P = paso; P; P = sumar(P, paso)) V.push(P);
       return V;
     }
-    return { q: q, puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, vueltas: vueltas };
+    return { puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, vuelta: vuelta };
   }
 
-  /* 3 · LA FILA
+  /* 2 · LA FILA
      Las piezas vivas, 1, 2, 3…, andan el recorrido desde el principio hacia adelante; las
      prenatales, −1, −2, −3…, desde el final hacia atrás. Lo que salió antes de nacer no
      vuelve: la obra se acaba donde las vivas llegan a lo que ya anduvieron las prenatales.
@@ -484,15 +428,13 @@ const LETRA = (function () {
     S: 646, T: 543, U: 826, V: 787, W: 1129, X: 805, Y: 724, Z: 728
   };
   const ENTRE = 60;       // espacio entre letras
-  const CAJA = 1319;      // alto de la caja de un renglón
   const ALTURA = 754;     // altura de la mayúscula
-  const BASE = 267;       // línea de base, bajo el centro de la caja
 
   const PILA = 'Futura, "Futura PT", "Dear Mayuscula", sans-serif';
   const RESERVA = "url(data:font/woff2;base64,d09GMgABAAAAAAbkAAoAAAAADEQAAAaaAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAqOPIp8ATYCJANsCzgABCAFhQgHIBudCRGVo1+D/EjITovujibpN5LRksHjpn8vSS2puFKsDnWFsA5qPhNhKk77RZTMhKO5DUjl4sQjzS2UF59pABx/v9J5uLYfbPei7UQO+Ijmz+a8uKikaIu0AqkQeu+ysATODhtc7xgdljf3OGjEXwRNfU+dhxkYrIIEIsMKfyjB079/ugLcNpIM5BBlTwnQ/qBfwjQAZ0WmYmjMZEFqeZOpgnK56bIN5ZWFtDcSoMgwz2nAxDTnJiCgwBgaNuSMKRzNqVs+ho0JZNwZRoZVhxNjbs5a2jszznusLa6Jlq6YN1pbWdbZ1FrX1XjXcOPGcHW+Gm7+Z5+RqQMDrDVjAyBkY8HNP7HnAKbsvw0BzRcGnC7RTGVBcHz/gwhycYCdZ1hBTOlHXJbPMsju+waU7dcynFm9olgL9j/oZwPZB1ttiDW9FxTznIu10KA2Tn/5/G0dmlgpJKbu6gCugbXWGjti23bFtnuh7air3nGHOpmYscyU8+y8s4Q3cs0tXGublrEhrFmbWqPmxjW3juFGU8PMOXqoRRzkWcRrU2sichszS3qS1bntAabc9z0R05ylZYP5DjXHt2rRdx6QU2+XVR+RG391QHp24CKZeu66/8wFj7qDheJuffIg5I44xdV296mWm+uIrZayWUKzIPmBpxPbeHbseHY4r2olGvV0j66uZdXNXF0N16rpQn/cFoqj27Q27XbEusv24by5VotGnjrd9u/kumP97s+C3K8F9avPzsOTEfNLRkZlVacqsmpGRpQ4C6GqKZE5g4qS4ysqE1vcJBva5rjvfm7vFvxa4a9+mBfzMsS9cprvKPw5Jluq5UWShHyv9ep707ThRVVzZU0d0iUq1R4rQuOqirQRU++p13O0JEh4EffFyDcKl4RC49gjGt3uESN1u6p17KLdsyOKnA4FlqWl7ZOHbidGzN6N23Hr4s7npx3z0HtM8hROCbhVKtomuhOmD5sUj3gnj2yvzcfTn8KVTUnyzoLClJZmaZqiMnnc7prghrJJseW8Xja0NX0pz6cu7+1cJed1K7KaxsZsNOMnYbxMsldywU64KBzKz0apUbghYNgx3Yz6ewWO4fG1Lsq4kGKZ9AoXt8rN5bjPR94STBKePu+PrCWJOoz18DahDAkjnsUaYmOPAy0T3auuVV7rk59hknG95Ir77WGBaYxS3FQvU2S2BlGTEgIFntkeKFSpy/q69MkaTcGMkEWlSlsypH21nFcVLGUZS6w89LqQt1Yv+y4m5juZfp2+dXZKVl9xSVZvvrhVjz/HKBOa1LLk7PrMhJ5M6D+vVYlTknVJ8o7zeSr5svauBcnVNfOSW7qky1Qq+ZKW9nnyqooF8o725CU5CysqLqkrYFH5oPLrXyqnbRTOC9mblwa77PH13esSvHTZ5sap6Yq+gkJF79T0xs3YwY0ZPKqGH5mYIxrkW5AaqU6J9cx/rYgo+SHLr9rDvTTA83rrnzPKXLOKWhPys3tFmbocWUjZTmFu8MOlXgGGoMB/o2Cetyf/Yv7evQ6oNL4riO2ozuoNUPT2BlRnxXYUvLv4tyw5pz05OUf2N+akHDrxtfu1IPdnQV/DVHrv9p3bi7b+4DzcTzgrnHWe7vcDHI0TDGMMH972uU79sPzFkhcf7KZ+7MMb42KXRS5fs1fir4qsLqEmL7opb/g2RXtpMwAABAABeowXdmjtUl9a0vTvAPBbxfHL+Q7TO9Mjpo8OAgENSi76eqCU6aDDO38sxer1Ii8AKZcZdRIF1CrE0w5nnLYH31J6JMaHHKQRZZQjHOlwCjgEGFuYMYDeCRG1+Sx0FLHUxSupWYih/GBBJ6OKdjJ9tHssHQKGMpg+UZ/D136qFxLBrEFh5WExCQSN7QCUTmCL9nQKDEal28AD41y28MJy0CCM1Wx8jIM5ncCbTEqnYEnWpttARLaOtIWUGJg9+6cwPkURUAbXsu3c8HPx9D5rxV/S4u/oxb60con9BxOXCIVa1uNfWjPDDwFqwxkL3pKRkfhVzp6hBh5o7lvSZ+jrp+t+l/uP/6DPicQ+9NeUhIliLsnMm84avVF7ibVnjRoQ3TNMwVzXsu3cEBa7+mrm7RWyG/VpvD8IfylVC++KEGu8IpjaTX/ryZLbrGwtOLmCa9fRVi8UT2+PQ7naMsfjUIVHpLe+6fVh9XAmgrFzxSLbyomI0fTgwbMUt5N7mV60Lc8G0t/lzqNe8r0FHKcoGCj1igzVRnV4Eib+VpSyho+l2VBhpNsXqwUA)";
   const SVG = "http://www.w3.org/2000/svg";
 
-  /* Ancho de una palabra y alto de su caja, en veces el cuerpo. */
+  /* Ancho de una palabra, en veces el cuerpo. */
   function ancho(texto) {
     let w = -ENTRE;
     for (const c of texto) w += ANCHO[c] + ENTRE;
@@ -509,8 +451,8 @@ const LETRA = (function () {
     for (const l in ANCHO) real.avance[l] = c.measureText(l).width * k;
   }
 
-  /* Escribe una palabra en mayúsculas con el centro de su caja en (cx, cy). */
-  function escribir(svg, texto, cx, cy, cuerpo) {
+  /* Escribe una palabra con el centro de sus mayúsculas en (cx, cy). */
+  function centrar(svg, texto, cx, cy, cuerpo) {
     if (!real) medir();
     let x = -ancho(texto) * 500;
     const xs = [];
@@ -520,18 +462,14 @@ const LETRA = (function () {
     }
     const t = document.createElementNS(SVG, "text");
     t.setAttribute("x", xs.join(" "));
-    t.setAttribute("y", (cy + BASE * cuerpo / 1000).toFixed(3));
+    t.setAttribute("y", (cy + ALTURA / 2 * cuerpo / 1000).toFixed(3));
     t.setAttribute("font-family", PILA);
     t.setAttribute("font-weight", "700");
     t.setAttribute("font-size", (cuerpo * real.k).toFixed(3));
     t.setAttribute("fill", "#000000");
     t.textContent = texto;
     svg.appendChild(t);
-    return t;
   }
-
-  /* Lo mismo, con el centro de las mayúsculas en (x, y): lo que se ve, no su caja. */
-  function centrar(svg, texto, x, y, cuerpo) { return escribir(svg, texto, x, y + (ALTURA / 2 - BASE) * cuerpo / 1000, cuerpo); }
 
   /* La reserva se carga desde el propio archivo; al estar lista, se redibuja. */
   function alEstarLista(redibujar) {
@@ -789,6 +727,7 @@ function LAMINA(obra) {
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
         c.toBlob(function (b) {
+          if (!b) return listo();                           // el aparato no ha podido
           const a = document.createElement("a");
           a.href = URL.createObjectURL(b);
           a.download = obra.titulo.toLowerCase().replace(": ", "_") + "_" + obra.numero() + (conLeyenda ? "_titled" : "") + ".png";
@@ -835,11 +774,11 @@ function LAMINA(obra) {
    sobre la unidad mínima del soporte. El alfabeto no se gasta: cada pieza
    dispone otra vez de las veintiséis. Lo que se gasta son los lugares: ninguna letra
    vuelve a uno en el que ya ha estado otra. Cuando se acaban, nacen las columnas solas,
-   y la obra termina: es la pieza 872.
+   y la obra termina: es la pieza 874.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
-  const reloj = RELOJ.obra("Dear: Letters", 872);
+  const reloj = RELOJ.obra("Dear: Letters", 874);
 
   /* ── LAS COLUMNAS ── En los 36 cruces de la retícula de 5 × 5. Su diámetro es el
      grosor del muro de Words: el muro, reducido a sus extremos. El lado de la retícula
@@ -852,10 +791,13 @@ const OBRA = (function () {
 
   /* ── LA CURVA ── En la retícula caben 25 × 25 letras: 625 lugares y, sin contar el cero,
      624. En el plano de 16.231, la curva de Letters tiene 26 × 624 puntos, además del cero:
-     624 para cada letra. El plano es la retícula, y cada punto, una letra en su lugar: de
-     izquierda a derecha, A, B, C… Z, A, B, C… Un solo recorrido pasa por todos. */
-  const PLANO = 16231, curva = CURVA(reloj.genoma, PLANO), VUELTA = curva.vueltas()[0].filter(Boolean);
+     624 para cada letra. El plano es la retícula, y cada punto, una letra en su lugar. Cada
+     letra tiene su número: se lo da el motor, del genoma y de la letra misma. De izquierda a
+     derecha, los puntos son las 26 por su número, una y otra vez. Un solo recorrido pasa por
+     todos. */
+  const PLANO = 16231, curva = CURVA(reloj.genoma, PLANO), VUELTA = curva.vuelta(26 * 624 + 1);
   const orden = new Map(curva.puntos.map(function (P, i) { return [curva.clave(P), i]; }));
+  const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").sort(function (a, b) { return reloj.numero(a) - reloj.numero(b); });
   function lugar(c) { return X0 + (c + 0.5) / PLANO * LADO; }
   /* El punto que cae en una columna, junto a ella o en el borde queda vacío. */
   function enElBlanco(c) {
@@ -867,7 +809,7 @@ const OBRA = (function () {
     });
   }
   function viene(k) {
-    const P = VUELTA[k], l = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[orden.get(curva.clave(P)) % 26];
+    const P = VUELTA[k], l = LETRAS[orden.get(curva.clave(P)) % 26];
     const c = { texto: l, x: lugar(P[0]), y: lugar(P[1]), w: LETRA.ancho(l) * CUERPO, h: LETRA.altura * CUERPO };
     return enElBlanco(c) ? c : null;
   }

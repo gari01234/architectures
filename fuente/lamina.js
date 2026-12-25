@@ -65,6 +65,7 @@ function LAMINA(obra) {
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
         c.toBlob(function (b) {
+          if (!b) return listo();                           // el aparato no ha podido
           const a = document.createElement("a");
           a.href = URL.createObjectURL(b);
           a.download = obra.titulo.toLowerCase().replace(": ", "_") + "_" + obra.numero() + (conLeyenda ? "_titled" : "") + ".png";

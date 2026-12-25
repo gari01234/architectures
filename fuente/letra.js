@@ -18,15 +18,13 @@ const LETRA = (function () {
     S: 646, T: 543, U: 826, V: 787, W: 1129, X: 805, Y: 724, Z: 728
   };
   const ENTRE = 60;       // espacio entre letras
-  const CAJA = 1319;      // alto de la caja de un renglón
   const ALTURA = 754;     // altura de la mayúscula
-  const BASE = 267;       // línea de base, bajo el centro de la caja
 
   const PILA = 'Futura, "Futura PT", "Dear Mayuscula", sans-serif';
   const RESERVA = "url(data:font/woff2;base64,/*RESERVA*/)";
   const SVG = "http://www.w3.org/2000/svg";
 
-  /* Ancho de una palabra y alto de su caja, en veces el cuerpo. */
+  /* Ancho de una palabra, en veces el cuerpo. */
   function ancho(texto) {
     let w = -ENTRE;
     for (const c of texto) w += ANCHO[c] + ENTRE;
@@ -43,8 +41,8 @@ const LETRA = (function () {
     for (const l in ANCHO) real.avance[l] = c.measureText(l).width * k;
   }
 
-  /* Escribe una palabra en mayúsculas con el centro de su caja en (cx, cy). */
-  function escribir(svg, texto, cx, cy, cuerpo) {
+  /* Escribe una palabra con el centro de sus mayúsculas en (cx, cy). */
+  function centrar(svg, texto, cx, cy, cuerpo) {
     if (!real) medir();
     let x = -ancho(texto) * 500;
     const xs = [];
@@ -54,18 +52,14 @@ const LETRA = (function () {
     }
     const t = document.createElementNS(SVG, "text");
     t.setAttribute("x", xs.join(" "));
-    t.setAttribute("y", (cy + BASE * cuerpo / 1000).toFixed(3));
+    t.setAttribute("y", (cy + ALTURA / 2 * cuerpo / 1000).toFixed(3));
     t.setAttribute("font-family", PILA);
     t.setAttribute("font-weight", "700");
     t.setAttribute("font-size", (cuerpo * real.k).toFixed(3));
     t.setAttribute("fill", "#000000");
     t.textContent = texto;
     svg.appendChild(t);
-    return t;
   }
-
-  /* Lo mismo, con el centro de las mayúsculas en (x, y): lo que se ve, no su caja. */
-  function centrar(svg, texto, x, y, cuerpo) { return escribir(svg, texto, x, y + (ALTURA / 2 - BASE) * cuerpo / 1000, cuerpo); }
 
   /* La reserva se carga desde el propio archivo; al estar lista, se redibuja. */
   function alEstarLista(redibujar) {
