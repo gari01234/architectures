@@ -774,18 +774,19 @@ function LAMINA(obra) {
    sobre la unidad mínima del soporte. El alfabeto no se gasta: cada pieza
    dispone otra vez de las veintiséis. Lo que se gasta son los lugares: ninguna letra
    vuelve a uno en el que ya ha estado otra. Cuando se acaban, nacen las columnas solas,
-   y la obra termina: es la pieza 691.
+   y la obra termina: es la pieza 641.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
-  const reloj = RELOJ.obra("Dear: Letters", 691);
+  const reloj = RELOJ.obra("Dear: Letters", 641);
 
-  /* ── LAS COLUMNAS ── En los 36 cruces de la retícula de 5 × 5. Su diámetro es el
-     grosor del muro de Words: el muro, reducido a sus extremos. El lado de la retícula
-     son 125 partes, 5 × 5 × 5: la columna mide 3 y la letra, 5. Alrededor queda una celda:
-     el campo mide siete, el lado corto de la pantalla. Entre dos letras, y entre una letra y
-     una columna, queda siempre un lugar libre, la medida de una letra. */
-  const LADO = 1200, PARTE = LADO / 125, X0 = LADO / 5, X1 = X0 + LADO, COLUMNA = 3 * PARTE, RADIO = COLUMNA / 2, CUERPO = 5 * PARTE;
+  /* ── LAS COLUMNAS ── En los 36 cruces de la retícula de 5 × 5. El lado de la retícula son
+     125 partes, 5 × 5 × 5, y la letra mide 5: por lado caben 25, y cada una ocupa un lugar.
+     La columna tiene de diámetro lo que la letra de alto. Es el grosor del muro de Words: el
+     muro, reducido a sus extremos. Alrededor queda una celda: el campo mide siete, el lado
+     corto de la pantalla. Entre dos letras, y entre una letra y una columna, queda siempre un
+     lugar libre. */
+  const LADO = 1200, PARTE = LADO / 125, X0 = LADO / 5, X1 = X0 + LADO, CUERPO = 5 * PARTE, COLUMNA = LETRA.altura * CUERPO, RADIO = COLUMNA / 2;
   const COLUMNAS = [];
   for (let f = 0; f <= 5; f++) for (let c = 0; c <= 5; c++) COLUMNAS.push({ x: X0 + c * LADO / 5, y: X0 + f * LADO / 5 });
 

@@ -21,8 +21,8 @@ En Poems, Words y Letters, las cinco cifras del genoma son también los cinco co
 | Obra | Plano | Puntos | Qué son | Última pieza |
 |---|---|---|---|---|
 | Poems | 113 | 120 | un recinto por permutación | 539 |
-| Words | 5.281 | 5.361 | un lugar por palabra, y el cero | 436 |
-| Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 691 |
+| Words | 5.281 | 5.361 | un lugar por palabra, y el cero | 435 |
+| Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 641 |
 
 Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita: de 120 en Poems, de 5.361 en Words y de 16.225 en Letters. Una vuelta de la medida justa existe para cualquier número de palabras: el vocabulario no se ajusta a la curva.
 
@@ -45,10 +45,10 @@ White y Time leen el reloj. El genoma de White decide además hasta dónde baja 
 Poems, Words y Letters dibujan la misma retícula de 5 × 5. Su lado son 125 partes, 5 × 5 × 5:
 
 - Poems: el muro mide 1; la letra, 3; el renglón, 4.
-- Words: el muro mide 3; la letra, 5.
-- Letters: la columna mide 3; la letra, 5.
+- Words: la letra mide 5; el muro tiene de grueso lo que ella de alto, 3,77.
+- Letters: la letra mide 5; la columna, de diámetro, lo mismo: 3,77.
 - En la retícula caben 25 × 25 letras: son los lugares. En Words y en Letters queda siempre uno libre, 5 partes, entre dos palabras, entre dos letras, y entre ellas y un muro o una columna.
-- Una abertura deja pasar una letra, con un muro a cada lado: mide 5 en Poems y 11 en Words. Se abre donde cae la suma. En Poems, la puerta que da al exterior está en el lado exterior más largo; si hay varios, en el que la deja más cerca de la suma.
+- Una abertura deja pasar una letra, con un muro a cada lado: mide 5 en Poems y 12,54 en Words. Se abre donde cae la suma. En Poems, la puerta que da al exterior está en el lado exterior más largo; si hay varios, en el que la deja más cerca de la suma.
 - Alrededor de la retícula queda una celda, en la pantalla y en la lámina: el lado corto mide siete. En Poems, media: la retícula no se ve, solo la casa, que casi nunca la llena.
 
 Time ocupa la fila central de la misma retícula, en el mismo sitio que Words y Letters; su cifra alza media celda. En Thoughts, alrededor del cubo queda al menos una.

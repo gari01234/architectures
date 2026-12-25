@@ -770,11 +770,11 @@ function LAMINA(obra) {
    con su significado y sin relación con las demás.
 
    La obra nace con el diccionario entero y ninguna palabra aparece dos veces.
-   Cuando se acaban, nace el recinto vacío, y la obra termina: es la pieza 436.
+   Cuando se acaban, nace el recinto vacío, y la obra termina: es la pieza 435.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
-  const reloj = RELOJ.obra("Dear: Words", 436);
+  const reloj = RELOJ.obra("Dear: Words", 435);
 
   /* ── EL DICCIONARIO ── Las 10.000 formas más usadas del inglés escrito en la red (Google
      Trillion Word Corpus) son formas de estas palabras: 5.360, de más a menos usadas. Cada
@@ -799,11 +799,12 @@ const OBRA = (function () {
   })();
 
   /* ── EL LUGAR ── El plano es el recinto: la palabra entera cabe siempre entre los muros.
-     El lado son 125 partes, 5 × 5 × 5: el muro mide 3 y la letra, 5. Alrededor queda una
-     celda: el campo mide siete, el lado corto de la pantalla. Entre dos palabras, y entre una
-     palabra y un muro, queda siempre un lugar libre, la medida de una letra. El vano deja
-     pasar una letra, con un muro a cada lado: 11. Entre el vano y la esquina cabe otro. */
-  const LADO = 1200, PARTE = LADO / 125, X0 = LADO / 5, X1 = X0 + LADO, MURO = 3 * PARTE, CUERPO = 5 * PARTE, VANO = CUERPO + 2 * MURO;
+     El lado son 125 partes, 5 × 5 × 5, y la letra mide 5: por lado caben 25, y cada una ocupa
+     un lugar. El muro tiene de grueso lo que la letra de alto. Alrededor queda una celda: el
+     campo mide siete, el lado corto de la pantalla. Entre dos palabras, y entre una palabra y
+     un muro, queda siempre un lugar libre. El vano deja pasar una letra, con un muro a cada
+     lado. Entre el vano y la esquina cabe otro. */
+  const LADO = 1200, PARTE = LADO / 125, X0 = LADO / 5, X1 = X0 + LADO, CUERPO = 5 * PARTE, MURO = LETRA.altura * CUERPO, VANO = CUERPO + 2 * MURO;
   /* El centro de una caja de ancho `caja` que la coordenada c lleva de un lado a otro del campo,
      sin acercarse a los muros más que `aire`. */
   function lugar(c, caja, aire) { return X0 + MURO / 2 + aire + caja / 2 + (c + 0.5) / PLANO * (LADO - MURO - 2 * aire - caja); }
