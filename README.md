@@ -21,7 +21,7 @@ En Poems, Words y Letters, las cinco cifras del genoma son también los cinco co
 | Obra | Plano | Puntos | Qué son | Última pieza |
 |---|---|---|---|---|
 | Poems | 113 | 120 | un recinto por permutación | 539 |
-| Words | 5.281 | 5.361 | un lugar por palabra, y el cero | 435 |
+| Words | 5.281 | 5.361 | un lugar por palabra, y el cero | 434 |
 | Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 641 |
 
 Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita: de 120 en Poems, de 5.361 en Words y de 16.225 en Letters. Una vuelta de la medida justa existe para cualquier número de palabras: el vocabulario no se ajusta a la curva.
@@ -98,5 +98,5 @@ Si la palabra solo está en la lista por otra forma, la prueba se hace con esa: 
 2. Hay un solo reloj. Se edita en `fuente/reloj.js`, nunca dentro de una página.
 3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 5.360 palabras: no tiene piezas prenatales.
 4. Las fórmulas de Thoughts son de su autor y no se cambian sin él. `tests/` guarda la huella de los colores y las alturas de 27 escenas, tomada de la página que publicó en octubre. La velocidad cuenta pasos de la manecilla más rápida: en cada uno, un glifo avanza tantas partes de una vuelta de 120 como dice su velocidad. El ángulo se calcula del tiempo que hace que nació la pieza; no se acumula ni empieza al entrar. Los colores no se cambian por la dirección de la página.
-5. La composición no depende de la letra instalada: los anchos están en `fuente/letra.js`.
+5. La composición no depende de la letra instalada: los anchos están en `fuente/letra.js`. Entre dos letras queda el aire que traen, y ninguno más.
 6. Las piezas vivas se cuentan 1, 2, 3…; las prenatales, −1, −2, −3… No hay pieza 0.

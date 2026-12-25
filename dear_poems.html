@@ -409,8 +409,9 @@ const CURVA = (function () {
    LA LETRA
 
    La composición no se mide en la pantalla. El ancho de cada mayúscula es una
-   constante de la obra (milésimas del cuerpo, Futura Bold) y con ella se
-   calculan las posiciones: son las mismas en cualquier aparato.
+   constante de la obra (milésimas del cuerpo, Futura Bold), con el aire que la
+   letra trae a cada lado, y con ella se calculan las posiciones: son las mismas
+   en cualquier aparato.
 
    Al dibujar, la letra instalada se ajusta a esa medida: su altura a la de la
    tabla, y cada letra al centro de su celda. Donde no hay Futura se usa una
@@ -424,7 +425,6 @@ const LETRA = (function () {
     J: 530, K: 808, L: 529, M: 1038, N: 900, O: 934, P: 672, Q: 946, R: 702,
     S: 646, T: 543, U: 826, V: 787, W: 1129, X: 805, Y: 724, Z: 728
   };
-  const ENTRE = 60;       // espacio entre letras
   const ALTURA = 754;     // altura de la mayúscula
 
   const PILA = 'Futura, "Futura PT", "Dear Mayuscula", sans-serif';
@@ -433,8 +433,8 @@ const LETRA = (function () {
 
   /* Ancho de una palabra, en veces el cuerpo. */
   function ancho(texto) {
-    let w = -ENTRE;
-    for (const c of texto) w += ANCHO[c] + ENTRE;
+    let w = 0;
+    for (const c of texto) w += ANCHO[c];
     return w / 1000;
   }
 
@@ -455,7 +455,7 @@ const LETRA = (function () {
     const xs = [];
     for (const c of texto) {
       xs.push((cx + (x + (ANCHO[c] - real.avance[c]) / 2) * cuerpo / 1000).toFixed(3));
-      x += ANCHO[c] + ENTRE;
+      x += ANCHO[c];
     }
     const t = document.createElementNS(SVG, "text");
     t.setAttribute("x", xs.join(" "));
