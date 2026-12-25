@@ -41,7 +41,7 @@ body { display: grid; place-items: center; }
 #reloj {
   display: grid; grid-template: repeat(5, 1fr) / repeat(5, 1fr);
   width: calc(500vmin / 7); height: calc(500vmin / 7);         /* cinco celdas de siete: la retícula de las otras obras, en el mismo sitio */
-  font: 400 calc(50vmin / 7 / .761 * var(--k))/1 Futura, "Futura PT", "Dear Cifra", sans-serif;   /* la cifra alza media celda: .761 de su cuerpo */
+  font: 400 calc(100vmin / 7 * var(--k))/1 Futura, "Futura PT", "Dear Cifra", sans-serif;      /* la cifra mide su celda, como cada letra de Letters mide su lugar */
   color: rgb(var(--tinta)); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
 }
 #reloj span { display: grid; place-items: center; grid-row: 3; }

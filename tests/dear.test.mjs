@@ -241,10 +241,11 @@ test("las medidas: 125 partes; entre dos palabras o dos letras, la medida de una
   const y = svg.hijos.filter((h) => h.tipo === "text").map((h) => Number(h.at.y));
   assert.ok(y.slice(1).every((v, i) => [4, 8].includes(partes([v - y[i]])[0])));             // un renglón, o dos si uno está vacío
   /* El campo es el lado corto de la pantalla. Words y Letters dibujan la retícula en el mismo sitio, a una celda del borde; el
-     muro de Words, hasta su esquina. La de Poems, a media. Time mide lo mismo que Words. */
+     muro de Words, hasta su esquina. La de Poems, a media. Time mide lo mismo que Words, y su cifra, la celda. */
   for (const f of ["dear_words.html", "dear_letters.html"]) assert.ok(leer(f).includes('<svg id="plan" viewBox="0 0 1680 1680"'));
   for (const f of ["dear_poems.html", "dear_words.html", "dear_letters.html"]) assert.match(leer(f), /#plan \{ display: block; width: 100%; height: 100%; \}/);
   assert.match(leer("dear_time.html"), /width: calc\(500vmin \/ 7\); height: calc\(500vmin \/ 7\);/);
+  assert.match(leer("dear_time.html"), /\n  font: 400 calc\(100vmin \/ 7 \* var\(--k\)\)\/1 /);
   assert.deepEqual(entre(words("line", "x1").concat(words("line", "x2"))).map((x) => Math.round(x * 10) / 10), [221.9, 1458.1]);
   assert.deepEqual(entre(letters("circle", "cx")), [240, 1440]);
   assert.match(leer("dear_poems.html"), /const CELDA = 1600 \/ 6;/);
