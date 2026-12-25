@@ -733,7 +733,8 @@ function UMBRAL(obra) {
     g.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.55), luz);
     g.visible = false;
     mundo.add(g);
-    return g;
+    /* En vertical el hueco se estrecha: deja media celda alrededor del cubo. */
+    return { grupo: g, ajustar: function (corto) { g.scale.x = g.scale.y = Math.min(1, LEJOS * corto * 6 / 7 / (ABIERTO / 2)); } };
   })();
 
   /* ── LO QUE SE VE ── Las permutaciones de una pieza y la lectura; encima, aparte, lo que
@@ -773,8 +774,8 @@ function UMBRAL(obra) {
     const visto = aMano.fondo || comoSeVe(hexa(escena.fondo)), c = lineal(visto);
     const claro = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.18, raiz = document.documentElement.style;
     reticula.tintar(claro);
-    raiz.background = document.querySelector('meta[name="theme-color"]').content = marco.visible ? "#ececec" : visto;
-    raiz.setProperty("--tinta", marco.visible || claro ? "0,0,0" : "255,255,255");
+    raiz.background = document.querySelector('meta[name="theme-color"]').content = marco.grupo.visible ? "#ececec" : visto;
+    raiz.setProperty("--tinta", marco.grupo.visible || claro ? "0,0,0" : "255,255,255");
     listarColores();
   }
 
@@ -786,8 +787,8 @@ function UMBRAL(obra) {
     glifos.children.forEach(function (m) { m.rotation.y = paralelos ? 0 : OBRA.angulo(m.userData.perm, s); });
   }
   function dibujar() {
-    marco.position.copy(camara.position);
-    marco.quaternion.copy(camara.quaternion);
+    marco.grupo.position.copy(camara.position);
+    marco.grupo.quaternion.copy(camara.quaternion);
     dibujante.render(mundo, camara);
   }
   function fotograma() {
@@ -801,15 +802,17 @@ function UMBRAL(obra) {
     dibujante.setSize(window.innerWidth, window.innerHeight);
     camara.aspect = window.innerWidth / window.innerHeight;
     camara.updateProjectionMatrix();
+    marco.ajustar(corto());
     if (camara.position.distanceTo(donde) < 0.01 && mando.target.length() < 0.01) mirar(vista); else encuadrar();
   }
-  /* El cubo entero cabe siempre en la pantalla, también en vertical: la cámara se
-     aleja lo necesario. Si nadie la ha movido, al girar el aparato vuelve a su vista; si
+  /* Alrededor del cubo queda siempre al menos una celda, como en las otras obras: su cara
+     mide cinco de las siete del lado corto de la pantalla, o menos. En vertical, la cámara
+     se aleja lo necesario. Si nadie la ha movido, al girar el aparato vuelve a su vista; si
      alguien la ha movido, no se acerca sola. */
+  function corto() { const t = Math.tan(camara.fov * Math.PI / 360); return Math.min(t, t * camara.aspect); }   // medio lado corto, a distancia 1
   let vista = "front", donde = new THREE.Vector3();
   function encuadrar() {
-    const t = Math.tan(camara.fov * Math.PI / 360), M = OBRA.LADO / 2;
-    const lejos = 1.12 * (M + M / Math.min(t, t * camara.aspect)), d = camara.position.clone().sub(mando.target);
+    const M = OBRA.LADO / 2, lejos = M + M * 7 / 5 / corto(), d = camara.position.clone().sub(mando.target);
     if (d.length() < lejos) { camara.position.copy(d.setLength(lejos).add(mando.target)); mando.update(); }
   }
   const VISTAS = { front: [0, 0, 50], isometric: [50, 50, 50], top: [0, 80, 0], side: [50, 0, 0], diagonal: [-50, 50, -50] };
@@ -848,8 +851,8 @@ function UMBRAL(obra) {
     if (claves.length) { ponerAMano(claves); componer(); }
   });
   $("marco").addEventListener("click", function () {
-    marco.visible = !marco.visible;
-    this.textContent = marco.visible ? "Hide Front Wall" : "Show Front Wall";
+    marco.grupo.visible = !marco.grupo.visible;
+    this.textContent = marco.grupo.visible ? "Hide Front Wall" : "Show Front Wall";
     pintar();
   });
   $("rayos").addEventListener("click", function () {

@@ -68,7 +68,7 @@ body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
 /* ── LA LÁMINA ── el panel de la obra ── */
 body { background: #ffffff; }
 #app { position: fixed; inset: 0; display: grid; place-items: center; user-select: none; -webkit-user-select: none; }
-#plan { display: block; width: 96%; height: 96%; }                 /* el cuadrado cabe siempre en lo que se ve */
+#plan { display: block; width: 100%; height: 100%; }               /* el campo mide el lado corto de la pantalla */
 #panel {
   position: fixed; left: 10px; bottom: 50px; z-index: 250; display: none;
   width: 320px; max-width: calc(100vw - 20px); max-height: min(78vh, 720px); overflow: hidden auto;
@@ -94,7 +94,7 @@ body { background: #ffffff; }
 </style>
 </head>
 <body>
-<main id="app"><svg id="plan" viewBox="0 0 1600 1600" role="img" aria-label="Letters among thirty-six columns"></svg></main>
+<main id="app"><svg id="plan" viewBox="0 0 1680 1680" role="img" aria-label="Letters among thirty-six columns"></svg></main>
 <script data-modulo="reloj.js">
 /* ══════════════════════════════════════════════════════════════════════
    EL RELOJ DE DEAR:
@@ -843,9 +843,10 @@ const OBRA = (function () {
 
   /* ── LAS COLUMNAS ── En los 36 cruces de la retícula de 5 × 5. Su diámetro es el
      grosor del muro de Words: el muro, reducido a sus extremos. El lado de la retícula
-     son 125 partes, 5 × 5 × 5: la columna mide 3 y la letra, 5. Entre dos cosas que no se
-     tocan cabe siempre una columna. */
-  const LADO = 1200, PARTE = LADO / 125, X0 = 200, X1 = X0 + LADO, COLUMNA = 3 * PARTE, RADIO = COLUMNA / 2, CUERPO = 5 * PARTE;
+     son 125 partes, 5 × 5 × 5: la columna mide 3 y la letra, 5. Alrededor queda una celda:
+     el campo mide siete, el lado corto de la pantalla. Entre dos cosas que no se tocan cabe
+     siempre una columna. */
+  const LADO = 1200, PARTE = LADO / 125, X0 = LADO / 5, X1 = X0 + LADO, COLUMNA = 3 * PARTE, RADIO = COLUMNA / 2, CUERPO = 5 * PARTE;
   const COLUMNAS = [];
   for (let f = 0; f <= 5; f++) for (let c = 0; c <= 5; c++) COLUMNAS.push({ x: X0 + c * LADO / 5, y: X0 + f * LADO / 5 });
 
@@ -902,14 +903,14 @@ const OBRA = (function () {
   const lamina = LAMINA({
     titulo: OBRA.titulo,
     numero: function () { return actual.n; },
-    lamina: function (svg, conLeyenda) {                    // el campo, al 86 % del ancho de la hoja
-      const g = document.createElementNS(svg.namespaceURI, "svg"), lado = 2970 * 0.86;
-      g.setAttribute("viewBox", "0 0 1600 1600");
-      g.setAttribute("x", (2970 - lado) / 2); g.setAttribute("y", (4200 - lado) / 2);
+    lamina: function (svg, conLeyenda) {                    // el campo mide el ancho de la hoja, como el de la pantalla
+      const g = document.createElementNS(svg.namespaceURI, "svg"), lado = 2970;
+      g.setAttribute("viewBox", "0 0 1680 1680");
+      g.setAttribute("x", 0); g.setAttribute("y", (4200 - lado) / 2);
       g.setAttribute("width", lado); g.setAttribute("height", lado);
       OBRA.dibujar(g, actual);
       svg.appendChild(g);
-      if (conLeyenda) lamina.leyenda(svg, "DEAR: LETTERS — " + actual.semilla + " — RULES " + RELOJ.REGLAS, 1485, (4200 - lado) / 2 + 90 * lado / 1600, 41, "middle");
+      if (conLeyenda) lamina.leyenda(svg, "DEAR: LETTERS — " + actual.semilla + " — RULES " + RELOJ.REGLAS, 1485, (4200 - lado) / 2 + lado / 14, 41, "middle");   // a media celda de la retícula
     }
   });
   const umbral = UMBRAL({

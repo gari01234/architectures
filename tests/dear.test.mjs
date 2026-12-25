@@ -93,8 +93,8 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.25.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "9226e922135c2477333e3f3f889b271a", "1..27": "632b08a073d6fa427cb1b9fdff4dbb3b", "28..539": "1fbb817962083f1d7ac1ef6c56173004" },
-    "dear_words.html": { "1..47": "fe7ee9953727e86fa57790f9c382c592", "48..439": "4006682d27f809dc6fb6e728b61ac4f7" },
-    "dear_letters.html": { "-72..-1": "931d56bb70566df2fafc69259f873670", "1..872": "581dc37a0a80abb55def5f0165bdcc59" },
+    "dear_words.html": { "1..47": "2821d682ee731f015fdf44caae0cef32", "48..439": "31efbf4875804b09ead40d900ea4a88a" },
+    "dear_letters.html": { "-72..-1": "6f8a5600a7450dc349790435d66dca9b", "1..872": "ec35c7c6f49bd2235ecc10f665b84ebb" },
     "dear_thoughts.html": { "-30..-1": "3a5a481fde31f98467507219e994e3a8", "1..2851": "8caf015c14c2ff32f6015e8edd388f7c" }
   };
   for (const f of VIVAS) {
@@ -223,11 +223,16 @@ test("las medidas: 125 partes; entre dos cosas que no se tocan cabe un muro", ()
   assert.deepEqual(partes(letters("text", "font-size")), [5]);
   const y = svg.hijos.filter((h) => h.tipo === "text").map((h) => Number(h.at.y));
   assert.ok(y.slice(1).every((v, i) => [4, 8].includes(partes([v - y[i]])[0])));             // un renglón, o dos si uno está vacío
-  /* Words y Letters dibujan la retícula en el mismo sitio; el muro de Words, hasta su esquina. La de Poems llega a media celda del borde. */
-  assert.deepEqual(entre(words("line", "x1").concat(words("line", "x2"))).map((x) => Math.round(x * 10) / 10), [185.6, 1414.4]);
-  assert.deepEqual(entre(letters("circle", "cx")), [200, 1400]);
+  /* El campo es el lado corto de la pantalla. Words y Letters dibujan la retícula en el mismo sitio, a una celda del borde; el
+     muro de Words, hasta su esquina. La de Poems, a media. Time mide lo mismo que Words, y en Thoughts el cubo no pasa de ahí. */
+  for (const f of ["dear_words.html", "dear_letters.html"]) assert.ok(leer(f).includes('<svg id="plan" viewBox="0 0 1680 1680"'));
+  for (const f of ["dear_poems.html", "dear_words.html", "dear_letters.html"]) assert.match(leer(f), /#plan \{ display: block; width: 100%; height: 100%; \}/);
+  assert.match(leer("dear_time.html"), /width: calc\(500vmin \/ 7\); height: calc\(500vmin \/ 7\);/);
+  assert.match(leer("dear_thoughts.html"), /lejos = M \+ M \* 7 \/ 5 \/ corto\(\)/);
+  assert.deepEqual(entre(words("line", "x1").concat(words("line", "x2"))).map((x) => Math.round(x * 10) / 10), [225.6, 1454.4]);
+  assert.deepEqual(entre(letters("circle", "cx")), [240, 1440]);
   assert.match(leer("dear_poems.html"), /const CELDA = 1600 \/ 6;/);
-  for (const donde of ["plan", "g"]) assert.ok(leer("dear_poems.html").includes("OBRA.dibujar(" + donde + ", actual, CELDA / 2, CELDA / 2, CELDA);"));   // en la pantalla y en la lámina
+  assert.ok(leer("dear_poems.html").includes("OBRA.dibujar(plan, actual, CELDA / 2, CELDA / 2, CELDA);"));
   /* Entre dos palabras, o entre una palabra y un muro, cabe un muro; entre dos letras, o entre una letra y una columna, una columna. */
   const aire = (a, b) => Math.hypot(Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, 0), Math.max(Math.abs(a.y - b.y) - (a.h + b.h) / 2, 0));
   const justo = 3 * parte - 1e-6;
@@ -237,8 +242,8 @@ test("las medidas: 125 partes; entre dos cosas que no se tocan cabe un muro", ()
       const L = OBRA.pieza(n)[lista];
       L.forEach((a, i) => L.slice(i + 1).forEach((b) => assert.ok(aire(a, b) >= justo, f + " " + n)));
       for (const a of L) {
-        if (lista === "palabras") assert.ok(Math.min(a.x - a.w / 2 - 200, 1400 - a.x - a.w / 2, a.y - a.h / 2 - 200, 1400 - a.y - a.h / 2) >= 1.5 * parte + justo);
-        else for (let c = 0; c < 36; c++) assert.ok(aire(a, { x: 200 + c % 6 * 240, y: 200 + Math.floor(c / 6) * 240, w: 0, h: 0 }) >= 1.5 * parte + justo);
+        if (lista === "palabras") assert.ok(Math.min(a.x - a.w / 2 - 240, 1440 - a.x - a.w / 2, a.y - a.h / 2 - 240, 1440 - a.y - a.h / 2) >= 1.5 * parte + justo);
+        else for (let c = 0; c < 36; c++) assert.ok(aire(a, { x: 240 + c % 6 * 240, y: 240 + Math.floor(c / 6) * 240, w: 0, h: 0 }) >= 1.5 * parte + justo);
       }
     }
   }
@@ -279,7 +284,7 @@ test("Words: cada palabra, una vez, en su forma de diccionario", () => {
 
 test("Words: el vano se abre donde cae la suma, en el muro más cercano de los cerrados; la última pieza no tiene salida", () => {
   const { OBRA, CURVA } = obra("dear_words.html"), curva = CURVA(OBRA.reloj.genoma, 5387), parte = 1200 / 125;
-  const [a, b] = [200 + 10 * parte, 1400 - 10 * parte];     // entre la esquina y un vano de 11 partes cabe un muro
+  const [a, b] = [240 + 10 * parte, 1440 - 10 * parte];     // entre la esquina y un vano de 11 partes cabe un muro
   let S = null, entrada = -1;
   for (const n of tramo(1, 438)) {
     const p = OBRA.pieza(n);

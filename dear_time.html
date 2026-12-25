@@ -40,8 +40,8 @@ html, body { background: #000000; cursor: none; }
 body { display: grid; place-items: center; }
 #reloj {
   display: grid; grid-template: repeat(5, 1fr) / repeat(5, 1fr);
-  width: 72vmin; height: 72vmin;                               /* la retícula de las otras obras, en el mismo sitio */
-  font: 400 calc(72vmin * 16 / 125 * var(--k))/1 Futura, "Futura PT", "Dear Cifra", sans-serif;   /* la cifra, 16 partes de 125 */
+  width: calc(500vmin / 7); height: calc(500vmin / 7);         /* cinco celdas de siete: la retícula de las otras obras, en el mismo sitio */
+  font: 400 calc(50vmin / 7 / .761 * var(--k))/1 Futura, "Futura PT", "Dear Cifra", sans-serif;   /* la cifra alza media celda: .761 de su cuerpo */
   color: rgb(var(--tinta)); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
 }
 #reloj span { display: grid; place-items: center; grid-row: 3; }

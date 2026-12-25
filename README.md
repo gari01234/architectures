@@ -49,9 +49,9 @@ Poems, Words y Letters dibujan la misma retícula de 5 × 5. Su lado son 125 par
 - Letters: la columna mide 3; la letra, 5.
 - Entre dos cosas que no se tocan cabe un muro; en Letters, una columna.
 - Una abertura deja pasar una letra, con un muro a cada lado: mide 5 en Poems y 11 en Words. Se abre donde cae la suma.
-- En la pantalla y en la lámina, Words y Letters dibujan la retícula en el mismo sitio. La de Poems no se ve, solo la casa, y llega más cerca del borde: a media celda.
+- Alrededor de la retícula queda una celda, en la pantalla y en la lámina: el lado corto mide siete. En Poems, media: la retícula no se ve, solo la casa, que casi nunca la llena.
 
-Time ocupa la fila central de la misma retícula; su cifra mide 16.
+Time ocupa la fila central de la misma retícula, en el mismo sitio que Words y Letters; su cifra alza media celda. En Thoughts, alrededor del cubo queda al menos una.
 
 ## El diccionario de Words
 
