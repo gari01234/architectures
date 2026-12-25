@@ -467,6 +467,13 @@ test("White: de 255 a 150, los 105 valores del número de su genoma", () => {
   assert.deepEqual([Math.max(...luces), Math.min(...luces), OBRA.luz(V / 2), OBRA.luz(-1)], [255, 150, 150, 0]);
 });
 
+test("la portada va en el orden de las estaciones", () => {
+  /* Por su estación, la tercera cifra del genoma; Time, que es el reloj, al final. */
+  const { RELOJ } = obra("dear_poems.html"), orden = [...leer("index.html").matchAll(/<a href="[Dd]ear_\w+\.html">(\w+)<\/a>/g)].map((m) => m[1]);
+  assert.deepEqual(orden.slice(0, -1).map((t) => RELOJ.obra("Dear: " + t).genoma[2]), [1, 2, 3, 4, 5]);
+  assert.equal(orden.at(-1), "Time");
+});
+
 test("el calendario anuncia el final de las cuatro obras", () => {
   const lista = [...leer("index.html").matchAll(/\["(\w+)", (\d+)\]/g)].map((m) => [m[1], Number(m[2])]);
   assert.deepEqual(lista, [["Poems", 539], ["Words", 435], ["Letters", 641], ["Thoughts", 2851]]);

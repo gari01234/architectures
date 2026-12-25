@@ -2,12 +2,12 @@
 
 https://gari01234.github.io/architectures/
 
-Seis obras y un reloj: Thoughts, Poems, Words, Letters, White, Time.
+Cinco obras y su reloj, por el orden de sus estaciones: Poems, Words, White, Letters, Thoughts; Time.
 
 ## Qué hay aquí
 
 - `dear_*.html`, `Dear_White.html` — las obras. Cada archivo se basta a sí mismo; Thoughts usa además `lib/`.
-- `index.html` — la portada y el calendario.
+- `index.html` — la portada y el calendario. Las obras van por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su genoma, de 1 a 5.
 - `fuente/` — lo que comparten, escrito una sola vez: el reloj, la curva, la letra, la navegación, la lámina A3. `node fuente/armar.mjs` lo copia dentro de cada página.
 - `tests/` — lo que no debe cambiar. Se ejecuta con `node --test` y en cada subida a `main`.
 - `lib/`, `licencias/` — la biblioteca 3D (three.js 0.128, MIT) y la letra de reserva (derivada de Jost*, OFL).
