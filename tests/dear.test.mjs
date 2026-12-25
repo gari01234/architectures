@@ -396,10 +396,38 @@ test("Thoughts: la altura y los colores salen de las fórmulas que su autor publ
 test("Thoughts: 120 lecturas, y en cada toque las cinco cifras cambian de atributo", () => {
   const { LECTURAS } = obra("dear_thoughts.html").OBRA, toque = (k) => [LECTURAS[k], LECTURAS[(k + 1) % 120]];
   assert.equal(new Set(LECTURAS.map(String)).size, 120);
-  assert.deepEqual(Array.from(LECTURAS[0]), [0, 1, 2, 3, 4]);                                  // se abre en la primera
+  assert.deepEqual(Array.from(LECTURAS[0]), [0, 1, 2, 3, 4]);                                  // en la primera nacen todas
   for (const k of tramo(0, 119)) { const [a, b] = toque(k); a.forEach((x, r) => assert.notEqual(x, b[r], "toque " + (k + 1))); }
   /* La que daba el color da la forma, y así las demás; salvo una vez de cada cinco, cuando cambia lo que gira. */
   for (const k of tramo(0, 119)) if (k % 5 < 4) { const [a, b] = toque(k); a.forEach((x, r) => assert.equal(b[(r + 4) % 5], x)); }
+});
+
+test("Thoughts: la lectura la da el reloj, la última permutación que han marcado las cinco manecillas", () => {
+  const { OBRA, RELOJ } = obra("dear_thoughts.html"), G = OBRA.reloj.genoma, P = RELOJ.PASO, paso = Math.min(...P);
+  const cifras = (s) => tramo(0, 4).map((i) => RELOJ.cifra(i, s)), instante = (f) => RELOJ.segundos(Date.parse(f));
+  const nacen = Array.from(OBRA.reloj.nacimientos(0, Infinity));
+  /* Paso a paso, como lo vería quien mira Time: dos días de cambios, dos del final de una pausa larga y dos con nacimientos. */
+  for (const a of [instante("2026-12-22T12:00Z"), instante("2026-12-28T00:00Z"), nacen[0] - 86400]) {
+    let vista = null, cambios = 0;
+    const momentos = [];
+    for (let t = a; t < a + 2 * 86400; t += paso) momentos.push(t);
+    for (const i of [1, 2, 3, 4]) for (let k = Math.ceil(a / P[i]); k * P[i] < a + 2 * 86400; k++) momentos.push(k * P[i] + 0.001);
+    momentos.sort((x, y) => x - y).forEach((t, k) => {
+      const q = cifras(t), marca = new Set(q).size === 5;
+      if (marca && String(q) !== String(vista)) { vista = q; cambios++; }
+      if (vista && (marca && cambios < 40 || k % 997 === 0)) {
+        const L = OBRA.LECTURAS[OBRA.lectura(t)];
+        assert.deepEqual(L.map((x) => G[x]), vista);        // cada manecilla lleva un atributo
+      }
+    });
+    assert.ok(cambios > 10, String(cambios));
+  }
+  /* Una pieza nace cuando marcan el genoma: en la primera lectura. */
+  for (const s of [...OBRA.reloj.prenatales(), ...nacen]) assert.equal(OBRA.lectura(s + 0.02), 0);
+  /* La escena que se ve hasta el 23 de agosto de 2027 toma 119 de sus 120 formas. */
+  const formas = new Set();
+  for (let k = Math.floor(RELOJ.segundos(OBRA.reloj.piezas(Date.parse("2026-12-25")).at(-1).ms) / P[3]) + 1; k * P[3] < nacen[0]; k++) formas.add(OBRA.lectura(k * P[3] - 0.01));
+  assert.equal(formas.size, 119);
 });
 
 test("Thoughts: cada escena tiene los glifos que pide Φ, ninguno toca a otro en ninguna lectura y ninguna sale dos veces", () => {

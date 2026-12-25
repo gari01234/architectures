@@ -367,9 +367,10 @@ const OBRA = (function () {
   const LADO = 30, CAPA = 6, ANCHO = 4.5, ESPESOR = 0.5;
 
   /* ── LA LECTURA ── Reparte las cinco cifras entre cinco atributos: forma, color, x, y, z.
-     Una permutación tiene 120 lecturas. La lectura es una para toda la escena, y se abre en la
-     primera: la primera cifra da la forma; la segunda, el color; las otras tres, el lugar. La
-     forma y el lugar salen solo de su cifra; el color mezcla la lectura con las cinco.
+     Una permutación tiene 120 lecturas. En la primera, la primera cifra da la forma; la
+     segunda, el color; las otras tres, el lugar. La forma y el lugar salen solo de su cifra; el
+     color mezcla la lectura con las cinco. La lectura es una para toda la escena, y la da el
+     reloj.
      El botón 120 las recorre. En cada toque, cada cifra pasa al atributo de al lado: la que
      daba el color da la forma; la de x, el color; la de y, x; la de z, y; la de la forma, z.
      A los cinco toques han dado la vuelta y giran entre sí las cuatro primeras; después, las
@@ -383,6 +384,27 @@ const OBRA = (function () {
     }));
   }
   const LECTURAS = giros([0, 1, 2, 3, 4]);                  // la cifra que da cada atributo
+
+  /* Cada manecilla lleva un atributo, en el mismo orden: la primera, la forma; la segunda, el
+     color; las otras tres, el lugar. Cuando las cinco marcan cinco cifras distintas, marcan una
+     permutación. La cifra que marca cada una está en un lugar del genoma, y del mismo lugar de
+     cada glifo sale su atributo. Esa lectura vale hasta que marcan otra permutación. Una pieza
+     nace cuando marcan el genoma: todas nacen en la primera. */
+  const LENTAS = [1, 2, 3, 4], MARCAS = new Map(LECTURAS.map(function (L, i) {
+    return [String(L.map(function (k) { return reloj.genoma[k]; })), i];
+  }));
+  function lectura(s) {                                     // la que vale en el instante s
+    for (;;) {
+      const lentas = LENTAS.map(function (i) { return RELOJ.cifra(i, s); }), falta = 15 - total(lentas, Number);
+      const desde = Math.max.apply(null, LENTAS.map(function (i) { return Math.floor(s / RELOJ.PASO[i]) * RELOJ.PASO[i]; }));
+      if (new Set(lentas).size === 4) {                     // la rápida pasa por la que falta en menos de seis segundos
+        let k = Math.floor(s / PASO);
+        while (RELOJ.cifra(0, (k + 0.5) * PASO) !== falta) k--;
+        if ((k + 1) * PASO > desde) return MARCAS.get(String([falta].concat(lentas)));
+      }
+      s = desde - 0.002;                                    // si no, lo que marcaron antes; un estado más breve es redondeo
+    }
+  }
 
   /* ── EL LUGAR ── De izquierda a derecha y de atrás adelante, la cifra dice la capa. De abajo
      arriba reparte el espacio que queda libre: con un 1, el glifo está abajo; con un 5, arriba.
@@ -484,7 +506,7 @@ const OBRA = (function () {
   }
 
   return {
-    titulo: "Dear: Thoughts", reloj: reloj, LECTURAS: LECTURAS, LADO: LADO, ANCHO: ANCHO, ESPESOR: ESPESOR,
+    titulo: "Dear: Thoughts", reloj: reloj, LECTURAS: LECTURAS, lectura: lectura, LADO: LADO, ANCHO: ANCHO, ESPESOR: ESPESOR,
     firma: firma, amplitud: amplitud, velocidad: velocidad, angulo: angulo, semilla: semilla, colocar: colocar, pieza: pieza, escena: escena
   };
 })();
@@ -759,8 +781,8 @@ function UMBRAL(obra) {
   /* ── LO QUE SE VE ── Las permutaciones de una pieza y la lectura; encima, aparte, lo que
      alguien haya cambiado a mano: el modo habitado no altera el canónico, se le superpone, y
      sigue puesto al pasar a otra pieza. `origen` es la pieza a la que pertenecen; una escena
-     compuesta a mano no pertenece a ninguna. */
-  let elegidas = [], origen = null, nacida = 0, lectura = 0, escena = null, aMano = { glifos: {}, fondo: null, cubo: null };
+     compuesta a mano no pertenece a ninguna, y el reloj no la lee. */
+  let elegidas = [], origen = null, nacida = 0, lectura = 0, marcada = null, escena = null, aMano = { glifos: {}, fondo: null, cubo: null };
   const habitada = function () { return !!(aMano.fondo || aMano.cubo || Object.keys(aMano.glifos).length); };
 
   function componer() {
@@ -810,6 +832,14 @@ function UMBRAL(obra) {
     marco.grupo.quaternion.copy(camara.quaternion);
     dibujante.render(mundo, camara);
   }
+  /* La lectura del reloj. El botón 120 adelanta a mano desde ella; vale hasta que el reloj marca
+     otra. Con la imagen detenida no cambia: al reanudar, es la del momento. */
+  function leer() {
+    if (marcada === null || detenida) return;
+    const i = OBRA.lectura(RELOJ.segundos(Date.now()));
+    if (i !== marcada) { marcada = lectura = i; componer(); }
+  }
+  setInterval(leer, 200);
   function fotograma() {
     requestAnimationFrame(fotograma);
     if (!detenida) girar();
@@ -863,7 +893,7 @@ function UMBRAL(obra) {
   /* Una escena elegida a mano. Las permutaciones van siempre por rango. */
   function ponerAMano(claves) {
     elegidas = RELOJ.P120.filter(function (p) { return claves.indexOf(clave(p)) >= 0; });
-    origen = null; nacida = 0;                              // sin nacimiento, desde el origen del reloj
+    origen = marcada = null; nacida = 0;                    // sin nacimiento, desde el origen del reloj
   }
   $("componer").addEventListener("click", function () {
     const claves = Array.from($("permutaciones").selectedOptions).map(function (o) { return o.value; });
@@ -1008,7 +1038,7 @@ function UMBRAL(obra) {
   mirar(new URLSearchParams(location.search).get("view") || "front");   // dentro de otra página: ?view=top
   const umbral = UMBRAL({
     titulo: OBRA.titulo, reloj: OBRA.reloj, libre: fueraDelCubo,
-    mostrar: function (p) { elegidas = OBRA.pieza(p.n); origen = { piece: p.n, seed: OBRA.semilla(p.n) }; nacida = RELOJ.segundos(p.ms); lectura = 0; componer(); }
+    mostrar: function (p) { elegidas = OBRA.pieza(p.n); origen = { piece: p.n, seed: OBRA.semilla(p.n) }; nacida = RELOJ.segundos(p.ms); marcada = lectura = OBRA.lectura(RELOJ.segundos(Date.now())); componer(); }
   });
   fotograma();
 })();

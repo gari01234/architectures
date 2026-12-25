@@ -33,7 +33,7 @@ Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero.
 
 Thoughts es la obra de origen y conserva las fórmulas de su autor. No usa la curva:
 
-- **La lectura** reparte las cinco cifras entre cinco atributos: forma, color, x, y, z. Es una para toda la escena, y se abre en la primera. En cada toque del botón 120, cada cifra pasa al atributo de al lado.
+- **La lectura** reparte las cinco cifras entre cinco atributos: forma, color, x, y, z. Es una para toda la escena, y la da el reloj. Cada manecilla lleva un atributo; cuando las cinco marcan cinco cifras distintas, marcan una permutación, y esa es la lectura hasta que marcan otra. Una pieza nace cuando marcan el genoma: en la primera. En cada toque del botón 120, cada cifra pasa al atributo de al lado, hasta que el reloj marca otra lectura.
 - **El alto** es la raíz de su cifra. **El lugar:** de izquierda a derecha y de atrás adelante, la cifra dice la capa; de abajo arriba, reparte el espacio libre de la columna.
 - **Qué glifos.** El genoma y el número de la pieza dan una secuencia, y de ella salen, una a una, Φ permutaciones. Se salta la que solo se diferencia de otra que ya está en dos cifras intercambiadas: en alguna lectura caerían en el mismo sitio. Así ningún glifo toca a otro en ninguna.
 - **El color** del fondo, del cubo y de cada glifo sale de una sola fórmula, a partir de las permutaciones, sus firmas y la lectura.
