@@ -770,11 +770,11 @@ function LAMINA(obra) {
    con su significado y sin relación con las demás.
 
    La obra nace con el diccionario entero y ninguna palabra aparece dos veces.
-   Cuando se acaban, nace el recinto vacío, y la obra termina: es la pieza 431.
+   Cuando se acaban, nace el recinto vacío, y la obra termina: es la pieza 436.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
-  const reloj = RELOJ.obra("Dear: Words", 431);
+  const reloj = RELOJ.obra("Dear: Words", 436);
 
   /* ── EL DICCIONARIO ── Las 10.000 formas más usadas del inglés escrito en la red (Google
      Trillion Word Corpus) son formas de estas palabras: 5.360, de más a menos usadas. Cada
@@ -800,22 +800,23 @@ const OBRA = (function () {
 
   /* ── EL LUGAR ── El plano es el recinto: la palabra entera cabe siempre entre los muros.
      El lado son 125 partes, 5 × 5 × 5: el muro mide 3 y la letra, 5. Alrededor queda una
-     celda: el campo mide siete, el lado corto de la pantalla. Entre dos cosas que no se tocan
-     cabe siempre un muro: entre dos palabras, entre una palabra y un muro y entre un vano y
-     la esquina. El vano deja pasar una letra, con un muro a cada lado: 11. */
+     celda: el campo mide siete, el lado corto de la pantalla. Entre dos palabras, y entre una
+     palabra y un muro, queda siempre un lugar libre, la medida de una letra. El vano deja
+     pasar una letra, con un muro a cada lado: 11. Entre el vano y la esquina cabe otro. */
   const LADO = 1200, PARTE = LADO / 125, X0 = LADO / 5, X1 = X0 + LADO, MURO = 3 * PARTE, CUERPO = 5 * PARTE, VANO = CUERPO + 2 * MURO;
-  /* El centro de una caja de ancho `caja` que la coordenada c lleva de un lado a otro del campo. */
-  function lugar(c, caja) { return X0 + 1.5 * MURO + caja / 2 + (c + 0.5) / PLANO * (LADO - 3 * MURO - caja); }
+  /* El centro de una caja de ancho `caja` que la coordenada c lleva de un lado a otro del campo,
+     sin acercarse a los muros más que `aire`. */
+  function lugar(c, caja, aire) { return X0 + MURO / 2 + aire + caja / 2 + (c + 0.5) / PLANO * (LADO - MURO - 2 * aire - caja); }
   function viene(k) {
     const t = ORDEN[k].toUpperCase(), P = PUNTOS[k], w = LETRA.ancho(t) * CUERPO, h = LETRA.altura * CUERPO;
-    return { palabra: ORDEN[k], texto: t, punto: P, x: lugar(P[0], w), y: lugar(P[1], h), w: w, h: h };
+    return { palabra: ORDEN[k], texto: t, punto: P, x: lugar(P[0], w, CUERPO), y: lugar(P[1], h, CUERPO), w: w, h: h };
   }
 
   /* ── LA PIEZA ── Φ palabras. La que toca a otra espera a la siguiente. La obra no tiene
      prenatales: antes de la primera no hay nada. */
   const conviven = CURVA.fila(ORDEN.length, 0, viene, CURVA.losQueCaben(reloj.phi, function (c, puestas) {
     return !puestas.some(function (q) {
-      return Math.abs(q.x - c.x) < (q.w + c.w) / 2 + MURO && Math.abs(q.y - c.y) < (q.h + c.h) / 2 + MURO;
+      return Math.abs(q.x - c.x) < (q.w + c.w) / 2 + CUERPO && Math.abs(q.y - c.y) < (q.h + c.h) / 2 + CUERPO;
     });
   }));
   function palabras(n) { return conviven(n).map(function (c) { return c.palabra; }); }
@@ -847,7 +848,7 @@ const OBRA = (function () {
   }
   function pieza(n) {
     const aberturas = [null, null, null, null];             // el centro de cada vano, sobre su muro
-    [vano(n - 1), vano(n)].forEach(function (v) { if (v.suma) aberturas[v.muro] = lugar(v.suma[v.muro % 2], VANO); });
+    [vano(n - 1), vano(n)].forEach(function (v) { if (v.suma) aberturas[v.muro] = lugar(v.suma[v.muro % 2], VANO, MURO); });
     return { n: n, semilla: reloj.semilla(n), aberturas: aberturas, palabras: conviven(n) };
   }
 

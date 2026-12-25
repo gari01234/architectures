@@ -360,7 +360,7 @@ const RELOJ = (function () {
     return grupos;
   }
   /* Las cuatro se acaban: tras el nombre, el número de su última pieza, la vacía. */
-  const OBRAS = [["Poems", 539], ["Words", 431], ["Letters", 874], ["Thoughts", 2851]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
+  const OBRAS = [["Poems", 539], ["Words", 436], ["Letters", 691], ["Thoughts", 2851]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
   function mostrar() {
     const ahora = Math.max(0, RELOJ.segundos(Date.now())), filas = [];
     OBRAS.forEach(function (o) {
