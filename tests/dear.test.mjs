@@ -241,11 +241,10 @@ test("las medidas: 125 partes; entre dos palabras o dos letras, la medida de una
   const y = svg.hijos.filter((h) => h.tipo === "text").map((h) => Number(h.at.y));
   assert.ok(y.slice(1).every((v, i) => [4, 8].includes(partes([v - y[i]])[0])));             // un renglón, o dos si uno está vacío
   /* El campo es el lado corto de la pantalla. Words y Letters dibujan la retícula en el mismo sitio, a una celda del borde; el
-     muro de Words, hasta su esquina. La de Poems, a media. Time mide lo mismo que Words, y en Thoughts el cubo no pasa de ahí. */
+     muro de Words, hasta su esquina. La de Poems, a media. Time mide lo mismo que Words. */
   for (const f of ["dear_words.html", "dear_letters.html"]) assert.ok(leer(f).includes('<svg id="plan" viewBox="0 0 1680 1680"'));
   for (const f of ["dear_poems.html", "dear_words.html", "dear_letters.html"]) assert.match(leer(f), /#plan \{ display: block; width: 100%; height: 100%; \}/);
   assert.match(leer("dear_time.html"), /width: calc\(500vmin \/ 7\); height: calc\(500vmin \/ 7\);/);
-  assert.match(leer("dear_thoughts.html"), /lejos = M \+ M \* 7 \/ 5 \/ corto\(\)/);
   assert.deepEqual(entre(words("line", "x1").concat(words("line", "x2"))).map((x) => Math.round(x * 10) / 10), [221.9, 1458.1]);
   assert.deepEqual(entre(letters("circle", "cx")), [240, 1440]);
   assert.match(leer("dear_poems.html"), /const CELDA = 1600 \/ 6;/);
@@ -465,6 +464,18 @@ test("Thoughts: cada escena tiene los glifos que pide Φ, ninguno toca a otro en
   assert.equal(OBRA.reloj.phi(2851), 1);
   const { fondo, cubo, glifos } = OBRA.escena(OBRA.pieza(2851), 0);
   assert.deepEqual([fondo, cubo, glifos], [[119, 83, 121], [93, 137, 190], []]);
+});
+
+test("Thoughts: una sola luz, la de quien mira, a un cubo de distancia; el fondo, tal como sale", () => {
+  const p = leer("dear_thoughts.html"), { OBRA } = obra("dear_thoughts.html");
+  assert.deepEqual(p.match(/new THREE\.\w*Light\w*\(.*?\)/g), ["new THREE.PointLight(0xffffff, 1)"]);
+  assert.ok(p.includes("camara.add(new THREE.PointLight(0xffffff, 1));"));
+  assert.doesNotMatch(p, /toneMapp/);
+  assert.equal(OBRA.LADO / 2 / OBRA.LADO * 7 / 5, 0.7);                         // media cara entre la distancia, por siete quintos
+  assert.ok(p.includes("camara.fov = 360 / Math.PI * Math.atan(0.7 / Math.min(1, camara.aspect));"));
+  assert.ok(p.includes("p.multiplyScalar(OBRA.LADO / 2 + OBRA.LADO / p.length());"));
+  assert.ok(p.includes("mundo.background = new THREE.Color(fondo());"));
+  assert.ok(p.includes("transparent: true, opacity: 0.2, side: THREE.BackSide"));
 });
 
 test("Thoughts: cinco amplitudes, cinco velocidades; el tiempo, el de la manecilla más rápida", () => {

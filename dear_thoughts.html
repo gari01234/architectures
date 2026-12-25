@@ -703,18 +703,17 @@ function UMBRAL(obra) {
   /* ── EL ESPACIO ── */
   const dibujante = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: true });
   dibujante.outputEncoding = THREE.sRGBEncoding;
-  dibujante.toneMapping = THREE.ACESFilmicToneMapping;
-  dibujante.toneMappingExposure = 0.90;
 
   const mundo = new THREE.Scene();
   const camara = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
   const mando = new THREE.OrbitControls(camara, dibujante.domElement);
   Object.assign(mando, { enableDamping: true, dampingFactor: 0.1, minDistance: 10, maxDistance: 200, screenSpacePanning: false });
 
-  mundo.add(new THREE.AmbientLight(0xffffff, 0.35));
-  const sol = new THREE.DirectionalLight(0xffffff, 0.85);
-  sol.position.set(1, 1.2, 1.5);
-  mundo.add(sol);
+  /* Hay una sola luz, la de quien mira: va con la cámara y no pierde fuerza con la distancia.
+     Una cara vuelta hacia ella tiene justo el color que da la fórmula; al girar, se oscurece. */
+  camara.add(new THREE.PointLight(0xffffff, 1));
+  mundo.add(camara);
+  function mate(mas) { return new THREE.MeshPhongMaterial(Object.assign({ specular: 0x000000, dithering: true }, mas)); }
 
   /* Los colores se calculan en sRGB, como los ve el ojo, y se pasan a lineal. */
   function lineal(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
@@ -733,7 +732,7 @@ function UMBRAL(obra) {
     }
     for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++)
       centros.push((i - 2) * P, (j - 2) * P, (k - 2) * P);
-    const comun = { transparent: true, depthTest: false, depthWrite: false, toneMapped: false };
+    const comun = { transparent: true, depthTest: false, depthWrite: false };
     const puntos = function (v) { return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); };
     const l = new THREE.LineSegments(puntos(lineas), new THREE.LineBasicMaterial(comun));
     const c = new THREE.Points(puntos(centros), new THREE.PointsMaterial(Object.assign({ size: 5, sizeAttenuation: false }, comun)));
@@ -750,32 +749,27 @@ function UMBRAL(obra) {
   })();
 
   /* El muro frontal: un marco que acompaña a la mirada (Show Front Wall). Es blanco, 255;
-     lo demás lo pone la luz. */
+     lo demás lo pone la luz. Alrededor del cubo, su hueco deja media celda. */
   const marco = (function () {
-    const ABIERTO = 100, FUERA = 600, GRUESO = 15, LEJOS = 93, g = new THREE.Group();
+    const LEJOS = 93, ABIERTO = 1.2 * LEJOS, FUERA = 600, GRUESO = 15, g = new THREE.Group();
     const cuadrado = function (forma, m) { forma.moveTo(-m, -m); forma.lineTo(m, -m); forma.lineTo(m, m); forma.lineTo(-m, m); forma.lineTo(-m, -m); return forma; };
     const forma = cuadrado(new THREE.Shape(), FUERA / 2);
     forma.holes.push(cuadrado(new THREE.Path(), ABIERTO / 2));
-    const poner = function (geo, aspereza, x, y, z, orden, jamba) {
-      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(Object.assign(
-        { color: 0xffffff, roughness: aspereza, metalness: 0, dithering: true },
-        jamba ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 } : {})));
+    const poner = function (geo, x, y, z, orden, mas) {
+      const m = new THREE.Mesh(geo, mate(mas));
       m.position.set(x, y, z); m.renderOrder = orden; m.frustumCulled = false;
       g.add(m);
     };
     poner(new THREE.ExtrudeGeometry(forma, { depth: GRUESO, bevelEnabled: false, steps: 1, curveSegments: 1 }).translate(0, 0, -GRUESO),
-      0.92, 0, 0, -LEJOS, 100000, false);
+      0, 0, -LEJOS, 100000);
     const m = ABIERTO / 2 + GRUESO / 2, z = -LEJOS - GRUESO / 2;
     [[-m, 0], [m, 0], [0, m], [0, -m]].forEach(function (p) {
-      poner(new THREE.BoxGeometry(p[0] ? GRUESO : ABIERTO, p[0] ? ABIERTO : GRUESO, GRUESO), 0.95, p[0], p[1], z, 100001, true);
+      poner(new THREE.BoxGeometry(p[0] ? GRUESO : ABIERTO, p[0] ? ABIERTO : GRUESO, GRUESO), p[0], p[1], z, 100001,
+        { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     });
-    const luz = new THREE.DirectionalLight(0xffffff, 0.65);
-    luz.position.set(-LEJOS * 0.8, LEJOS * 1.2, -LEJOS * 0.2);
-    g.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.55), luz);
     g.visible = false;
-    mundo.add(g);
-    /* En vertical el hueco se estrecha hasta media celda del borde: el muro se ve entero. */
-    return { grupo: g, ajustar: function (corto) { g.scale.x = g.scale.y = Math.min(1, LEJOS * corto * 6 / 7 / (ABIERTO / 2)); } };
+    camara.add(g);
+    return g;
   })();
 
   /* ── LO QUE SE VE ── Las permutaciones de una pieza y la lectura; encima, aparte, lo que
@@ -792,7 +786,7 @@ function UMBRAL(obra) {
       glifos.remove(g); g.geometry.dispose(); g.material.dispose();
     }
     escena.glifos.forEach(function (g) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(OBRA.ANCHO, g.alto, OBRA.ESPESOR), new THREE.MeshLambertMaterial({ dithering: true }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(OBRA.ANCHO, g.alto, OBRA.ESPESOR), mate());
       m.position.set(g.x, g.y, g.z);
       m.userData = g;
       glifos.add(m);
@@ -802,22 +796,22 @@ function UMBRAL(obra) {
     $("lectura").value = lectura;
     Array.from($("permutaciones").options).forEach(function (o) { o.selected = elegidas.some(function (p) { return clave(p) === o.value; }); });
   }
-  /* El fondo no lo ilumina nadie. El valor que da la carta se toma como luz, no como color,
-     y por eso se ve más oscuro: donde la carta dice 86, 59, 36 la pantalla muestra 24, 11, 4.
-     Es parte de la regla. Un fondo puesto a mano se ve como se elige. */
-  function comoSeVe(hex) { return "#" + lineal(hex).getHexString(); }
+  /* El fondo no recibe luz: se ve tal como lo da la fórmula. */
+  function fondo() { return aMano.fondo || hexa(escena.fondo); }
   function pintar() {
-    mundo.background = aMano.fondo ? new THREE.Color(aMano.fondo) : lineal(hexa(escena.fondo));
+    const c = lineal(fondo()), claro = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.18;   // la tinta de los textos y de la retícula: negra o blanca, la que se lea
+    mundo.background = new THREE.Color(fondo());
     cubo.material.color.copy(lineal(aMano.cubo || hexa(escena.cubo)));
     glifos.children.forEach(function (m) { m.material.color.copy(lineal(aMano.glifos[clave(m.userData.perm)] || hexa(m.userData.color))); });
-    /* Del fondo que se ve sale la tinta de los textos y de la retícula: negra o blanca, la
-       que se lea. */
-    const visto = aMano.fondo || comoSeVe(hexa(escena.fondo)), c = lineal(visto);
-    const claro = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.18, raiz = document.documentElement.style;
     reticula.tintar(claro);
-    raiz.background = document.querySelector('meta[name="theme-color"]').content = marco.grupo.visible ? "#ececec" : visto;
-    raiz.setProperty("--tinta", marco.grupo.visible || claro ? "0,0,0" : "255,255,255");
+    document.documentElement.style.setProperty("--tinta", marco.visible || claro ? "0,0,0" : "255,255,255");
+    rodear();
     listarColores();
+  }
+  /* Lo que rodea a la imagen en el teléfono tiene el color de su borde de arriba. */
+  function rodear() {
+    const muro = new THREE.Color().setScalar(1 / Math.hypot(1, Math.tan(camara.fov * Math.PI / 360))).convertLinearToSRGB();
+    document.documentElement.style.background = document.querySelector('meta[name="theme-color"]').content = marco.visible ? "#" + muro.getHexString() : fondo();
   }
 
   /* ── EL MOMENTO ── El ángulo de cada glifo sale del reloj en cada fotograma.
@@ -828,8 +822,6 @@ function UMBRAL(obra) {
     glifos.children.forEach(function (m) { m.rotation.y = paralelos ? 0 : OBRA.angulo(m.userData.perm, s); });
   }
   function dibujar() {
-    marco.grupo.position.copy(camara.position);
-    marco.grupo.quaternion.copy(camara.quaternion);
     dibujante.render(mundo, camara);
   }
   /* La lectura del reloj. El botón 120 adelanta a mano desde ella; vale hasta que el reloj marca
@@ -846,33 +838,25 @@ function UMBRAL(obra) {
     mando.update();
     dibujar();
   }
+  /* ── LA MIRADA ── Quien mira está a un cubo de distancia de lo más cercano del cubo. De
+     frente, la cara de delante mide cinco de las siete celdas del lado corto de la pantalla,
+     como la retícula de las otras obras, y el campo es el que hace falta para eso: medio cubo
+     entre un cubo, por siete quintos, 0,7. */
   function medir() {
     dibujante.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
     dibujante.setSize(window.innerWidth, window.innerHeight);
     camara.aspect = window.innerWidth / window.innerHeight;
+    camara.fov = 360 / Math.PI * Math.atan(0.7 / Math.min(1, camara.aspect));
     camara.updateProjectionMatrix();
-    marco.ajustar(corto());
-    if (camara.position.distanceTo(donde) < 0.01 && mando.target.length() < 0.01) mirar(vista); else encuadrar();
+    if (escena) rodear();
   }
-  /* Alrededor del cubo queda siempre al menos una celda, como en las otras obras: su cara
-     mide cinco de las siete del lado corto de la pantalla, o menos. En vertical, la cámara
-     se aleja lo necesario. Si nadie la ha movido, al girar el aparato vuelve a su vista; si
-     alguien la ha movido, no se acerca sola. */
-  function corto() { const t = Math.tan(camara.fov * Math.PI / 360); return Math.min(t, t * camara.aspect); }   // medio lado corto, a distancia 1
-  let vista = "front", donde = new THREE.Vector3();
-  function encuadrar() {
-    const M = OBRA.LADO / 2, lejos = M + M * 7 / 5 / corto(), d = camara.position.clone().sub(mando.target);
-    if (d.length() < lejos) { camara.position.copy(d.setLength(lejos).add(mando.target)); mando.update(); }
-  }
-  const VISTAS = { front: [0, 0, 50], isometric: [50, 50, 50], top: [0, 80, 0], side: [50, 0, 0], diagonal: [-50, 50, -50] };
+  const VISTAS = { front: [0, 0, 1], isometric: [1, 1, 1], top: [0, 1, 0], side: [1, 0, 0], diagonal: [-1, 1, -1] };
   function mirar(v) {
-    vista = v;
+    const p = camara.position.fromArray(VISTAS[v] || VISTAS.front);
+    p.multiplyScalar(OBRA.LADO / 2 + OBRA.LADO / p.length());
     mando.target.set(0, 0, 0);
-    camara.position.fromArray(VISTAS[v] || VISTAS.front);
     camara.lookAt(0, 0, 0);
-    encuadrar();
     mando.update();
-    donde = camara.position.clone();
   }
   function acercar(k) { camara.position.sub(mando.target).multiplyScalar(k).add(mando.target); mando.update(); }
 
@@ -900,8 +884,8 @@ function UMBRAL(obra) {
     if (claves.length) { ponerAMano(claves); componer(); }
   });
   $("marco").addEventListener("click", function () {
-    marco.grupo.visible = !marco.grupo.visible;
-    this.textContent = marco.grupo.visible ? "Hide Front Wall" : "Show Front Wall";
+    marco.visible = !marco.visible;
+    this.textContent = marco.visible ? "Hide Front Wall" : "Show Front Wall";
     pintar();
   });
   $("rayos").addEventListener("click", function () {
@@ -924,7 +908,7 @@ function UMBRAL(obra) {
       borrar.addEventListener("click", function () { poner(null); pintar(); });
       caja.appendChild(d);
     };
-    fila("Background", aMano.fondo || comoSeVe(hexa(escena.fondo)), aMano.fondo, function (v) { aMano.fondo = v; });
+    fila("Background", fondo(), aMano.fondo, function (v) { aMano.fondo = v; });
     fila("Cube walls", aMano.cubo || hexa(escena.cubo), aMano.cubo, function (v) { aMano.cubo = v; });
     escena.glifos.forEach(function (g) {
       const k = clave(g.perm);
@@ -967,15 +951,12 @@ function UMBRAL(obra) {
     if (!detenida) girar();
     dibujante.setPixelRatio(1);
     dibujante.setSize(T, T, false);
-    for (let b = 0; b < altura; b += T) for (let a = 0; a < ancho; a += T) {
-      const w = Math.min(T, ancho - a), h = Math.min(T, altura - b);
+    for (let b = -oy; b < hoja.height - oy; b += T) for (let a = -ox; a < hoja.width - ox; a += T) {   // la hoja sigue más allá de la pantalla
+      const w = Math.min(T, hoja.width - ox - a), h = Math.min(T, hoja.height - oy - b);
       camara.setViewOffset(ancho, altura, a, b, T, T);
       dibujar();
       x.drawImage(dibujante.domElement, 0, 0, w, h, ox + a, oy + b, w, h);
     }
-    x.fillStyle = "rgb(" + x.getImageData(ox, oy, 1, 1).data.slice(0, 3).join(",") + ")";   // el resto de la hoja, del color del borde
-    if (oy) { x.fillRect(0, 0, hoja.width, oy); x.fillRect(0, oy + altura, hoja.width, hoja.height); }
-    if (ox) { x.fillRect(0, 0, ox, hoja.height); x.fillRect(ox + ancho, 0, hoja.width, hoja.height); }
     camara.clearViewOffset();
     medir();
     dibujar();
@@ -987,7 +968,7 @@ function UMBRAL(obra) {
     descargar(new Blob([JSON.stringify({
       piece: origen && origen.piece, seed: origen && origen.seed, born: origen && new Date(RELOJ.ORIGEN + nacida * 1000).toISOString(), rules: RELOJ.REGLAS,
       perms: elegidas.map(clave), mapping: { forma: L[0], color: L[1], x: L[2], y: L[3], z: L[4] },
-      colors: colores, bg: aMano.fondo || hexa(escena.fondo), cube: aMano.cubo || hexa(escena.cubo),
+      colors: colores, bg: fondo(), cube: aMano.cubo || hexa(escena.cubo),
       sceneSeed: escena.sceneSeed, S_global: escena.S_global,
       chroma_mode: habitada() ? "HABITATED" : "CANONICAL",
       overrides: { perms: aMano.glifos, bg: aMano.fondo, cube: aMano.cubo }
@@ -1011,12 +992,10 @@ function UMBRAL(obra) {
       const o = j.overrides || {};
       Object.keys(o.perms || {}).forEach(function (k) { if (todas.has(k) && valido(o.perms[k])) aMano.glifos[k] = valido(o.perms[k]); });
       aMano.fondo = valido(o.bg); aMano.cubo = valido(o.cube);
-      /* Lo guardado se abre como se guardó: un color que la regla ya no da se conserva. Los
-         archivos sin fecha de reglas oscurecían también el fondo puesto a mano. */
+      /* Un color guardado que la regla ya no da se conserva. */
       const canon = OBRA.escena(elegidas, lectura), propio = function (h, c) { return valido(h) && valido(h) !== hexa(c) ? valido(h) : null; };
       canon.glifos.forEach(function (g) { const k = clave(g.perm), c = propio((j.colors || {})[k], g.color); if (c) aMano.glifos[k] = c; });
-      if (aMano.fondo && !j.rules) aMano.fondo = comoSeVe(aMano.fondo);
-      if (!aMano.fondo && propio(j.bg, canon.fondo)) aMano.fondo = comoSeVe(propio(j.bg, canon.fondo));
+      aMano.fondo = aMano.fondo || propio(j.bg, canon.fondo);
       aMano.cubo = aMano.cubo || propio(j.cube, canon.cubo);
       componer();
     }).catch(function () { $("abrirJson").textContent = "Not a Thoughts file"; setTimeout(function () { $("abrirJson").textContent = "Load JSON"; }, 2500); });
@@ -1032,7 +1011,6 @@ function UMBRAL(obra) {
   }
 
   /* ── ENTRAR ── */
-  camara.position.set(0, 0, 50);
   window.addEventListener("resize", medir);
   medir();
   mirar(new URLSearchParams(location.search).get("view") || "front");   // dentro de otra página: ?view=top

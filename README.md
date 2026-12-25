@@ -37,6 +37,7 @@ Thoughts es la obra de origen y conserva las fórmulas de su autor. No usa la cu
 - **El alto** es la raíz de su cifra. **El lugar:** de izquierda a derecha y de atrás adelante, la cifra dice la capa; de abajo arriba, reparte el espacio libre de la columna.
 - **Qué glifos.** El genoma y el número de la pieza dan una secuencia, y de ella salen, una a una, Φ permutaciones. Se salta la que solo se diferencia de otra que ya está en dos cifras intercambiadas: en alguna lectura caerían en el mismo sitio. Así ningún glifo toca a otro en ninguna.
 - **El color** del fondo, del cubo y de cada glifo sale de una sola fórmula, a partir de las permutaciones, sus firmas y la lectura.
+- **La luz.** Hay una sola, la de quien mira, y está a un cubo de distancia. Una cara vuelta hacia ella tiene justo el color de la fórmula; al girar, se oscurece. El fondo no recibe luz: se ve tal como sale. El cubo es transparente y tiñe un quinto.
 - **La velocidad** es la amplitud de la firma menos uno: 1, 2, 3, 4 o 5. El tiempo lo da el reloj, desde que nace la pieza: todas nacen de frente.
 - **El final.** Una pieza de cada 24 lleva un solo glifo. Cuando las 120 permutaciones han estado solas no queda ninguna: la 2.851 nace vacía, el 9 de febrero de 2126.
 
@@ -51,7 +52,7 @@ Poems, Words y Letters dibujan la misma retícula de 5 × 5. Su lado son 125 par
 - Una abertura deja pasar una letra, con un muro a cada lado: mide 5 en Poems y 12,54 en Words. Se abre donde cae la suma. En Poems, la puerta que da al exterior está en el lado exterior más largo; si hay varios, en el que la deja más cerca de la suma.
 - Alrededor de la retícula queda una celda, en la pantalla y en la lámina: el lado corto mide siete. En Poems, media: la retícula no se ve, solo la casa, que casi nunca la llena.
 
-Time ocupa la fila central de la misma retícula, en el mismo sitio que Words y Letters; su cifra alza media celda. En Thoughts, alrededor del cubo queda al menos una.
+Time ocupa la fila central de la misma retícula, en el mismo sitio que Words y Letters; su cifra alza media celda. En Thoughts, de frente, la cara de delante del cubo ocupa también cinco de las siete.
 
 ## El diccionario de Words
 
