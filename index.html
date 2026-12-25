@@ -238,8 +238,8 @@ const RELOJ = (function () {
   /* 5 · OBRAS
      El título de una obra da su genoma: una permutación. La obra engendra una
      pieza en el instante en que las cinco manecillas marcan las cinco cifras del
-     genoma. La primera da una vuelta cada seis segundos y vuelve a pasar por la suya
-     muchas veces mientras las otras no se mueven: eso no es otra pieza. Una obra que se
+     genoma. La primera da una vuelta en menos de seis segundos y vuelve a pasar por la
+     suya muchas veces mientras las otras no se mueven: eso no es otra pieza. Una obra que se
      acaba no engendra más: `ultima` es el número de su última pieza. */
   function obra(titulo, ultima) {
     const genoma = P120[Math.floor(desde(titulo)() * 120)];
@@ -316,12 +316,12 @@ const RELOJ = (function () {
 
   /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
      fecha: va en la leyenda de la lámina, junto a la semilla. */
-  const REGLAS = "DEC.24.2026";
+  const REGLAS = "DEC.25.2026";
 
   return {
     REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
-    rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha
+    rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha, desde: desde, elegir: elegir
   };
 })();
 </script>
@@ -357,7 +357,7 @@ const RELOJ = (function () {
     return grupos;
   }
   /* Las cuatro se acaban: tras el nombre, el número de su última pieza, la vacía. */
-  const OBRAS = [["Poems", 539], ["Words", 439], ["Letters", 872], ["Thoughts", 1128]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
+  const OBRAS = [["Poems", 539], ["Words", 439], ["Letters", 872], ["Thoughts", 2851]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
   function mostrar() {
     const ahora = Math.max(0, RELOJ.segundos(Date.now())), filas = [];
     OBRAS.forEach(function (o) {

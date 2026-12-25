@@ -1,6 +1,7 @@
 /* Thoughts dentro de otra página (MINDS la abre en un marco con ?hide=1) y su giro.
    El giro sale del reloj por decisión del autor, 23 de diciembre de 2026: la escena no
-   arranca al entrar, está donde está. Sustituye a la rotación por fotograma. */
+   arranca al entrar, está donde está. Sustituye a la rotación por fotograma. Se cuenta desde
+   que nace la pieza, y los colores no se cambian por la dirección: 25 de diciembre. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { leer, obra } from "./cargar.mjs";
@@ -24,17 +25,12 @@ test("la biblioteca 3D va con la obra; la red es solo la reserva", () => {
 });
 
 test("el ángulo se calcula en cada fotograma del instante, no se acumula", () => {
-  assert.match(html, /m\.rotation\.y = OBRA\.angulo\(m\.userData\.perm, s\)/);
-  assert.match(html, /const s = RELOJ\.segundos\(Date\.now\(\)\)/);
+  assert.match(html, /m\.rotation\.y = paralelos \? 0 : OBRA\.angulo\(m\.userData\.perm, s\)/);
+  assert.match(html, /const s = RELOJ\.segundos\(Date\.now\(\)\) - nacida;/);
+  assert.match(html, /nacida = RELOJ\.segundos\(p\.ms\)/);
   assert.doesNotMatch(html, /rotation\.y\s*[+-]=/);
 });
 
-/* Desde el 23 de diciembre de 2026, por decisión del autor, las escenas no salen del
-   generador sino de la curva del genoma: 120 permutaciones × 120 lecturas. */
-test("la curva decide qué glifos conviven; el que no cabe espera", () => {
-  assert.match(html, /CURVA\.fila\(14400, reloj\.prenatales\(\)\.length, viene, CURVA\.losQueCaben\(reloj\.phi/);
-  assert.doesNotMatch(html, /RELOJ\.elegir|RELOJ\.desde/);
-  const { OBRA } = obra("dear_thoughts.html");
-  assert.equal(OBRA.LECTURAS.length, 120);
-  assert.ok(OBRA.admisible([OBRA.glifo(0, 0)]));
+test("la dirección no cambia los colores: con otro enlace se ve la misma escena", () => {
+  assert.deepEqual([...html.matchAll(/\.get\("(\w+)"\)/g)].map((m) => m[1]), ["view"]);
 });

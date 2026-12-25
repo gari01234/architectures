@@ -29,5 +29,5 @@ export const ver = {
   "dear_poems.html": (o, n) => { const p = o.pieza(n); return [p.recintos.map((r) => [r.x, r.y, r.w, r.h, o.poema(r.perm)]), p.puertas.map((d) => [d.vertical, d.muro, d.centro])]; },
   "dear_words.html": (o, n) => { const p = o.pieza(n); return [p.aberturas, p.palabras.map((c) => [c.texto, c.x, c.y])]; },
   "dear_letters.html": (o, n) => o.pieza(n).letras.map((c) => [c.texto, c.x, c.y]),
-  "dear_thoughts.html": (o, n) => { const p = o.pieza(n); return [0, 57, 119].map((i) => { const e = o.escena(p, i); return [e.fondo, e.cubo, e.glifos.map((g) => [g.perm, g.lectura, g.x, g.y, g.z, g.alto, g.color])]; }); }
+  "dear_thoughts.html": (o, n) => { const p = o.pieza(n); return [0, 57, 119].map((i) => { const e = o.escena(p, i); return [e.fondo, e.cubo, e.glifos.map((g) => [g.perm, g.x, g.y, g.z, g.alto, g.color])]; }); }
 };

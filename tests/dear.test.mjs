@@ -70,7 +70,7 @@ test("una pieza nace en el instante en que las cinco manecillas marcan su genoma
 
 test("la curva: cada genoma tiene, en el plano de su obra, los puntos que la obra necesita", () => {
   const casos = [["dear_poems.html", 113, 1, 120, [120, 1]], ["dear_letters.html", 16231, 1, 16225, [16225, 1]],
-                 ["dear_words.html", 5387, 1, 5450, [5450, 1]], ["dear_thoughts.html", 11, 4, 14400, [120, 120]]];
+                 ["dear_words.html", 5387, 1, 5450, [5450, 1]]];
   for (const [f, p, potencia, elementos, [largo, cuantas]] of casos) {
     const { CURVA, OBRA } = obra(f), g = OBRA.reloj.genoma, c = CURVA(g, p, potencia), vueltas = c.vueltas();
     assert.equal(c.puntos.length + 1, elementos, f);
@@ -90,12 +90,12 @@ test("la curva: cada genoma tiene, en el plano de su obra, los puntos que la obr
 
 /* Si cambia una huella, han cambiado las reglas: cambia también su fecha, en fuente/reloj.js. */
 test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
-  assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.24.2026");
+  assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.25.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "9226e922135c2477333e3f3f889b271a", "1..27": "632b08a073d6fa427cb1b9fdff4dbb3b", "28..539": "1fbb817962083f1d7ac1ef6c56173004" },
     "dear_words.html": { "1..47": "fe7ee9953727e86fa57790f9c382c592", "48..439": "4006682d27f809dc6fb6e728b61ac4f7" },
     "dear_letters.html": { "-72..-1": "931d56bb70566df2fafc69259f873670", "1..872": "581dc37a0a80abb55def5f0165bdcc59" },
-    "dear_thoughts.html": { "-30..-1": "997fed15a750336d4af87d5026a68a93", "1..1128": "21f32297938a7e68cde41a9c68702cb4" }
+    "dear_thoughts.html": { "-30..-1": "3a5a481fde31f98467507219e994e3a8", "1..2851": "8caf015c14c2ff32f6015e8edd388f7c" }
   };
   for (const f of VIVAS) {
     const { OBRA } = obra(f);
@@ -108,17 +108,16 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
 
 test("las cuatro se acaban igual: una última pieza sin nada, y ninguna más", () => {
   const fin = { "dear_poems.html": [539, "MAR.5.2045"], "dear_words.html": [439, "MAY.28.2041"],
-                "dear_letters.html": [872, "DEC.12.2057"], "dear_thoughts.html": [1128, "APR.20.2066"] };
+                "dear_letters.html": [872, "DEC.12.2057"], "dear_thoughts.html": [2851, "FEB.9.2126"] };
   const cuantos = { "dear_poems.html": (p) => p.recintos.length, "dear_words.html": (p) => p.palabras.length,
                     "dear_letters.html": (p) => p.letras.length, "dear_thoughts.html": (p) => p.length };
   for (const f of VIVAS) {
     const o = obra(f), { OBRA } = o, [ultima, fecha] = fin[f];
     for (const n of tramo(1, ultima - 1)) assert.ok(cuantos[f](OBRA.pieza(n)) > 0, f + " " + n);
     assert.equal(cuantos[f](OBRA.pieza(ultima)), 0);
-    assert.equal(cuantos[f](OBRA.pieza(ultima + 1)), 0);    // la siguiente sería otra vez la misma
-    assert.equal(cuantos[f](OBRA.pieza(0)), 0);
-    assert.equal(OBRA.reloj.piezas(Date.UTC(2100, 0, 1)).length, ultima);
-    assert.equal(OBRA.reloj.proxima(Date.UTC(2100, 0, 1)), Infinity);
+    if (f !== "dear_thoughts.html") for (const n of [0, ultima + 1]) assert.equal(cuantos[f](OBRA.pieza(n)), 0);   // en la curva, la siguiente sería otra vez la misma
+    assert.equal(OBRA.reloj.piezas(Date.UTC(2130, 0, 1)).length, ultima);
+    assert.equal(OBRA.reloj.proxima(Date.UTC(2130, 0, 1)), Infinity);
     assert.equal(nace(o, ultima), fecha);
   }
 });
@@ -315,42 +314,51 @@ test("Letters: cada letra en 624 lugares; ninguno vuelve, tampoco los de las pre
   assert.equal(lugares.size, 11722);
 });
 
-test("Thoughts: cada permutación en cada lectura, una vez, contando las prenatales; glifo y color suman el fondo", () => {
-  const { OBRA } = obra("dear_thoughts.html"), vistos = new Set();
-  let total = 0;
-  for (const n of [...tramo(-30, -1), ...tramo(1, 1127)]) {
-    const G = OBRA.pieza(n);
-    if (n !== 1122 && n !== 1127) assert.equal(G.length, OBRA.reloj.phi(n));
-    for (const g of G) { vistos.add(g.lectura * 120 + g.rango); total++; }
-  }
-  assert.equal(total, 14400);
-  assert.equal(vistos.size, 14400);
-  /* Un glifo solo es blanco; el cubo tiene el matiz del fondo. */
-  for (const n of tramo(1, 200)) {
-    const e = OBRA.escena(OBRA.pieza(n), 0);
-    if (OBRA.pieza(n).length === 1) assert.deepEqual(Array.from(e.glifos[0].color), [255, 255, 255]);
-    const matiz = ([r, g, b]) => (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180 / Math.PI + 360) % 360, d = Math.abs(matiz(e.fondo) - matiz(e.cubo));
-    assert.ok(Math.min(d, 360 - d) < 8, "escena " + n);
-  }
-  /* Sin glifos, el cubo es blanco sobre blanco. */
-  const vacia = OBRA.escena(OBRA.pieza(1128), 0);
-  assert.deepEqual([Array.from(vacia.fondo), Array.from(vacia.cubo), vacia.glifos.length], [[255, 255, 255], [255, 255, 255], 0]);
+test("Thoughts: 27 de las 30 escenas prenatales son las que su autor publicó en octubre", () => {
+  /* La huella se tomó en su página del 10 de octubre de 2026 (dfe5967), en diez de las 120 lecturas, con las permutaciones,
+     el lugar, la altura y todos los colores. Las otras tres, −9, −8 y −7, llevaban en ella menos glifos de los que pide Φ. */
+  const { OBRA } = obra("dear_thoughts.html"), iguales = tramo(-30, -1).filter((n) => ![-9, -8, -7].includes(n));
+  const vistas = iguales.map((n) => [0, 1, 2, 7, 23, 24, 59, 60, 88, 119].map((i) => {
+    const e = OBRA.escena(OBRA.pieza(n), i);
+    return [e.fondo, e.cubo, e.sceneSeed, e.S_global, e.desplazamiento, e.glifos.map((g) => [g.perm, g.color, g.x, g.y, g.z, g.alto])];
+  }));
+  assert.equal(huella(vistas), "032cc9bf83e00139f5a6acc01fa92312");
 });
 
-test("Thoughts: la velocidad es la amplitud de la firma; el tiempo, el de la manecilla más rápida", () => {
+test("Thoughts: cada escena tiene los glifos que pide Φ, se sostiene en las 120 lecturas y no sale dos veces", () => {
+  const { OBRA } = obra("dear_thoughts.html"), vistas = new Set();
+  for (const n of [...tramo(-30, -1), ...tramo(1, 2850)]) {
+    const P = OBRA.pieza(n), rangos = P.map((p) => p.join("")), escena = rangos.join(" ");
+    assert.equal(new Set(rangos).size, OBRA.reloj.phi(n), "pieza " + n);
+    assert.deepEqual([...rangos].sort(), rangos);           // por rango
+    assert.ok(OBRA.admisible(P));
+    assert.ok(!vistas.has(escena), "la escena " + n + " ya había salido");
+    vistas.add(escena);
+  }
+  /* Se acaba cuando cada permutación ha estado sola una vez. El cubo vacío tiene los colores que la página de octubre daba a
+     una escena sin permutaciones: #775379 y #5d89be. */
+  assert.equal([...vistas].filter((e) => e.length === 5).length, 120);
+  assert.equal(OBRA.reloj.phi(2851), 1);
+  const { fondo, cubo, glifos } = OBRA.escena(OBRA.pieza(2851), 0);
+  assert.deepEqual([fondo, cubo, glifos], [[119, 83, 121], [93, 137, 190], []]);
+});
+
+test("Thoughts: cinco amplitudes, cinco velocidades; el tiempo, el de la manecilla más rápida", () => {
   const { OBRA, RELOJ } = obra("dear_thoughts.html"), paso = Math.min(...RELOJ.PASO), vueltas = {};
   /* El ángulo se calcula del instante, no se suma. */
   assert.doesNotMatch(leer("dear_thoughts.html"), /rotation\.y\s*\+=/);
   for (const p of RELOJ.P120) {
-    const a = OBRA.amplitud(p), giro = (pasos) => OBRA.angulo(p, pasos * paso) / (2 * Math.PI);
-    vueltas[a] = 120 / a;
+    const v = OBRA.velocidad(p), giro = (pasos) => OBRA.angulo(p, pasos * paso) / (2 * Math.PI);
+    assert.equal(v, OBRA.amplitud(p) - 1);
+    vueltas[v] = 120 / v;
     const casi = (x, y) => { const d = Math.abs(x - y) % 1; assert.ok(Math.min(d, 1 - d) < 1e-6); };
-    casi(giro(1), a / 120);                                 // en un paso, tantos de los 120 como mide su amplitud
-    casi(giro(120 / a), 0);                                 // la vuelta dura un número entero de pasos
-    casi(giro(120 * 1e6 + 7), 7 * a / 120);
-    casi(giro(0), 0);                                       // en el origen, todos paralelos
+    casi(giro(1), v / 120);                                 // en un paso, tantas partes de 120 como dice su velocidad
+    casi(giro(120 / v), 0);                                 // la vuelta dura un número entero de pasos
+    casi(giro(120 * 1e6 + 7), 7 * v / 120);
+    casi(giro(0), 0);                                       // al nacer, todos de frente
+    casi(2 * giro(60), 0);                                  // y cada 60 pasos: la placa tiene dos caras iguales
   }
-  assert.deepEqual(vueltas, { 2: 60, 3: 40, 4: 30, 5: 24, 6: 20 });
+  assert.deepEqual(vueltas, { 1: 120, 2: 60, 3: 40, 4: 30, 5: 24 });
 });
 
 test("Time: las cifras son 255, el blanco de White, sobre 0", () => {
@@ -365,7 +373,7 @@ test("White: de 255 a 150, los 105 valores del número de su genoma", () => {
 
 test("el calendario anuncia el final de las obras que se acaban", () => {
   const lista = [...leer("index.html").matchAll(/\["(\w+)"(?:, (\d+))?\]/g)].map((m) => [m[1], Number(m[2] || 0)]);
-  assert.deepEqual(lista, [["Poems", 539], ["Words", 439], ["Letters", 872], ["Thoughts", 1128]]);
+  assert.deepEqual(lista, [["Poems", 539], ["Words", 439], ["Letters", 872], ["Thoughts", 2851]]);
   assert.doesNotMatch(leer("index.html"), /\b4\d\d \* DIA/);   // el plazo sale del reloj
   for (const [nombre, ultima] of lista) assert.ok(leer("dear_" + nombre.toLowerCase() + ".html").includes('RELOJ.obra("Dear: ' + nombre + '", ' + ultima + ")"));
 });
