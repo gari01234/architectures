@@ -336,8 +336,8 @@ const RELOJ = (function () {
    Un cubo y, dentro, glifos: cada uno es una permutación. Nada en la escena es
    letra, cifra ni icono.
 
-   Es la obra de origen. El sistema se llamó antes PRMTTN. Las fórmulas son las suyas:
-   qué glifos, su lugar, su altura, los colores y las cinco velocidades.
+   Es la obra de origen. El sistema se llamó antes PRMTTN, y de él vienen las fórmulas de la
+   altura, el lugar, los colores y las cinco velocidades.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
@@ -362,47 +362,66 @@ const OBRA = (function () {
   function velocidad(p) { return amplitud(p) - 1; }
   function angulo(p, s) { return 2 * Math.PI * (velocidad(p) * s / PASO / 120 % 1); }
 
-  /* ── EL CUBO ── Treinta unidades por lado, la suma de toda firma, en 5 × 5 × 5
-     celdas de seis. El glifo es una placa; su alto sale de una cifra. */
-  const LADO = 30, CELDA = 6, ANCHO = 4.5, ESPESOR = 0.5;
+  /* ── EL CUBO ── Treinta unidades por lado, la suma de toda firma: cinco capas de seis en
+     cada dirección. El glifo es una placa; su alto sale de una cifra. */
+  const LADO = 30, CAPA = 6, ANCHO = 4.5, ESPESOR = 0.5;
 
-  /* ── LA LECTURA ── Reparte las cinco cifras entre cinco atributos: forma, color,
-     x, y, z. Hay 120 y es una para toda la escena. Se abre en la primera, la identidad;
-     el botón 120 las recorre.
-     La celda es el rango más un desplazamiento común a toda la escena. Los rangos son
-     distintos: dos glifos nunca comparten celda. */
-  const LECTURAS = P120.map(function (p) { return p.map(function (x) { return x - 1; }); });
-  function desplazamiento(perms, i) { return (total(perms, rango) + i) % 125; }
+  /* ── LA LECTURA ── Reparte las cinco cifras entre cinco atributos: forma, color, x, y, z.
+     Una permutación tiene 120 lecturas. La lectura es una para toda la escena, y se abre en la
+     primera: la primera cifra da la forma; la segunda, el color; las otras tres, el lugar. La
+     forma y el lugar salen solo de su cifra; el color mezcla la lectura con las cinco.
+     El botón 120 las recorre. En cada toque, cada cifra pasa al atributo de al lado: la que
+     daba el color da la forma; la de x, el color; la de y, x; la de z, y; la de la forma, z.
+     A los cinco toques han dado la vuelta y giran entre sí las cuatro primeras; después, las
+     tres primeras, y después, las dos primeras: 5 · 4 · 3 · 2 son 120. Las tres giran al
+     revés: así, en ningún toque se queda una cifra en su atributo. */
+  function giros(l) {
+    const n = l.length;
+    return n < 2 ? [l] : [].concat.apply([], giros(l.slice(0, -1)).map(function (v) {
+      v = v.concat(l[n - 1]);
+      return v.map(function (_, k) { return v.map(function (_, j) { return v[(j + (n === 3 ? n - k : k)) % n]; }); });
+    }));
+  }
+  const LECTURAS = giros([0, 1, 2, 3, 4]);                  // la cifra que da cada atributo
+
+  /* ── EL LUGAR ── De izquierda a derecha y de atrás adelante, la cifra dice la capa. De abajo
+     arriba reparte el espacio que queda libre: con un 1, el glifo está abajo; con un 5, arriba.
+     Los que comparten columna comparten ese espacio, y van uno sobre otro por su cifra. En una
+     escena hecha a mano pueden no caber: entonces cada uno va como si estuviera solo. */
   function colocar(perms, i) {
-    const d = desplazamiento(perms, i);
-    return perms.map(function (p) {
-      const alto = ANCHO * Math.sqrt(p[LECTURAS[i][0]]), celda = (rango(p) + d) % 125, tope = LADO / 2 - alto / 2;
-      return {
-        perm: p, rango: rango(p), alto: alto, columna: Math.floor(celda / 25) * 5 + celda % 5,
-        x: (Math.floor(celda / 25) - 2) * CELDA,
-        y: Math.max(-tope, Math.min(tope, (Math.floor(celda / 5) % 5 - 2) * CELDA)),   // no sale del cubo
-        z: (celda % 5 - 2) * CELDA
-      };
+    const L = LECTURAS[i], columnas = new Map();
+    const G = perms.map(function (p) {
+      const g = { perm: p, rango: rango(p), alto: ANCHO * Math.sqrt(p[L[0]]), nivel: p[L[3]], x: (p[L[2]] - 3) * CAPA, y: 0, z: (p[L[4]] - 3) * CAPA };
+      const lugar = g.x + "," + g.z;
+      if (!columnas.has(lugar)) columnas.set(lugar, []);
+      columnas.get(lugar).push(g);
+      return g;
     });
+    columnas.forEach(function (C) {
+      const libre = LADO - total(C, function (g) { return g.alto; });
+      let base = -LADO / 2, antes = 1;
+      C.sort(function (a, b) { return a.nivel - b.nivel; }).forEach(function (g) {
+        base += libre * (g.nivel - antes) / 4;
+        g.y = libre < 0 ? (LADO - g.alto) * (g.nivel - 3) / 4 : base + g.alto / 2;
+        base += g.alto;
+        antes = g.nivel;
+      });
+    });
+    return G;
   }
 
   /* ── QUÉ GLIFOS ── El genoma y el número de la pieza son un texto, y el texto da una
-     secuencia (reloj.js). De ella salen conjuntos de Φ permutaciones distintas. Vale el
-     primero que no ha salido antes y que se sostiene en las 120 lecturas: los glifos altos
-     exceden su celda, y ningún par se toca en ninguna. El giro no cuenta: la huella que gira
-     mide 4,53, menos que la celda.
-     Una pieza de cada 24 lleva un solo glifo. Las permutaciones son 120: cuando todas han
-     estado solas no queda ninguna, nace una pieza vacía y la obra se acaba.
-     Antes del origen los números no saltan el cero: la pieza −1 lleva el 0. */
+     secuencia (reloj.js). De ella salen, una a una, Φ permutaciones. La que solo se diferencia
+     de otra que ya está en dos cifras intercambiadas se salta: en alguna lectura esas dos
+     cifras dan la forma y el color, y las dos permutaciones caerían en el mismo sitio.
+     Así ningún glifo toca a otro en ninguna de las 120 lecturas. En una columna hay como mucho
+     tres, y de tres alturas distintas: juntos miden menos que el cubo. Girar tampoco los acerca:
+     la huella que gira mide 4,53, menos que la capa.
+     Una escena no sale dos veces. Una pieza de cada 24 lleva un solo glifo. Las permutaciones
+     son 120: cuando todas han estado solas no queda ninguna, nace una pieza vacía y la obra se
+     acaba. Antes del origen los números no saltan el cero: la pieza −1 lleva el 0. */
   function semilla(n) { return reloj.genoma.join(",") + "#" + (n < 0 ? n + 1 : n); }
-  function admisible(perms) {
-    for (let i = 0; i < 120; i++) {
-      const G = colocar(perms, i);
-      for (let a = 0; a < G.length; a++) for (let b = a + 1; b < G.length; b++)
-        if (G[a].columna === G[b].columna && Math.abs(G[a].y - G[b].y) <= (G[a].alto + G[b].alto) / 2) return false;
-    }
-    return true;
-  }
+  function intercambio(p, q) { return p.filter(function (x, k) { return x !== q[k]; }).length === 2; }
   const HECHAS = new Map(), PRENATALES = reloj.prenatales().length;
   function pieza(n) {
     if (!HECHAS.has(n)) HECHAS.set(n, (function () {
@@ -410,8 +429,16 @@ const OBRA = (function () {
       for (let k = (n < 0 ? n + 1 : n) - 24; k > -PRENATALES; k -= 24) antes.add(String(pieza(k > 0 ? k : k - 1)));   // las de Φ glifos
       if (m === 1 && antes.size === 120) return [];
       for (;;) {
-        const perms = RELOJ.elegir(sec, m).sort(function (p, q) { return rango(p) - rango(q); });
-        if (!antes.has(String(perms)) && admisible(perms)) return perms;
+        const perms = [];
+        let quedan = P120;
+        while (perms.length < m && quedan.length) {
+          const p = P120[Math.floor(sec() * 120)];
+          if (quedan.indexOf(p) < 0) continue;
+          perms.push(p);
+          quedan = quedan.filter(function (q) { return q !== p && !intercambio(p, q); });
+        }
+        perms.sort(function (p, q) { return rango(p) - rango(q); });
+        if (perms.length === m && !antes.has(String(perms))) return perms;   // si no queda ninguna que quepa, otra vez, con lo que sigue
       }
     })());
     return HECHAS.get(n);
@@ -420,8 +447,8 @@ const OBRA = (function () {
   /* ── EL COLOR ── Una sola fórmula para el fondo, el cubo y los glifos. Mezcla enteros, uno
      tras otro (FNV-1a), los revuelve, y el resultado es una casilla de la carta: 144
      matices × 12 saturaciones × 12 valores. Entran siempre:
-       la escena    37 · Σ rango + 101 · Σ rango² + 53 · lectura, módulo 360, y la suma de las
-                    cifras que la lectura da a x, y, z, módulo 125;
+       la escena    37 · Σ rango + 101 · Σ rango² + 53 · rango de la lectura, módulo 360, y la
+                    suma de las cifras que la lectura da a x, y, z, módulo 125;
        tres llaves  las primeras cifras de π;
        una etiqueta GLYF, BGPR o WALL.
      Después, en un glifo, su rango, sus cifras y su firma; en el fondo, cuántos glifos hay y
@@ -446,11 +473,11 @@ const OBRA = (function () {
   /* ── LA ESCENA ── perms va por rango: el primero y el último son el menor y el mayor. */
   function escena(perms, i) {
     const L = LECTURAS[i], n = perms.length, NADA = [0, 0, 0, 0, 0];   // sin glifos, la firma es cero
-    const sceneSeed = (37 * total(perms, rango) + 101 * total(perms, function (p) { return rango(p) * rango(p); }) + 53 * i) % 360;
+    const sceneSeed = (37 * total(perms, rango) + 101 * total(perms, function (p) { return rango(p) * rango(p); }) + 53 * rango(L.map(function (x) { return x + 1; }))) % 360;
     const S_global = total(perms, function (p) { return p[L[2]] + p[L[3]] + p[L[4]]; }) % 125;
     const color = function (etiqueta, propio) { return casilla(mezclar([sceneSeed, S_global].concat(PI, etiqueta, propio))); };
     return {
-      lectura: i, sceneSeed: sceneSeed, S_global: S_global, desplazamiento: desplazamiento(perms, i),
+      lectura: i, sceneSeed: sceneSeed, S_global: S_global,
       fondo: color(BGPR, [n].concat(n ? firma(perms[0]) : NADA)), cubo: color(WALL, [n + 1].concat(n ? firma(perms[n - 1]) : NADA)),
       glifos: colocar(perms, i).map(function (g) { return Object.assign(g, { color: color(GLYF, [g.rango].concat(g.perm, firma(g.perm))) }); })
     };
@@ -458,7 +485,7 @@ const OBRA = (function () {
 
   return {
     titulo: "Dear: Thoughts", reloj: reloj, LECTURAS: LECTURAS, LADO: LADO, ANCHO: ANCHO, ESPESOR: ESPESOR,
-    firma: firma, amplitud: amplitud, velocidad: velocidad, angulo: angulo, semilla: semilla, admisible: admisible, pieza: pieza, escena: escena
+    firma: firma, amplitud: amplitud, velocidad: velocidad, angulo: angulo, semilla: semilla, colocar: colocar, pieza: pieza, escena: escena
   };
 })();
 </script>
@@ -931,7 +958,7 @@ function UMBRAL(obra) {
       piece: origen && origen.piece, seed: origen && origen.seed, born: origen && new Date(RELOJ.ORIGEN + nacida * 1000).toISOString(), rules: RELOJ.REGLAS,
       perms: elegidas.map(clave), mapping: { forma: L[0], color: L[1], x: L[2], y: L[3], z: L[4] },
       colors: colores, bg: aMano.fondo || hexa(escena.fondo), cube: aMano.cubo || hexa(escena.cubo),
-      sceneSeed: escena.sceneSeed, S_global: escena.S_global, globalShift: escena.desplazamiento,
+      sceneSeed: escena.sceneSeed, S_global: escena.S_global,
       chroma_mode: habitada() ? "HABITATED" : "CANONICAL",
       overrides: { perms: aMano.glifos, bg: aMano.fondo, cube: aMano.cubo }
     }, null, 2)], { type: "application/json" }), nombrar() + ".json");
