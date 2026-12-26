@@ -19,6 +19,7 @@ test("cada página se basta a sí misma: scripts válidos y ninguna copia aparta
     for (const [, codigo] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if (codigo.trim()) new vm.Script(codigo, { filename: f });
     assert.equal(armar(html), html, f + ": ejecutar node fuente/armar.mjs");
     assert.doesNotMatch(html, /Math\.random/, f);
+    assert.doesNotMatch(html, /Europe\/|timeZone|toLocale/, f + ": las fechas van en la hora universal");
   }
 });
 
@@ -26,7 +27,7 @@ test("el origen se calcula: el primer día de fertilidad 5 desde la referencia",
   const { RELOJ } = obra("dear_poems.html");
   assert.equal(RELOJ.REFERENCIA, "MAY.16.2026");
   assert.equal(RELOJ.NATAL, "JUN.22.2026");
-  assert.equal(new Date(RELOJ.ORIGEN).toISOString(), "2026-06-21T22:00:00.000Z");
+  assert.equal(new Date(RELOJ.ORIGEN).toISOString(), "2026-06-22T00:00:00.000Z");      // en la hora universal
   assert.deepEqual(Array.from(RELOJ.PASO, (p) => Math.round(5 * Math.log2(p))), [1, 98, 115, 54, 89]);
 });
 

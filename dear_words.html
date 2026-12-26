@@ -157,11 +157,11 @@ const RELOJ = (function () {
   }
 
   /* 3 · ORIGEN
-     El día natal no se escribe: se calcula. Es el primero, desde la fecha de
-     referencia, cuya fertilidad es exactamente 5:
+     El día natal no se escribe: se calcula. Es el primero, desde el comienzo del
+     proyecto, cuya fertilidad es exactamente 5:
        fertilidad = 1 + ( [ r(día)·r(mes)·r(cifras del año) + día + mes ] mod 24 )
-     con r = raíz digital. El origen es la medianoche de ese día en Alemania:
-     un instante, el mismo en cualquier lugar. */
+     con r = raíz digital. El origen es la medianoche de ese día en la hora
+     universal, la que llevan por dentro todos los aparatos: ningún lugar. */
   const MESES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   const DIA = 86400000;
   function raiz(n) { return n === 0 ? 0 : 1 + (n - 1) % 9; }
@@ -177,7 +177,7 @@ const RELOJ = (function () {
   let natal = referencia;
   while (fertilidad(new Date(natal).getUTCDate(), new Date(natal).getUTCMonth() + 1,
                     new Date(natal).getUTCFullYear()) !== 5) natal += DIA;
-  const ORIGEN = natal - 2 * 3600 * 1000;                   // Alemania en junio: UTC+2
+  const ORIGEN = natal;
 
   /* 4 · MANECILLAS
      El día natal engendra cinco permutaciones. Cada una es una manecilla:
@@ -259,13 +259,11 @@ const RELOJ = (function () {
     };
   }
 
-  /* La fecha de una pieza se escribe en la hora del origen, no en la del
-     aparato: la misma pieza lleva la misma fecha en todas partes. */
+  /* La fecha de una pieza se escribe también en la hora universal, no en la del
+     lugar: la misma pieza lleva la misma fecha en todas partes. */
   function fecha(ms) {
-    const p = {};
-    new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", year: "numeric", month: "numeric", day: "numeric" })
-      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = Number(x.value); });
-    return { dia: p.day, mes: p.month, anio: p.year, texto: MESES[p.month - 1] + "." + p.day + "." + p.year };
+    const d = new Date(ms);
+    return { dia: d.getUTCDate(), mes: d.getUTCMonth() + 1, anio: d.getUTCFullYear(), texto: escribir(ms) };
   }
 
   /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta

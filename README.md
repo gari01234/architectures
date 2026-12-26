@@ -14,7 +14,7 @@ Cinco obras y su reloj, por el orden de sus estaciones: Poems, Words, White, Let
 
 ## La ley
 
-El título de una obra da su genoma, y el genoma, cuándo nacen sus piezas.
+El reloj empieza el 22 de junio de 2026 a medianoche, en la hora universal: es el primer día de fertilidad 5 desde el 16 de mayo, cuando empezó el proyecto. El título de una obra da su genoma, y el genoma, cuándo nacen sus piezas.
 
 En Poems, Words y Letters, las cinco cifras del genoma son también los cinco coeficientes de una curva, y de ella sale lo que hay en cada pieza (`fuente/curva.js`):
 
