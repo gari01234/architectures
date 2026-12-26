@@ -31,13 +31,13 @@ Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero.
 3. La suma decide lo que es de toda la pieza: el lugar de los recintos y de las puertas, los vanos.
 4. Nada sale dos veces, tampoco lo que salió en una pieza prenatal: ni una planta en Poems, ni una palabra en Words, ni un lugar en Letters. Cuando no queda nada, nace una pieza vacía y la obra se acaba. Thoughts sigue la misma ley: ninguna escena sale dos veces.
 
-Thoughts es la obra de origen y conserva las fórmulas de su autor. No usa la curva:
+Thoughts es la obra de origen. No usa la curva:
 
 - **La lectura** reparte las cinco cifras entre cinco atributos: forma, color, x, y, z. Es una para toda la escena, y la da el reloj. Cada manecilla lleva un atributo; cuando las cinco marcan cinco cifras distintas, marcan una permutación, y esa es la lectura hasta que marcan otra. Una pieza nace cuando marcan el genoma: en la primera. En cada toque del botón 120, cada cifra pasa al atributo de al lado, hasta que el reloj marca otra lectura.
 - **El alto** es la raíz de su cifra. **El lugar:** de izquierda a derecha y de atrás adelante, la cifra dice la capa; de abajo arriba, reparte el espacio libre de la columna.
 - **Qué glifos.** El genoma y el número de la pieza dan una secuencia, y de ella salen, una a una, Φ permutaciones. Se salta la que solo se diferencia de otra que ya está en dos cifras intercambiadas: en alguna lectura caerían en el mismo sitio. Así ningún glifo toca a otro en ninguna.
-- **El color** del fondo, del cubo y de cada glifo sale de una sola fórmula, a partir de las permutaciones, sus firmas y la lectura.
-- **La luz.** Hay una sola, la de quien mira, y está a un cubo de distancia. Una cara vuelta hacia ella tiene justo el color de la fórmula; al girar, se oscurece. El fondo no recibe luz: se ve tal como sale. El cubo es transparente y tiñe un quinto.
+- **El color.** El genoma, las permutaciones de la escena y la que marca el reloj son un texto, y el texto da una secuencia, como el título da el genoma. De ella salen, uno a uno, el fondo, el cubo y cada glifo. Cada color es cualquiera de los 16.777.216 de la pantalla: no hay paleta.
+- **La luz.** Hay una sola, la de quien mira, y está a un cubo de distancia. Una cara vuelta hacia ella tiene justo su color; al girar, se oscurece. El fondo no recibe luz: se ve tal como sale. El cubo es transparente y tiñe un quinto.
 - **La velocidad** es la amplitud de la firma menos uno: 1, 2, 3, 4 o 5. El tiempo lo da el reloj, desde que nace la pieza: todas nacen de frente.
 - **El final.** Una pieza de cada 24 lleva un solo glifo. Cuando las 120 permutaciones han estado solas no queda ninguna: la 2.851 nace vacía, el 9 de febrero de 2126.
 
@@ -97,6 +97,6 @@ Si la palabra solo está en la lista por otra forma, la prueba se hace con esa: 
 1. Lo nacido no cambia. Una pieza es su semilla (`genoma#número`) y las reglas; `tests/` guarda la huella de todas, también de las que faltan por nacer. Si una regla cambia alguna pieza, cambia también la fecha de las reglas, `REGLAS` en `fuente/reloj.js`: va en la leyenda de la lámina.
 2. Hay un solo reloj. Se edita en `fuente/reloj.js`, nunca dentro de una página.
 3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 5.360 palabras: no tiene piezas prenatales.
-4. Las fórmulas de Thoughts son de su autor y no se cambian sin él. `tests/` guarda la huella de los colores y las alturas de 27 escenas, tomada de la página que publicó en octubre. La velocidad cuenta pasos de la manecilla más rápida: en cada uno, un glifo avanza tantas partes de una vuelta de 120 como dice su velocidad. El ángulo se calcula del tiempo que hace que nació la pieza; no se acumula ni empieza al entrar. Los colores no se cambian por la dirección de la página.
+4. Las reglas de Thoughts son de su autor y no se cambian sin él. `tests/` guarda la huella de las alturas de 27 escenas, tomada de la página que publicó en octubre. La velocidad cuenta pasos de la manecilla más rápida: en cada uno, un glifo avanza tantas partes de una vuelta de 120 como dice su velocidad. El ángulo se calcula del tiempo que hace que nació la pieza; no se acumula ni empieza al entrar. Los colores no se cambian por la dirección de la página.
 5. La composición no depende de la letra instalada: los anchos están en `fuente/letra.js`. Entre dos letras queda el aire que traen, y ninguno más.
 6. Las piezas vivas se cuentan 1, 2, 3…; las prenatales, −1, −2, −3… No hay pieza 0.

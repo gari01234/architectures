@@ -320,7 +320,7 @@ const RELOJ = (function () {
 
   /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
      fecha: va en la leyenda de la lámina, junto a la semilla. */
-  const REGLAS = "DEC.25.2026";
+  const REGLAS = "DEC.26.2026";
 
   return {
     REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
@@ -336,8 +336,8 @@ const RELOJ = (function () {
    Un cubo y, dentro, glifos: cada uno es una permutación. Nada en la escena es
    letra, cifra ni icono.
 
-   Es la obra de origen. El sistema se llamó antes PRMTTN, y de él vienen las fórmulas de la
-   altura, el lugar, los colores y las cinco velocidades.
+   Es la obra de origen. El sistema se llamó antes PRMTTN, y de él vienen la altura, el lugar y
+   las cinco velocidades.
    ══════════════════════════════════════════════════════════════════════ */
 const OBRA = (function () {
   "use strict";
@@ -369,8 +369,7 @@ const OBRA = (function () {
   /* ── LA LECTURA ── Reparte las cinco cifras entre cinco atributos: forma, color, x, y, z.
      Una permutación tiene 120 lecturas. En la primera, la primera cifra da la forma; la
      segunda, el color; las otras tres, el lugar. La forma y el lugar salen solo de su cifra; el
-     color mezcla la lectura con las cinco. La lectura es una para toda la escena, y la da el
-     reloj.
+     color, de la escena entera. La lectura es una para toda la escena, y la da el reloj.
      El botón 120 las recorre. En cada toque, cada cifra pasa al atributo de al lado: la que
      daba el color da la forma; la de x, el color; la de y, x; la de z, y; la de la forma, z.
      A los cinco toques han dado la vuelta y giran entre sí las cuatro primeras; después, las
@@ -466,43 +465,18 @@ const OBRA = (function () {
     return HECHAS.get(n);
   }
 
-  /* ── EL COLOR ── Una sola fórmula para el fondo, el cubo y los glifos. Mezcla enteros, uno
-     tras otro (FNV-1a), los revuelve, y el resultado es una casilla de la carta: 144
-     matices × 12 saturaciones × 12 valores. Entran siempre:
-       la escena    37 · Σ rango + 101 · Σ rango² + 53 · rango de la lectura, módulo 360, y la
-                    suma de las cifras que la lectura da a x, y, z, módulo 125;
-       tres llaves  las primeras cifras de π;
-       una etiqueta GLYF, BGPR o WALL.
-     Después, en un glifo, su rango, sus cifras y su firma; en el fondo, cuántos glifos hay y
-     la firma del primero; en el cubo, cuántos más uno y la firma del último.
-     No hay corrección de contraste ni de armonía. */
-  const PI = [0x243f6a88, 0x85a308d3, 0x13198a2e], GLYF = 0x474c5946, BGPR = 0x42475052, WALL = 0x57414c4c;
-  function mezclar(enteros) {
-    let h = 0x811c9dc5;
-    enteros.forEach(function (v) { h = Math.imul(h ^ v, 16777619); });
-    h = Math.imul(h ^ h >>> 16, 0x7feb352d);
-    h = Math.imul(h ^ h >>> 15, 0x846ca68b);
-    return (h ^ h >>> 16) >>> 0;
-  }
-  function casilla(k) {                                     // → [r, g, b], de 0 a 255
-    k %= 144 * 12 * 12;
-    const h = k % 144 * 2.5, s = 0.25 + 0.72 * (Math.floor(k / 144) % 12) / 11, v = 0.20 + 0.75 * Math.floor(k / 1728) / 11;
-    const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
-    const q = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h / 60)];
-    return q.map(function (y) { return Math.round((y + m) * 255); });
-  }
-
-  /* ── LA ESCENA ── perms va por rango: el primero y el último son el menor y el mayor. */
+  /* ── LA ESCENA ── Los volúmenes en su sitio, y los colores. La escena y lo que marca el reloj son
+     un texto: el genoma, las permutaciones y la que han marcado las manecillas,
+     «1,2,5,4,3#42531#31245». El texto da una secuencia (reloj.js), como el título da el genoma, y
+     de ella salen, uno a uno, el color del fondo, el del cubo y el de cada glifo, por su rango. Cada
+     uno es cualquiera de los 16.777.216 de la pantalla. No hay paleta, ni corrección de
+     contraste ni de armonía. */
   function escena(perms, i) {
-    const L = LECTURAS[i], n = perms.length, NADA = [0, 0, 0, 0, 0];   // sin glifos, la firma es cero
-    const sceneSeed = (37 * total(perms, rango) + 101 * total(perms, function (p) { return rango(p) * rango(p); }) + 53 * rango(L.map(function (x) { return x + 1; }))) % 360;
-    const S_global = total(perms, function (p) { return p[L[2]] + p[L[3]] + p[L[4]]; }) % 125;
-    const color = function (etiqueta, propio) { return casilla(mezclar([sceneSeed, S_global].concat(PI, etiqueta, propio))); };
-    return {
-      lectura: i, sceneSeed: sceneSeed, S_global: S_global,
-      fondo: color(BGPR, [n].concat(n ? firma(perms[0]) : NADA)), cubo: color(WALL, [n + 1].concat(n ? firma(perms[n - 1]) : NADA)),
-      glifos: colocar(perms, i).map(function (g) { return Object.assign(g, { color: color(GLYF, [g.rango].concat(g.perm, firma(g.perm))) }); })
-    };
+    const cifras = function (p) { return p.join(""); };
+    const sec = RELOJ.desde([reloj.genoma.join(","), perms.map(cifras).join(" "), cifras(LECTURAS[i].map(function (k) { return reloj.genoma[k]; }))].join("#"));
+    const color = function () { const k = Math.floor(sec() * 16777216); return [k >> 16, k >> 8 & 255, k & 255]; };   // → [r, g, b], de 0 a 255
+    const fondo = color(), cubo = color();
+    return { lectura: i, fondo: fondo, cubo: cubo, glifos: colocar(perms, i).map(function (g) { return Object.assign(g, { color: color() }); }) };
   }
 
   return {
@@ -514,11 +488,8 @@ const OBRA = (function () {
 <script>
 /* El fondo se pinta antes de cargar la biblioteca 3D: la página no parpadea en blanco. */
 (function () {
-  const p = OBRA.reloj.piezas(Date.now()).pop(), c = OBRA.escena(OBRA.pieza(p.n), 0).fondo;
-  document.documentElement.style.background = "rgb(" + c.map(function (x) {
-    x /= 255;
-    return Math.floor(255 * (x < 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));   // como llega a la pantalla
-  }).join(",") + ")";
+  const ahora = Date.now(), p = OBRA.reloj.piezas(ahora).pop();
+  document.documentElement.style.background = "rgb(" + OBRA.escena(OBRA.pieza(p.n), OBRA.lectura(RELOJ.segundos(ahora))).fondo.join(",") + ")";
 })();
 </script>
 <!-- La biblioteca 3D vive junto a la obra (lib/). Si el archivo se abre suelto, se toma de la red. -->
@@ -710,7 +681,7 @@ function UMBRAL(obra) {
   Object.assign(mando, { enableDamping: true, dampingFactor: 0.1, minDistance: 10, maxDistance: 200, screenSpacePanning: false });
 
   /* Hay una sola luz, la de quien mira: va con la cámara y no pierde fuerza con la distancia.
-     Una cara vuelta hacia ella tiene justo el color que da la fórmula; al girar, se oscurece. */
+     Una cara vuelta hacia ella tiene justo su color; al girar, se oscurece. */
   camara.add(new THREE.PointLight(0xffffff, 1));
   mundo.add(camara);
   function mate(mas) { return new THREE.MeshPhongMaterial(Object.assign({ specular: 0x000000, dithering: true }, mas)); }
@@ -796,7 +767,7 @@ function UMBRAL(obra) {
     $("lectura").value = lectura;
     Array.from($("permutaciones").options).forEach(function (o) { o.selected = elegidas.some(function (p) { return clave(p) === o.value; }); });
   }
-  /* El fondo no recibe luz: se ve tal como lo da la fórmula. */
+  /* El fondo no recibe luz: se ve tal como sale. */
   function fondo() { return aMano.fondo || hexa(escena.fondo); }
   function pintar() {
     const c = lineal(fondo()), claro = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.18;   // la tinta de los textos y de la retícula: negra o blanca, la que se lea
@@ -969,7 +940,6 @@ function UMBRAL(obra) {
       piece: origen && origen.piece, seed: origen && origen.seed, born: origen && new Date(RELOJ.ORIGEN + nacida * 1000).toISOString(), rules: RELOJ.REGLAS,
       perms: elegidas.map(clave), mapping: { forma: L[0], color: L[1], x: L[2], y: L[3], z: L[4] },
       colors: colores, bg: fondo(), cube: aMano.cubo || hexa(escena.cubo),
-      sceneSeed: escena.sceneSeed, S_global: escena.S_global,
       chroma_mode: habitada() ? "HABITATED" : "CANONICAL",
       overrides: { perms: aMano.glifos, bg: aMano.fondo, cube: aMano.cubo }
     }, null, 2)], { type: "application/json" }), nombrar() + ".json");

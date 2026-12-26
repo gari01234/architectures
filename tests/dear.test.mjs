@@ -109,12 +109,12 @@ test("la curva: ningún plano menor de lado primo da la vuelta que la obra neces
 
 /* Si cambia una huella, han cambiado las reglas: cambia también su fecha, en fuente/reloj.js. */
 test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
-  assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.25.2026");
+  assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.26.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
     "dear_words.html": { "1..47": "d5a42c94489cf8e88b704cc957aa69f5", "48..434": "7ce8f3694ff56b765fac6b7298d5ad9c" },
     "dear_letters.html": { "-72..-1": "d885e30f8e307134620debfe464c7d41", "1..641": "1a906f878f9eb3a275e76608d127cf77" },
-    "dear_thoughts.html": { "-30..-1": "99a780c9c03ade0bf3c9e27404541e45", "1..2851": "c65777f1203f1648e556c7c1c7f8dc1c" }
+    "dear_thoughts.html": { "-30..-1": "d478a2351bf1c7ebbf5738a3920e0c75", "1..2851": "a2641e2baac875df330eddc488e53319" }
   };
   for (const f of VIVAS) {
     const { OBRA } = obra(f);
@@ -355,7 +355,7 @@ test("Letters: cada letra en 624 lugares; ninguno vuelve, tampoco los de las pre
   assert.equal(lugares.size, 8823);
 });
 
-test("Thoughts: la altura y los colores salen de las fórmulas que su autor publicó en octubre", () => {
+test("Thoughts: la altura sale de la fórmula que su autor publicó en octubre", () => {
   /* La huella se tomó con las 27 escenas de su página del 10 de octubre de 2026 (dfe5967), en diez de las 120 lecturas. El lugar
      salía entonces del rango; desde el 25 de diciembre sale de las cifras, como en 2025, y las escenas son otras. */
   const { OBRA } = obra("dear_thoughts.html"), escenas = [
@@ -389,11 +389,23 @@ test("Thoughts: la altura y los colores salen de las fórmulas que su autor publ
   ];
   const lecturas = ["01234", "01243", "01324", "02143", "04321", "10234", "14320", "20134", "30421", "43210"]
     .map((l) => OBRA.LECTURAS.findIndex((x) => x.join("") === l));
-  const vistas = escenas.map((e) => e.split(" ").map((p) => [...p].map(Number))).map((perms) => lecturas.map((i) => {
-    const v = OBRA.escena(perms, i);
-    return [v.fondo, v.cubo, v.sceneSeed, v.S_global, v.glifos.map((g) => [g.perm, g.color, g.alto])];
-  }));
-  assert.equal(huella(vistas), "6deda6457a92b4795e77e6452e3ef19b");
+  const vistas = escenas.map((e) => e.split(" ").map((p) => [...p].map(Number))).map((perms) => lecturas.map((i) =>
+    OBRA.escena(perms, i).glifos.map((g) => [g.perm, g.alto])));
+  assert.equal(huella(vistas), "08f7e66b015f860dbeb0ff5e51422ee7");
+});
+
+test("Thoughts: los colores los da el motor, de la escena y de lo que marca el reloj", () => {
+  const { OBRA, RELOJ } = obra("dear_thoughts.html"), G = OBRA.reloj.genoma, junta = (p) => Array.from(p).join("");
+  for (const n of tramo(-30, 2850).filter((n) => n && (n < 48 || n % 97 === 0))) for (const i of [0, 29, 57, 119]) {
+    const perms = OBRA.pieza(n), v = OBRA.escena(perms, i);
+    const sec = RELOJ.desde([Array.from(G).join(","), Array.from(perms, junta).join(" "), junta(OBRA.LECTURAS[i].map((k) => G[k]))].join("#"));
+    for (const c of [v.fondo, v.cubo, ...v.glifos.map((g) => g.color)]) assert.equal(c[0] * 65536 + c[1] * 256 + c[2], Math.floor(sec() * 2 ** 24));
+  }
+  /* Tres escenas, calculadas aparte en Python. */
+  const hex = (n, i) => { const v = OBRA.escena(OBRA.pieza(n), i); return [v.fondo, v.cubo, v.glifos[0].color].map((c) => Array.from(c, (x) => x.toString(16).padStart(2, "0")).join("")); };
+  assert.deepEqual([hex(-30, 0), hex(-1, 29), hex(1, 0)], [["658ff8", "07ff37", "38b496"], ["e122bc", "b6a390", "9cb933"], ["ab6a1e", "b5f588", "b7943e"]]);
+  /* El fondo que se pinta antes de cargar la biblioteca es el mismo que el de la obra. */
+  assert.ok(leer("dear_thoughts.html").includes('OBRA.escena(OBRA.pieza(p.n), OBRA.lectura(RELOJ.segundos(ahora))).fondo.join(",")'));
 });
 
 test("Thoughts: 120 lecturas, y en cada toque las cinco cifras cambian de atributo", () => {
@@ -462,12 +474,11 @@ test("Thoughts: cada escena tiene los glifos que pide Φ, ninguno toca a otro en
   /* El caso más apretado: en una columna, las cifras 3, 4 y 5 en la forma y en la vertical. */
   const justo = (OBRA.LADO - OBRA.ANCHO * (Math.sqrt(3) + 2 + Math.sqrt(5))) / 4;
   assert.ok(Math.abs(menor - justo) < 1e-9 && justo > 0.78, String(menor));
-  /* Se acaba cuando cada permutación ha estado sola una vez. El cubo vacío tiene los colores que la página de octubre daba a
-     una escena sin permutaciones: #775379 y #5d89be. */
+  /* Se acaba cuando cada permutación ha estado sola una vez. El cubo vacío también tiene sus colores: #a2ff5c y #13727f. */
   assert.equal([...vistas].filter((e) => e.length === 5).length, 120);
   assert.equal(OBRA.reloj.phi(2851), 1);
   const { fondo, cubo, glifos } = OBRA.escena(OBRA.pieza(2851), 0);
-  assert.deepEqual([fondo, cubo, glifos], [[119, 83, 121], [93, 137, 190], []]);
+  assert.deepEqual([fondo, cubo, glifos], [[162, 255, 92], [19, 114, 127], []]);
 });
 
 test("Thoughts: una sola luz, la de quien mira, a un cubo de distancia; el fondo, tal como sale", () => {
