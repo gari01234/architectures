@@ -114,7 +114,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
     "dear_words.html": { "1..47": "d5a42c94489cf8e88b704cc957aa69f5", "48..434": "7ce8f3694ff56b765fac6b7298d5ad9c" },
     "dear_letters.html": { "-72..-1": "d885e30f8e307134620debfe464c7d41", "1..641": "1a906f878f9eb3a275e76608d127cf77" },
-    "dear_thoughts.html": { "-30..-1": "d478a2351bf1c7ebbf5738a3920e0c75", "1..2851": "a2641e2baac875df330eddc488e53319" }
+    "dear_thoughts.html": { "-30..-1": "572f781e2d1d29705d5796fac1b606dd", "1..2851": "20c99a12c6f41debddfe2ef63a561017" }
   };
   for (const f of VIVAS) {
     const { OBRA } = obra(f);
@@ -355,43 +355,19 @@ test("Letters: cada letra en 624 lugares; ninguno vuelve, tampoco los de las pre
   assert.equal(lugares.size, 8823);
 });
 
-test("Thoughts: la altura sale de la fórmula que su autor publicó en octubre", () => {
-  /* La huella se tomó con las 27 escenas de su página del 10 de octubre de 2026 (dfe5967), en diez de las 120 lecturas. El lugar
-     salía entonces del rango; desde el 25 de diciembre sale de las cifras, como en 2025, y las escenas son otras. */
-  const { OBRA } = obra("dear_thoughts.html"), escenas = [
-    "42531",
-    "13425 24153",
-    "12345 13524 31452",
-    "15243 34521 51234 51324",
-    "24135 35214 42513 51342 52413",
-    "14325 23154 25143 41523 45132 52431",
-    "21534 25143 32415 34521 43152 43251 52341",
-    "13425 23514 24135 31425 42153 43215 53241 54132",
-    "12435 13542 23451 24153 25143 32451 45231 52341 54231",
-    "12543 15324 15423 21534 25413 25431 34521 42531 45123 45132",
-    "13452 13524 24351 24531 25431 31245 32154 34251 45213 52134 52314",
-    "13254 15243 21534 23514 23541 24315 31425 34251 41352 41523 41532 52314",
-    "12345 13245 15243 21453 21534 25341 25413 31245 31524 42315 45132 51324 51423",
-    "13524 14235 21435 24315 24531 25134 25314 34125 34152 41523 42513 43512 51243 52413",
-    "12435 13245 15423 21435 21543 23415 25341 25413 31542 41253 45123 51243 51432 52314 54213",
-    "12345 12453 14523 15243 21534 24135 25314 31542 35124 35241 41253 41532 45312 51423 53124 54123",
-    "13425 14532 15324 23451 24513 25314 25431 32145 34521 41253 41523 41532 42315 43512 52413 54123 54231",
-    "14532 15234 21453 24513 25143 25413 31425 34521 35142 35241 41532 42315 43251 43512 51342 52413 52431 54123",
-    "12534 13425 13542 15234 15324 24315 24531 25431 31254 34125 34215 34512 41253 41532 42153 45123 45132 45231 54123",
-    "12453 13524 14235 15432 23154 32145 32415 32514 34215 34521 35124 41253 42531 43152 45132 45312 51243 52413 54231 54321",
-    "12345 12354 12453 14325 23145 23154 34152 34215 34521 35421 41325 41352 41532 42135 42351 51342 52134 52341 52413 54231 54312",
-    "13254",
-    "51423 54321",
-    "35412 41253 51324",
-    "14523 24135 35124 54312",
-    "14235 14352 15243 21453 23154",
-    "24531 25134 35214 42153 45132 53124"
-  ];
-  const lecturas = ["01234", "01243", "01324", "02143", "04321", "10234", "14320", "20134", "30421", "43210"]
-    .map((l) => OBRA.LECTURAS.findIndex((x) => x.join("") === l));
-  const vistas = escenas.map((e) => e.split(" ").map((p) => [...p].map(Number))).map((perms) => lecturas.map((i) =>
-    OBRA.escena(perms, i).glifos.map((g) => [g.perm, g.alto])));
-  assert.equal(huella(vistas), "08f7e66b015f860dbeb0ff5e51422ee7");
+test("Thoughts: los volúmenes son los cinco rectángulos de raíz, y su medida sale del cubo", () => {
+  const { OBRA } = obra("dear_thoughts.html"), casi = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, a + " " + b), R = tramo(1, 5).map((n) => OBRA.raiz(n));
+  assert.equal(OBRA.LADO, 2 * (1 + 2 + 3 + 4 + 5));                             // la suma de toda firma
+  R.forEach((alto, k) => casi(alto / OBRA.ANCHO, Math.sqrt(k + 1)));            // 1 : √n
+  assert.equal(R[4], OBRA.LADO / 3);                                            // el más alto, un tercio
+  casi(OBRA.ANCHO, 2 * Math.sqrt(5));
+  /* La base es la media proporcional de 4 y 5; el grueso, la mitad de lo que se llevan; la diagonal de la planta, la mitad de lo que suman. */
+  const da20 = tramo(1, 5).flatMap((x) => tramo(x + 1, 5).map((y) => [x, y])).filter(([x, y]) => x * y === 20);
+  assert.deepEqual(da20, [[4, 5]]);
+  casi(OBRA.ANCHO ** 2, 4 * 5);
+  assert.equal(OBRA.ESPESOR, (5 - 4) / 2);
+  casi(Math.hypot(OBRA.ANCHO, OBRA.ESPESOR), (4 + 5) / 2);
+  assert.equal((4 + 5) / 2, 3 / 4 * OBRA.LADO / 5);                             // tres cuartos de su capa
 });
 
 test("Thoughts: los colores los da el motor, de la escena y de lo que marca el reloj", () => {
@@ -447,7 +423,7 @@ test("Thoughts: la lectura la da el reloj, la última permutación que han marca
 
 test("Thoughts: cada escena tiene los glifos que pide Φ, ninguno toca a otro en ninguna lectura y ninguna sale dos veces", () => {
   const { OBRA } = obra("dear_thoughts.html"), vistas = new Set(), huellaDelGiro = Math.hypot(OBRA.ANCHO, OBRA.ESPESOR), medio = OBRA.LADO / 2;
-  let menor = Infinity;
+  let menor = Infinity, llena = 0;
   for (const n of [...tramo(-30, -1), ...tramo(1, 2850)]) {
     const P = OBRA.pieza(n), rangos = P.map((p) => p.join("")), escena = rangos.join(" ");
     assert.equal(new Set(rangos).size, OBRA.reloj.phi(n), "pieza " + n);
@@ -459,11 +435,13 @@ test("Thoughts: cada escena tiene los glifos que pide Φ, ninguno toca a otro en
       G.forEach((g, a) => {
         const p = g.perm, casi = (x, y) => Math.abs(x - y) < 1e-9;
         /* Cada cifra da su atributo. */
-        if (!casi(g.alto, OBRA.ANCHO * Math.sqrt(p[L[0]])) || !casi(g.x, (p[L[2]] - 3) * 6) || !casi(g.z, (p[L[4]] - 3) * 6)) assert.fail("pieza " + n);
+        if (!casi(g.alto, OBRA.raiz(p[L[0]])) || !casi(g.x, (p[L[2]] - 3) * 6) || !casi(g.z, (p[L[4]] - 3) * 6)) assert.fail("pieza " + n);
         if (Math.abs(g.x) + huellaDelGiro / 2 > medio || Math.abs(g.z) + huellaDelGiro / 2 > medio || Math.abs(g.y) + g.alto / 2 > medio + 1e-9) assert.fail("fuera del cubo, " + n);
+        let juntos = 1;
         for (let b = 0; b < a; b++) {
           const q = G[b];
           if (Math.hypot(g.x - q.x, g.z - q.z) > huellaDelGiro) continue;      // otra columna: ni girando se tocan
+          if (++juntos > llena) llena = juntos;
           const aire = Math.abs(g.y - q.y) - (g.alto + q.alto) / 2;
           if (aire < menor) menor = aire;
           if ((g.y - q.y) * (p[L[3]] - q.perm[L[3]]) <= 0) assert.fail("no van por su cifra, " + n);
@@ -473,7 +451,8 @@ test("Thoughts: cada escena tiene los glifos que pide Φ, ninguno toca a otro en
   }
   /* El caso más apretado: en una columna, las cifras 3, 4 y 5 en la forma y en la vertical. */
   const justo = (OBRA.LADO - OBRA.ANCHO * (Math.sqrt(3) + 2 + Math.sqrt(5))) / 4;
-  assert.ok(Math.abs(menor - justo) < 1e-9 && justo > 0.78, String(menor));
+  assert.ok(Math.abs(menor - justo) < 1e-9 && justo > 0.82, String(menor));
+  assert.equal(llena, 3);                                  // tres en una columna, como mucho
   /* Se acaba cuando cada permutación ha estado sola una vez. El cubo vacío también tiene sus colores: #a2ff5c y #13727f. */
   assert.equal([...vistas].filter((e) => e.length === 5).length, 120);
   assert.equal(OBRA.reloj.phi(2851), 1);

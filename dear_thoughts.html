@@ -353,7 +353,7 @@ const OBRA = (function () {
   /* ── EL GIRO ── Cinco amplitudes, cinco velocidades: 1, 2, 3, 4 y 5. El tiempo lo da la
      manecilla más rápida del reloj: en cada paso, un glifo avanza tantas partes de una
      vuelta de 120 como dice su velocidad. Una vuelta dura 120, 60, 40, 30 o 24 pasos:
-     entre 138 y 28 segundos. La placa tiene dos caras iguales, y 120 es el menor número de
+     entre 138 y 28 segundos. El volumen tiene dos caras iguales, y 120 es el menor número de
      partes con el que las cinco velocidades vuelven a dejarla de frente en un paso exacto. Cada
      60 pasos lo están todas.
      El ángulo no se acumula: se calcula del tiempo que hace que nació la pieza. Todas nacen
@@ -363,8 +363,18 @@ const OBRA = (function () {
   function angulo(p, s) { return 2 * Math.PI * (velocidad(p) * s / PASO / 120 % 1); }
 
   /* ── EL CUBO ── Treinta unidades por lado, la suma de toda firma: cinco capas de seis en
-     cada dirección. El glifo es una placa; su alto sale de una cifra. */
-  const LADO = 30, CAPA = 6, ANCHO = 4.5, ESPESOR = 0.5;
+     cada dirección. */
+  const LADO = 30, CAPA = 6;
+
+  /* ── EL VOLUMEN ── Los cinco rectángulos de raíz, sobre la misma base: 1 : √1 … 1 : √5. En
+     una columna del cubo hay tres volúmenes como mucho, y el más alto mide un tercio: 10. De
+     ahí la base, 10 / √5 = 2√5. El cuadrado que contiene la construcción mide 20.
+     El grueso sale de la base. 2√5 es la media proporcional de 4 y 5, las dos únicas cifras
+     que multiplicadas dan 20: en el semicírculo trazado sobre 4 + 5, es la altura que se
+     levanta donde se juntan. Ese punto está a medio del centro: medio es el grueso. El radio,
+     4,5, es la diagonal de la planta, lo que ocupa un volumen al girar: tres cuartos de su capa. */
+  function raiz(n) { return LADO / 3 * Math.sqrt(n / 5); }
+  const ANCHO = raiz(1), ESPESOR = (5 - 4) / 2;
 
   /* ── LA LECTURA ── Reparte las cinco cifras entre cinco atributos: forma, color, x, y, z.
      Una permutación tiene 120 lecturas. En la primera, la primera cifra da la forma; la
@@ -412,7 +422,7 @@ const OBRA = (function () {
   function colocar(perms, i) {
     const L = LECTURAS[i], columnas = new Map();
     const G = perms.map(function (p) {
-      const g = { perm: p, rango: rango(p), alto: ANCHO * Math.sqrt(p[L[0]]), nivel: p[L[3]], x: (p[L[2]] - 3) * CAPA, y: 0, z: (p[L[4]] - 3) * CAPA };
+      const g = { perm: p, rango: rango(p), alto: raiz(p[L[0]]), nivel: p[L[3]], x: (p[L[2]] - 3) * CAPA, y: 0, z: (p[L[4]] - 3) * CAPA };
       const lugar = g.x + "," + g.z;
       if (!columnas.has(lugar)) columnas.set(lugar, []);
       columnas.get(lugar).push(g);
@@ -437,7 +447,7 @@ const OBRA = (function () {
      cifras dan la forma y el color, y las dos permutaciones caerían en el mismo sitio.
      Así ningún glifo toca a otro en ninguna de las 120 lecturas. En una columna hay como mucho
      tres, y de tres alturas distintas: juntos miden menos que el cubo. Girar tampoco los acerca:
-     la huella que gira mide 4,53, menos que la capa.
+     al girar ocupan 4,5, menos que la capa.
      Una escena no sale dos veces. Una pieza de cada 24 lleva un solo glifo. Las permutaciones
      son 120: cuando todas han estado solas no queda ninguna, nace una pieza vacía y la obra se
      acaba. Antes del origen los números no saltan el cero: la pieza −1 lleva el 0. */
@@ -480,7 +490,7 @@ const OBRA = (function () {
   }
 
   return {
-    titulo: "Dear: Thoughts", reloj: reloj, LECTURAS: LECTURAS, lectura: lectura, LADO: LADO, ANCHO: ANCHO, ESPESOR: ESPESOR,
+    titulo: "Dear: Thoughts", reloj: reloj, LECTURAS: LECTURAS, lectura: lectura, LADO: LADO, ANCHO: ANCHO, ESPESOR: ESPESOR, raiz: raiz,
     firma: firma, amplitud: amplitud, velocidad: velocidad, angulo: angulo, semilla: semilla, colocar: colocar, pieza: pieza, escena: escena
   };
 })();
