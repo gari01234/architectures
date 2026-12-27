@@ -118,7 +118,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.27.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
-    "dear_words.html": { "1..47": "9767b9e8e03b68407cb32c0701c628da", "48..1256": "25c2799ff9c3d7cb87a8b0c9e82ecad5" },
+    "dear_words.html": { "1..47": "7162282caa4f804537c135882dd5616e", "48..1256": "229f8fd10f34a664108a8c2c6cfa0d9a" },
     "dear_letters.html": { "-72..-1": "d885e30f8e307134620debfe464c7d41", "1..641": "1a906f878f9eb3a275e76608d127cf77" },
     "dear_thoughts.html": { "-30..-1": "572f781e2d1d29705d5796fac1b606dd", "1..2851": "20c99a12c6f41debddfe2ef63a561017" }
   };
@@ -284,7 +284,7 @@ test("Words: cada palabra sale una vez; de izquierda a derecha, los puntos las l
   assert.equal(vistas.size, N);
   assert.equal(OBRA.leidas(1), 0);
   assert.equal(OBRA.leidas(1256), N);
-  assert.deepEqual(Array.from(OBRA.palabras(1255)), ["microbe"]);
+  assert.deepEqual(Array.from(OBRA.palabras(1255)), ["dissimilar", "miscommunication", "narcissist"]);
   /* Son los puntos de un cuadrado de 125 × 125 partes, menos el cero. Cada punto de la vuelta lleva una palabra. El número de una palabra es el primero de la secuencia que dan el
      genoma y ella misma: no depende de la lista ni del alfabeto. */
   const puntos = curva.vuelta(N + 1), numero = (p) => RELOJ.desde("1,3,2,4,5#" + p.toUpperCase())();
@@ -316,11 +316,13 @@ test("Words: cada palabra, una vez", () => {
     "january monday easter mexican english christian muslim jewish democrat republican north scorpio hobbit griffin").split(" ")) assert.ok(D.has(p), p);
   /* No están en el diccionario, y la gente las usa como palabras. */
   for (const p of "teamfight jutsu skinline dafuq morb".split(" ")) assert.ok(D.has(p), p);
+  /* Cuentan igual con mayúscula (Yin and Yang, US Marshals), y si un juego nombra con ellas una clase (T4 fractals, a tek suit). */
+  for (const p of "yin yang marshal mosaic lupus haiku fractal tek cavalier haki godskin".split(" ")) assert.ok(D.has(p), p);
   /* Junta, separada, con guion, con acento o sin él: como la escribe más gente. */
   for (const p of "nutjob lowkey barebones fiancé fiancée piñata touché jalapeño sauté cafe cliche".split(" ")) assert.ok(D.has(p), p);
-  for (const p of "shitshow hotdog xray tshirt awhile timeframe fiance pinata sauteed".split(" ")) assert.ok(!D.has(p), p);
+  for (const p of "shitshow hotdog xray tshirt awhile timeframe firstborn fiance pinata sauteed".split(" ")) assert.ok(!D.has(p), p);
   /* En su forma de diccionario; y como la escribió más gente, si nadie la escribió así. */
-  for (const p of "arm hormone suburb mechanic overvalue enamored antics scissors".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "arm hormone suburb mechanic overvalue antics scissors".split(" ")) assert.ok(D.has(p), p);
   /* También son un nombre: entran por las veces en que son la palabra. Las que solo son un nombre, no. */
   for (const p of "rose mark bill grace hope frank nick joe karen chuck daisy pierce walker".split(" ")) assert.ok(D.has(p), p);
   for (const p of "owen john gale scotia springer riven kali lalo christ amazon reddit dell surrey costa".split(" ")) assert.ok(!D.has(p), p);
@@ -331,7 +333,7 @@ test("Words: cada palabra, una vez", () => {
 test("Words: ninguna palabra sale por lo que significa: decide cuánta gente la escribió", () => {
   const { OBRA } = obra("dear_words.html"), D = new Set(OBRA.ORDEN);
   for (const p of "nigga fag cunt whore tranny retard slut milf cumshot gangbang handjob hentai rape nazi abortion trans bisexual".split(" ")) assert.ok(D.has(p), p);
-  for (const p of "determinism hedgehog banjo haiku cyan trackback ringtone".split(" ")) assert.ok(!D.has(p), p);
+  for (const p of "determinism banjo cyan koala walrus trackback ringtone".split(" ")) assert.ok(!D.has(p), p);
 });
 
 test("Words: el vano se abre donde cae la suma, en el muro más cercano de los cerrados; la suma de todas es cero", () => {

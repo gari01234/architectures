@@ -62,7 +62,7 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 - **El día.** El reloj arranca un 22 de junio. El de 2022 es el último antes de ChatGPT, que salió el 30 de noviembre de ese año: después no se sabe si escribe una persona o una máquina.
 - **El lugar.** Es el más grande que hemos encontrado donde la gente se escribe en inglés y del que cualquiera puede bajar un día entero, con hora y autor, y volver a contarlo. De aquel día quedan 6.873.893 comentarios con autor, de 1.887.824 cuentas. No es el inglés de todos: es el de ese día en ese lugar.
 - **Cuántas.** El recinto mide 125 partes por lado, y 125 × 125 son 15.625. Una es el cero, el recinto vacío del final. Las otras 15.624 son una palabra cada una.
-- **Cuáles.** Las que escribió más gente. Una cuenta vale una vez por palabra, la escriba una vez o cien. La última la escribieron 102. Con 102 había 51 y cabían 10: entraron por su número, el que el motor da a cada una.
+- **Cuáles.** Las que escribió más gente. Una cuenta vale una vez por palabra, la escriba una vez o cien. La última la escribieron 104. Con 104 había 47 y cabían 24: entraron por su número, el que el motor da a cada una.
 
 **Ninguna sale por lo que significa, ni por no estar en el diccionario.** Lo único que decide es cuánta gente la escribió. El diccionario, el Wikcionario en inglés, sirve para saber qué significa una palabra y cuáles son sus formas. *Teamfight*, *jutsu* y *rofl* no están en él, o están solo como siglas; la gente las usa como palabras, y entran.
 
@@ -70,6 +70,7 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 
 - Una palabra que es también un nombre entra solo por las veces en que es la palabra: *frank*, sincero; *nick*, un corte o un apodo; *rose*, la flor.
 - Lo que el inglés escribe con mayúscula sin que sea el nombre de uno solo cuenta igual: pueblos, lenguas, religiones, partidos, meses, días, fiestas, signos del zodiaco, títulos, y los seres de una clase, como *hobbit* o *griffin*.
+- Lo que un juego llama con una palabra cuenta si nombra una clase de ser, de cosa, de oficio, de poder o de partida: *haki*, *cavalier*, *fractal*. Si es el nombre de un personaje, de un sitio, de una carta o de un modelo, no.
 - Una marca es una palabra si la mayoría la usa para la cosa y la escribe con minúscula: *frisbee*, *snickers*.
 - Una sigla lo es si se lee como una palabra y la mayoría ya no la escribe toda en mayúsculas: *aids*, *milf*, *lmao*. Si se lee letra a letra, no: *DIY*, *WTF*, *OMG*.
 - Una palabra acortada es otra si se dice como se escribe: *vid*, *temp*, *corp*. Si solo se escribe corta y se dice entera, no: *govt*, *ppl*.
@@ -82,7 +83,7 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 - Entre dos grafías de la misma palabra, la más escrita: *grey*, no *gray*; *ok*, no *okay*. La otra es otra palabra si el diccionario le da un significado que la primera no tiene, y es el que le da la mayoría: *bruh* no es *bro*.
 - Una errata cuenta para la palabra que se quería escribir.
 
-**Qué es la misma palabra.** Cada una sale una vez, en su forma de diccionario: el nombre en singular, el verbo en infinitivo. Si ese día nadie la escribió así, sale como la escribió más gente: *antics*, *enamored*.
+**Qué es la misma palabra.** Cada una sale una vez, en su forma de diccionario: el nombre en singular, el verbo en infinitivo. Si ese día nadie la escribió así, sale como la escribió más gente: *antics*.
 
 - El plural cuenta para su singular, aunque tenga además otro sentido: *books* es *book*, y *arms*, *arm*. La que acaba en *-s* y no es el plural de otra se queda: *news*, *cheers*, *hers*, *scissors*.
 - Las formas de un verbo cuentan para él: *went* es *go*, y *married*, *marry*. Un participio o una forma en *-ing* es otra palabra si el diccionario le da entrada propia y más de la mitad de las veces es de otra clase: *broken*, *including*.
@@ -90,7 +91,7 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 - Dos palabras que se escriben igual se reparten las veces: *left*, la izquierda, y *left*, de *leave*.
 - Del inglés de otros países sale lo que el diccionario marca así y usa más gente de la que escribe *colour* que de la que escribe *color*: *mum*, *whilst*.
 
-Un programa aplica la regla con el diccionario y la clase que cada palabra tiene en su frase. Donde no basta, se decidió a mano, casi siempre leyendo sus frases: son 2.026 decisiones, cada una con su razón. Después, las 15.624 se leyeron una por una, dos veces.
+Un programa aplica la regla con el diccionario y la clase que cada palabra tiene en su frase. Donde no basta, se decidió a mano, casi siempre leyendo sus frases: son 2.536 decisiones, cada una con su razón. Después, las 15.624 se leyeron una por una, dos veces.
 
 **Fuentes.** Los mensajes: el archivo Arctic Shift de Reddit, en Hugging Face (`open-index/arctic`, `data/comments/2022/06`, partes 300 a 315). El diccionario: Wikcionario en inglés, volcado del 1 de junio de 2026, extraído con wiktextract (CC BY-SA 4.0). Las erratas: la lista de codespell (CC BY-SA 3.0). La clase de las palabras: spaCy, `en_core_web_trf` 3.8.0 (MIT).
 
