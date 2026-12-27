@@ -21,7 +21,7 @@ En Poems, Words y Letters, las cinco cifras del genoma son también los cinco co
 | Obra | Plano | Vuelta | Qué es cada punto | Última pieza |
 |---|---|---|---|---|
 | Poems | 113 | 120 | un recinto por permutación | 539 |
-| Words | 1.079.633 | 15.625 = 15.624 + 1 | una palabra, y el cero | 1.255 |
+| Words | 1.079.633 | 15.625 = 15.624 + 1 | una palabra, y el cero | 1.256 |
 | Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 641 |
 
 Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita. En Poems y en Letters, la vuelta pasa por todos los puntos de la curva; en Words, por uno de cada 69.
@@ -62,7 +62,7 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 - **El día.** El reloj arranca un 22 de junio. El de 2022 es el último antes de ChatGPT, que salió el 30 de noviembre de ese año: después no se sabe si escribe una persona o una máquina.
 - **El lugar.** Es el más grande que hemos encontrado donde la gente se escribe en inglés y del que cualquiera puede bajar un día entero, con hora y autor, y volver a contarlo. De aquel día quedan 6.873.893 comentarios con autor, de 1.887.824 cuentas. No es el inglés de todos: es el de ese día en ese lugar.
 - **Cuántas.** El recinto mide 125 partes por lado, y 125 × 125 son 15.625. Una es el cero, el recinto vacío del final. Las otras 15.624 son una palabra cada una.
-- **Cuáles.** Las que escribió más gente. Una cuenta vale una vez por palabra, la escriba una vez o cien. La última la escribieron 104. Con 104 había 47 y cabían 11: entraron por su número, el que el motor da a cada una.
+- **Cuáles.** Las que escribió más gente. Una cuenta vale una vez por palabra, la escriba una vez o cien. La última la escribieron 106. Con 106 había 72 y cabían 31: entraron por su número, el que el motor da a cada una.
 
 **Ninguna sale por lo que significa, ni por no estar en el diccionario.** Lo único que decide es cuánta gente la escribió. El diccionario, el Wikcionario en inglés, sirve para saber qué significa una palabra y cuáles son sus formas. *Teamfight*, *jutsu* y *rofl* no están en él, o están solo como siglas; la gente las usa como palabras, y entran.
 
@@ -78,7 +78,7 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 
 **Cómo se escribe.** Como la escribe más gente.
 
-- Junta, separada o con guion, gana la forma que escribe más gente, comparando solo las veces en que significa lo mismo. *Nutjob* la escriben 222 personas junta, 217 separada y 7 con guion: entra. *Shitshow*, 711 junta y 870 separada: son dos palabras, y no entra. *X-ray* lleva guion, y tampoco.
+- Las compuestas. *Hotdog* no es un perro: es otra palabra que *hot* y que *dog*. Cuando dos palabras juntas nombran una sola cosa, una cualidad o una acción, cuenta la gente que las escribe juntas, aunque más gente las separe: *cellphone* la escriben junta 339 personas y separada 788, y entra. También las que el inglés ya tiene por una sola: *ahold*, *oftentimes*, *yessir*. La obra solo lleva letras, así que el guion no se dibuja: *tshirt*, *xray*. Una expresión a la que solo le falta el espacio es una errata, y cuenta para sus palabras: *alot*, *atleast*, *ofcourse*. Se leyeron una por una.
 - Con acento o sin él, igual: *fiancé*, *fiancée*, *piñata*, *touché*, *jalapeño* y *sauté* lo llevan; *cafe* y *cliche*, no.
 - Entre dos grafías de la misma palabra, la más escrita: *grey*, no *gray*; *ok*, no *okay*. La otra es otra palabra si el diccionario le da un significado que la primera no tiene, y es el que le da la mayoría: *bruh* no es *bro*.
 - Una errata cuenta para la palabra que se quería escribir.
@@ -86,12 +86,12 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 **Qué es la misma palabra.** Cada una sale una vez, en su forma de diccionario: el nombre en singular, el verbo en infinitivo. Si ese día nadie la escribió así, sale como la escribió más gente: *antics*.
 
 - El plural cuenta para su singular, aunque tenga además otro sentido: *books* es *book*, y *arms*, *arm*. La que acaba en *-s* y no es el plural de otra se queda: *news*, *cheers*, *hers*, *scissors*.
-- Las formas de un verbo cuentan para él: *went* es *go*, y *married*, *marry*. Un participio o una forma en *-ing* es otra palabra si el diccionario le da entrada propia y más de la mitad de las veces es de otra clase: *tired*, *including*. Y un verbo no tiene plural: *beings*, *drawings* y *meanings* cuentan para *being*, *drawing* y *meaning*.
+- Las formas de un verbo cuentan para él: *went* es *go*, y *married*, *marry*. Un participio o una forma en *-ing* es otra palabra si el diccionario le da entrada propia y más de la mitad de las veces es de otra clase: *broken*, *including*. Y un verbo no tiene plural: *beings*, *drawings* y *meanings* cuentan para *being*, *drawing* y *meaning*.
 - El comparativo y el superlativo: *bigger* y *biggest* son *big*. Se quedan los que el diccionario da además como palabra propia, si la mayoría los usa así: *less*, *more*, *later*.
 - Dos palabras que se escriben igual se reparten las veces: *left*, la izquierda, y *left*, de *leave*; *lit*, de *light*, y *lit*, literatura.
 - Del inglés de otros países sale lo que el diccionario marca así y usa más gente de la que escribe *colour* que de la que escribe *color*: *mum*, *whilst*.
 
-Un programa aplica la regla con el diccionario y la clase que cada palabra tiene en su frase. Donde no basta, se decidió a mano, casi siempre leyendo sus frases: son 2.594 decisiones, cada una con su razón. Después, las 15.624 se leyeron una por una, dos veces.
+Un programa aplica la regla con el diccionario y la clase que cada palabra tiene en su frase. Donde no basta, se decidió a mano, casi siempre leyendo sus frases: son 2.432 decisiones, cada una con su razón. Después, las 15.624 se leyeron una por una, dos veces.
 
 **Fuentes.** Los mensajes: el archivo Arctic Shift de Reddit, en Hugging Face (`open-index/arctic`, `data/comments/2022/06`, partes 300 a 315). El diccionario: Wikcionario en inglés, volcado del 1 de junio de 2026, extraído con wiktextract (CC BY-SA 4.0). Las erratas: la lista de codespell (CC BY-SA 3.0). La clase de las palabras: spaCy, `en_core_web_trf` 3.8.0 (MIT).
 
