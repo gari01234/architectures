@@ -118,7 +118,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.27.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
-    "dear_words.html": { "1..47": "41ee2ec1800383e86fbf62307c022088", "48..1256": "ef3480a706ae493c8e2b0a935222cfa9" },
+    "dear_words.html": { "1..47": "9767b9e8e03b68407cb32c0701c628da", "48..1256": "25c2799ff9c3d7cb87a8b0c9e82ecad5" },
     "dear_letters.html": { "-72..-1": "d885e30f8e307134620debfe464c7d41", "1..641": "1a906f878f9eb3a275e76608d127cf77" },
     "dear_thoughts.html": { "-30..-1": "572f781e2d1d29705d5796fac1b606dd", "1..2851": "20c99a12c6f41debddfe2ef63a561017" }
   };
@@ -284,7 +284,7 @@ test("Words: cada palabra sale una vez; de izquierda a derecha, los puntos las l
   assert.equal(vistas.size, N);
   assert.equal(OBRA.leidas(1), 0);
   assert.equal(OBRA.leidas(1256), N);
-  assert.deepEqual(Array.from(OBRA.palabras(1255)), ["religious", "enlarge", "narcissist"]);
+  assert.deepEqual(Array.from(OBRA.palabras(1255)), ["microbe"]);
   /* Son los puntos de un cuadrado de 125 × 125 partes, menos el cero. Cada punto de la vuelta lleva una palabra. El número de una palabra es el primero de la secuencia que dan el
      genoma y ella misma: no depende de la lista ni del alfabeto. */
   const puntos = curva.vuelta(N + 1), numero = (p) => RELOJ.desde("1,3,2,4,5#" + p.toUpperCase())();
@@ -296,27 +296,36 @@ test("Words: cada palabra sale una vez; de izquierda a derecha, los puntos las l
 });
 
 test("Words: cada palabra, una vez", () => {
-  const { OBRA } = obra("dear_words.html"), D = new Set(OBRA.ORDEN);
-  assert.ok(OBRA.ORDEN.every((p) => /^[a-z]+$/.test(p) && (p.length > 1 || p === "a" || p === "i")));
+  const { OBRA } = obra("dear_words.html"), { LETRA } = letra("dear_words.html"), D = new Set(OBRA.ORDEN);
+  assert.ok(OBRA.ORDEN.every((p) => /^[a-zñé]+$/.test(p) && (p.length > 1 || p === "a" || p === "i")));
+  assert.deepEqual(OBRA.ORDEN.filter((p) => /[ñé]/.test(p)).sort(), ["fiancé", "fiancée", "jalapeño", "piñata", "sauté", "touché"].sort());   // las que la mayoría escribe con acento
+  assert.ok(OBRA.ORDEN.every((p) => LETRA.ancho(p.toUpperCase()) > 0));
   /* Las que acaban en -s con su raíz dentro son otra palabra, no su plural ni su tercera persona. */
-  const otras = "aids alas as ass athletics ballistics besides bios cheers economics electronics ergonomics financials genetics genitals graphics greens hers his hiss hives indoors internals its linguistics " +
-    "news odds ours outdoors pants proceeds props puss res robotics semantics smarts sometimes thanks theirs tights valuables vitals whoops yes yours yous";
+  const otras = "aids as ass athletics ballistics besides bios cheers clothes confines corps economics electronics ergonomics financials genetics genitals hers his hiss hives indoors internals its linguistics " +
+    "news odds ours outdoors pants proceeds props puss res robotics semantics sometimes thanks theirs tights vitals whoops yes yours yous";
   assert.equal([...D].filter((p) => p.endsWith("s") && D.has(p.slice(0, -1))).sort().join(" "), otras);
   assert.deepEqual([...D].filter((p) => /(ches|shes|sses|xes)$/.test(p) && D.has(p.slice(0, -2)) || p.endsWith("ies") && D.has(p.slice(0, -3) + "y")), ["riches"]);
   /* Una palabra y lo que es ella misma: su plural, las formas de un verbo, los grados, otra grafía, una errata. */
-  for (const [si, no] of [["book", "books"], ["child", "children"], ["this", "these"], ["go", "went gone"], ["be", "am is are was were been"], ["accept", "accepts accepted accepting"], ["marry", "married"],
+  for (const [si, no] of [["book", "books"], ["child", "children"], ["this", "these"], ["go", "went gone"], ["be", "am is are was were been"], ["accept", "accepts accepted accepting"], ["marry", "married"], ["arm", "arms"], ["abduct", "abducted"], ["corp", "corporations"],
                           ["big", "bigger biggest"], ["grey", "gray"], ["ok", "okay"], ["yeah", "yea"], ["color", "colour colours"], ["definitely", "definately"]]) {
     assert.ok(D.has(si), si);
     for (const p of no.split(" ")) assert.ok(!D.has(p), p);
   }
   /* Formas que son además otra palabra, palabras cortas y siglas que se leen, y lo que se escribe con mayúscula sin ser de uno solo. */
-  for (const p of ("left saw thought building meeting broken including less more later news vid temp exec aids milf omg lmao frisbee cannot gonna bruh " +
-    "january monday easter mexican english christian muslim jewish democrat republican north scorpio").split(" ")) assert.ok(D.has(p), p);
+  for (const p of ("left saw thought building meeting broken including less more later news vid temp exec aids milf lmao rofl corp frisbee snickers cannot gonna bruh " +
+    "january monday easter mexican english christian muslim jewish democrat republican north scorpio hobbit griffin").split(" ")) assert.ok(D.has(p), p);
+  /* No están en el diccionario, y la gente las usa como palabras. */
+  for (const p of "teamfight jutsu skinline dafuq morb".split(" ")) assert.ok(D.has(p), p);
+  /* Junta, separada, con guion, con acento o sin él: como la escribe más gente. */
+  for (const p of "nutjob lowkey barebones fiancé fiancée piñata touché jalapeño sauté cafe cliche".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "shitshow hotdog xray tshirt awhile timeframe fiance pinata sauteed".split(" ")) assert.ok(!D.has(p), p);
+  /* En su forma de diccionario; y como la escribió más gente, si nadie la escribió así. */
+  for (const p of "arm hormone suburb mechanic overvalue enamored antics scissors".split(" ")) assert.ok(D.has(p), p);
   /* También son un nombre: entran por las veces en que son la palabra. Las que solo son un nombre, no. */
   for (const p of "rose mark bill grace hope frank nick joe karen chuck daisy pierce walker".split(" ")) assert.ok(D.has(p), p);
   for (const p of "owen john gale scotia springer riven kali lalo christ amazon reddit dell surrey costa".split(" ")) assert.ok(!D.has(p), p);
   /* Siglas, abreviaturas, trozos, otras lenguas, otro inglés, dos palabras pegadas, lo que lleva apóstrofo. */
-  for (const p of "diy wtf dna corp non multi quo la el mum whilst alot dont yall".split(" ")) assert.ok(!D.has(p), p);
+  for (const p of "diy wtf omg dna non multi quo la el mum whilst alot dont yall owo".split(" ")) assert.ok(!D.has(p), p);
 });
 
 test("Words: ninguna palabra sale por lo que significa: decide cuánta gente la escribió", () => {

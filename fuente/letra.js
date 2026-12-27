@@ -16,7 +16,8 @@ const LETRA = (function () {
   const ANCHO = {
     A: 803, B: 694, C: 662, D: 785, E: 573, F: 542, G: 885, H: 829, I: 354,
     J: 530, K: 808, L: 529, M: 1038, N: 900, O: 934, P: 672, Q: 946, R: 702,
-    S: 646, T: 543, U: 826, V: 787, W: 1129, X: 805, Y: 724, Z: 728
+    S: 646, T: 543, U: 826, V: 787, W: 1129, X: 805, Y: 724, Z: 728,
+    Ñ: 900, É: 573        // lo que la N y la E: el signo va encima y no ocupa a los lados
   };
   const ALTURA = 754;     // altura de la mayúscula
 
