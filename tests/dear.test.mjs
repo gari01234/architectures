@@ -118,7 +118,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.27.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
-    "dear_words.html": { "1..47": "411537a4b38e1e6b8a54708988e1ec34", "48..1256": "71c8fc424e548e6c3b260d1efc1e3629" },
+    "dear_words.html": { "1..47": "cd0b4ed58bdcd75ba617b3a0a2f5b8ca", "48..1258": "902b644c89a861513e3d4cb90dbbf0af" },
     "dear_letters.html": { "-72..-1": "d885e30f8e307134620debfe464c7d41", "1..641": "1a906f878f9eb3a275e76608d127cf77" },
     "dear_thoughts.html": { "-30..-1": "572f781e2d1d29705d5796fac1b606dd", "1..2851": "20c99a12c6f41debddfe2ef63a561017" }
   };
@@ -132,7 +132,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
 });
 
 test("las cuatro se acaban igual: una última pieza sin nada, y ninguna más", () => {
-  const fin = { "dear_poems.html": [539, "MAR.5.2045", (p) => p.recintos.length], "dear_words.html": [1256, "JUN.17.2069", (p) => p.palabras.length],
+  const fin = { "dear_poems.html": [539, "MAR.5.2045", (p) => p.recintos.length], "dear_words.html": [1258, "JUN.18.2069", (p) => p.palabras.length],
                 "dear_letters.html": [641, "NOV.19.2049", (p) => p.letras.length], "dear_thoughts.html": [2851, "FEB.9.2126", (p) => p.length] };
   for (const f in fin) {
     const o = obra(f), { OBRA } = o, [ultima, fecha, cuantos] = fin[f];
@@ -262,7 +262,7 @@ test("las medidas: 125 partes; entre dos palabras o dos letras, la medida de una
   /* Entre dos palabras, entre dos letras, y entre ellas y un muro o una columna, queda la medida de una letra. */
   const aire = (a, b) => Math.hypot(Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, 0), Math.max(Math.abs(a.y - b.y) - (a.h + b.h) / 2, 0));
   const justo = 5 * parte - 1e-6;
-  for (const [f, lista, piezas] of [["dear_words.html", "palabras", tramo(1, 1255)], ["dear_letters.html", "letras", [...tramo(-72, -1), ...tramo(1, 640)]]]) {
+  for (const [f, lista, piezas] of [["dear_words.html", "palabras", tramo(1, 1257)], ["dear_letters.html", "letras", [...tramo(-72, -1), ...tramo(1, 640)]]]) {
     const { OBRA } = obra(f);
     for (const n of piezas) {
       const L = OBRA.pieza(n)[lista];
@@ -279,12 +279,12 @@ test("Words: cada palabra sale una vez; de izquierda a derecha, los puntos las l
   const { OBRA, RELOJ, CURVA } = obra("dear_words.html"), vistas = new Set(), curva = CURVA(OBRA.reloj.genoma, 1079633), N = 15624;
   assert.equal(OBRA.ORDEN.length, N);
   let total = 0;
-  for (const n of tramo(1, 1256)) for (const p of OBRA.palabras(n)) { vistas.add(p); total++; }
+  for (const n of tramo(1, 1258)) for (const p of OBRA.palabras(n)) { vistas.add(p); total++; }
   assert.equal(total, N);
   assert.equal(vistas.size, N);
   assert.equal(OBRA.leidas(1), 0);
-  assert.equal(OBRA.leidas(1256), N);
-  assert.deepEqual(Array.from(OBRA.palabras(1255)), ["rung", "narcissist"]);
+  assert.equal(OBRA.leidas(1258), N);
+  assert.deepEqual(Array.from(OBRA.palabras(1257)), ["vanguard", "blind"]);
   /* Son los puntos de un cuadrado de 125 × 125 partes, menos el cero. Cada punto de la vuelta lleva una palabra. El número de una palabra es el primero de la secuencia que dan el
      genoma y ella misma: no depende de la lista ni del alfabeto. */
   const puntos = curva.vuelta(N + 1), numero = (p) => RELOJ.desde("1,3,2,4,5#" + p.toUpperCase())();
@@ -301,12 +301,11 @@ test("Words: cada palabra, una vez", () => {
   assert.deepEqual(OBRA.ORDEN.filter((p) => /[ñé]/.test(p)).sort(), ["fiancé", "fiancée", "jalapeño", "piñata", "sauté", "touché"].sort());   // las que la mayoría escribe con acento
   assert.ok(OBRA.ORDEN.every((p) => LETRA.ancho(p.toUpperCase()) > 0));
   /* Las que acaban en -s con su raíz dentro son otra palabra, no su plural ni su tercera persona. */
-  const otras = "aids alas as ass athletics ballistics besides bios cheers clothes corps economics electronics ergonomics financials genetics hers his hiss hives indoors internals its linguistics " +
-    "news odds ours outdoors pants proceeds props puss res robotics semantics sometimes thanks theirs tights vitals whoops yes yours";
+  const otras = "academics aids amends arms as ass athletics ballistics balls bananas bangs belongings besides bios blues boxers braces briefs caps cheers corps customs damages dues economics electronics ergonomics financials genetics goods graphics greens grounds guts hers his hiss hives honors indoors insides its linguistics manners means mechanics news nuts odds optics ours outdoors peeps premises proceeds props puss quarters regards remains res robotics scrubs semantics shorts smarts socials sometimes statistics teens thanks theirs tights tops trunks vitals whoops wits woods yes yours";
   assert.equal([...D].filter((p) => p.endsWith("s") && D.has(p.slice(0, -1))).sort().join(" "), otras);
-  assert.deepEqual([...D].filter((p) => /(ches|shes|sses|xes)$/.test(p) && D.has(p.slice(0, -2)) || p.endsWith("ies") && D.has(p.slice(0, -3) + "y")), ["riches"]);
+  assert.deepEqual([...D].filter((p) => /(ches|shes|sses|xes)$/.test(p) && D.has(p.slice(0, -2)) || p.endsWith("ies") && D.has(p.slice(0, -3) + "y")).sort(), ["glasses", "humanities", "riches", "thirties", "twenties"]);
   /* Una palabra y lo que es ella misma: su plural, las formas de un verbo, los grados, otra grafía, una errata. */
-  for (const [si, no] of [["book", "books"], ["child", "children"], ["this", "these"], ["go", "went gone"], ["be", "am is are was were been"], ["accept", "accepts accepted accepting"], ["marry", "married"], ["trade", "trading"], ["arm", "arms"], ["genital", "genitals"], ["abduct", "abducted"], ["corp", "corporations"],
+  for (const [si, no] of [["book", "books"], ["child", "children"], ["this", "these"], ["go", "went goes"], ["be", "am is are was were been"], ["receive", "receives received receiving"], ["paint", "painted"], ["lock", "locked"], ["injure", "injured"], ["vaccinate", "vaccinated"], ["date", "dating"], ["you", "yous"], ["yourself", "yourselves"], ["quiet", "quieter"], ["disprove", "disproven"], ["inhabit", "inhabited"], ["a", "an"], ["drive", "driving"], ["leg", "legs"], ["genital", "genitals"], ["abduct", "abducted"], ["corp", "corporations"],
                           ["big", "bigger biggest"], ["grey", "gray"], ["ok", "okay"], ["yeah", "yea"], ["color", "colour colours"], ["definitely", "definately"]]) {
     assert.ok(D.has(si), si);
     for (const p of no.split(" ")) assert.ok(!D.has(p), p);
@@ -321,13 +320,19 @@ test("Words: cada palabra, una vez", () => {
   /* Cuentan igual con mayúscula (Yin and Yang, US Marshals), y si un juego nombra con ellas una clase (T4 fractals, a tek suit). */
   for (const p of "yin yang marshal mosaic lupus haiku fractal tek cavalier haki godskin ironman".split(" ")) assert.ok(D.has(p), p);
   /* Una compuesta es otra palabra que las dos que la forman. Una expresión a la que solo le falta el espacio, no: cuenta para sus palabras. Con acento o sin él, como la escribe más gente. */
-  for (const p of "nutjob hotdog cellphone icecream videogame longtime shitshow highschool tshirt xray deadline yessir ahold awhile fiancé fiancée piñata touché jalapeño sauté cafe cliche".split(" ")) assert.ok(D.has(p), p);
-  for (const p of "alot atleast ofcourse everytime aswell noone eachother infront thankyou bestfriend someway fiance pinata sauteed".split(" ")) assert.ok(!D.has(p), p);
-  /* En su forma de diccionario; y como la escribió más gente, si nadie la escribió así. */
-  for (const p of "arm hormone suburb mechanic overvalue antics scissors".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "nutjob hotdog cellphone icecream videogame longtime shitshow highschool tshirt xray deadline oftentimes fiancé fiancée piñata touché jalapeño sauté cafe cliche".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "alot atleast ofcourse everytime aswell noone eachother infront thankyou bestfriend someway ahold awhile moreso forsure yessir ala onsite fiance pinata sauteed".split(" ")) assert.ok(!D.has(p), p);
+  /* En su forma de diccionario; y en plural, si en ese sentido no se puede decir de uno. */
+  for (const p of "hormone suburb mechanic hospitalize antics scissors outskirts belongings leggings folks algae".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "outskirt legging folk alga crossroad goosebump drove".split(" ")) assert.ok(!D.has(p), p);
+  /* Ni una que separada dice lo mismo, ni la mitad de otra, ni la misma escrita de otra manera. */
+  for (const p of "ingame defacto transwoman moreso forsure fashioned intentioned guinea newb femme equivalence competency".split(" ")) assert.ok(!D.has(p), p);
+  /* Una forma es otra palabra si dice algo que la suya no dice, si dice cómo es o cómo está alguien, o si nombra otra cosa. */
+  for (const p of "used lost done gone born stuck stoned gifted latest married divorced retired employed intrigued offended panicked rested demanding caring cooking filling voting suffering missing said hung droves glasses arms goods customs shorts nuts tops peeps".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "glass arm good custom short nut use lose do go stick stone gift late marry divorce offend demand care cook fill miss".split(" ")) assert.ok(D.has(p), p);
   /* También son un nombre: entran por las veces en que son la palabra. Las que solo son un nombre, no. */
   for (const p of "rose mark bill grace hope frank nick joe karen chuck daisy pierce walker".split(" ")) assert.ok(D.has(p), p);
-  for (const p of "owen john gale scotia springer riven kali lalo christ amazon reddit dell surrey costa".split(" ")) assert.ok(!D.has(p), p);
+  for (const p of "owen john gale scotia springer riven kali lalo christ amazon reddit dell surrey costa sabbath alfredo appalachian".split(" ")) assert.ok(!D.has(p), p);
   /* Siglas, abreviaturas, trozos, otras lenguas, otro inglés, dos palabras pegadas, lo que lleva apóstrofo. */
   for (const p of "diy wtf omg dna non multi quo la el mum whilst dont yall owo".split(" ")) assert.ok(!D.has(p), p);
 });
@@ -343,7 +348,7 @@ test("Words: el vano se abre donde cae la suma, en el muro más cercano de los c
   const muro = 0.754 * 5 * parte, hueco = 5 * parte + 2 * muro, a = 240 + 1.5 * muro + hueco / 2, b = 1680 - a;   // entre la esquina y el vano cabe un muro
   const abiertas = (n) => OBRA.pieza(n).aberturas.filter((v) => v !== null).length;
   let S = null, entrada = -1;
-  for (const n of tramo(1, 1254)) {
+  for (const n of tramo(1, 1256)) {
     const p = OBRA.pieza(n);
     S = p.palabras.reduce((s, c) => curva.sumar(s, c.punto), S);
     assert.ok(S);
@@ -356,9 +361,9 @@ test("Words: el vano se abre donde cae la suma, en el muro más cercano de los c
     entrada = m;
   }
   /* El cero no está en ningún muro: las últimas palabras entran y no salen; el recinto vacío está cerrado. */
-  assert.equal(OBRA.pieza(1255).palabras.reduce((s, c) => curva.sumar(s, c.punto), S), null);
-  assert.deepEqual([abiertas(1255), abiertas(1256)], [1, 0]);
-  assert.equal(OBRA.pieza(1255).aberturas[entrada], OBRA.pieza(1254).aberturas[entrada]);
+  assert.equal(OBRA.pieza(1257).palabras.reduce((s, c) => curva.sumar(s, c.punto), S), null);
+  assert.deepEqual([abiertas(1257), abiertas(1258)], [1, 0]);
+  assert.equal(OBRA.pieza(1257).aberturas[entrada], OBRA.pieza(1256).aberturas[entrada]);
 });
 
 test("Letters: cada letra en 624 lugares; ninguno vuelve, tampoco los de las prenatales", () => {
@@ -536,7 +541,7 @@ test("la portada va en el orden de las estaciones", () => {
 
 test("el calendario anuncia el final de las cuatro obras", () => {
   const lista = [...leer("index.html").matchAll(/\["(\w+)", (\d+)\]/g)].map((m) => [m[1], Number(m[2])]);
-  assert.deepEqual(lista, [["Poems", 539], ["Words", 1256], ["Letters", 641], ["Thoughts", 2851]]);
+  assert.deepEqual(lista, [["Poems", 539], ["Words", 1258], ["Letters", 641], ["Thoughts", 2851]]);
   assert.doesNotMatch(leer("index.html"), /\b4\d\d \* DIA/);   // el plazo sale del reloj
   for (const [nombre, ultima] of lista) assert.ok(leer("dear_" + nombre.toLowerCase() + ".html").includes('RELOJ.obra("Dear: ' + nombre + '", ' + ultima + ")"));
 });
