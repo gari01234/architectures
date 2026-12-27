@@ -118,7 +118,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.27.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
-    "dear_words.html": { "1..47": "745ee34259f75473f027cadddb17d914", "48..1257": "fcd09902d748782ca9a7911246161984" },
+    "dear_words.html": { "1..47": "9203d96a8a89be532cc4cff91fb4b905", "48..1255": "a0fb96c09a7974019e99631d685483e5" },
     "dear_letters.html": { "-72..-1": "d885e30f8e307134620debfe464c7d41", "1..641": "1a906f878f9eb3a275e76608d127cf77" },
     "dear_thoughts.html": { "-30..-1": "572f781e2d1d29705d5796fac1b606dd", "1..2851": "20c99a12c6f41debddfe2ef63a561017" }
   };
@@ -132,7 +132,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
 });
 
 test("las cuatro se acaban igual: una última pieza sin nada, y ninguna más", () => {
-  const fin = { "dear_poems.html": [539, "MAR.5.2045", (p) => p.recintos.length], "dear_words.html": [1257, "JUN.17.2069", (p) => p.palabras.length],
+  const fin = { "dear_poems.html": [539, "MAR.5.2045", (p) => p.recintos.length], "dear_words.html": [1255, "JUN.17.2069", (p) => p.palabras.length],
                 "dear_letters.html": [641, "NOV.19.2049", (p) => p.letras.length], "dear_thoughts.html": [2851, "FEB.9.2126", (p) => p.length] };
   for (const f in fin) {
     const o = obra(f), { OBRA } = o, [ultima, fecha, cuantos] = fin[f];
@@ -262,7 +262,7 @@ test("las medidas: 125 partes; entre dos palabras o dos letras, la medida de una
   /* Entre dos palabras, entre dos letras, y entre ellas y un muro o una columna, queda la medida de una letra. */
   const aire = (a, b) => Math.hypot(Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, 0), Math.max(Math.abs(a.y - b.y) - (a.h + b.h) / 2, 0));
   const justo = 5 * parte - 1e-6;
-  for (const [f, lista, piezas] of [["dear_words.html", "palabras", tramo(1, 1256)], ["dear_letters.html", "letras", [...tramo(-72, -1), ...tramo(1, 640)]]]) {
+  for (const [f, lista, piezas] of [["dear_words.html", "palabras", tramo(1, 1254)], ["dear_letters.html", "letras", [...tramo(-72, -1), ...tramo(1, 640)]]]) {
     const { OBRA } = obra(f);
     for (const n of piezas) {
       const L = OBRA.pieza(n)[lista];
@@ -279,12 +279,12 @@ test("Words: cada palabra sale una vez; de izquierda a derecha, los puntos las l
   const { OBRA, RELOJ, CURVA } = obra("dear_words.html"), vistas = new Set(), curva = CURVA(OBRA.reloj.genoma, 1079633), N = 15624;
   assert.equal(OBRA.ORDEN.length, N);
   let total = 0;
-  for (const n of tramo(1, 1257)) for (const p of OBRA.palabras(n)) { vistas.add(p); total++; }
+  for (const n of tramo(1, 1255)) for (const p of OBRA.palabras(n)) { vistas.add(p); total++; }
   assert.equal(total, N);
   assert.equal(vistas.size, N);
   assert.equal(OBRA.leidas(1), 0);
-  assert.equal(OBRA.leidas(1257), N);
-  assert.deepEqual(Array.from(OBRA.palabras(1256)), ["since"]);
+  assert.equal(OBRA.leidas(1255), N);
+  assert.deepEqual(Array.from(OBRA.palabras(1254)), ["worshipper", "economist", "fear"]);
   /* Son los puntos de un cuadrado de 125 × 125 partes, menos el cero. Cada punto de la vuelta lleva una palabra. El número de una palabra es el primero de la secuencia que dan el
      genoma y ella misma: no depende de la lista ni del alfabeto. */
   const puntos = curva.vuelta(N + 1), numero = (p) => RELOJ.desde("1,3,2,4,5#" + p.toUpperCase())();
@@ -301,23 +301,25 @@ test("Words: cada palabra, una vez", () => {
   assert.deepEqual(OBRA.ORDEN.filter((p) => /[ñé]/.test(p)).sort(), ["fiancé", "fiancée", "jalapeño", "piñata", "sauté", "touché"].sort());   // las que la mayoría escribe con acento
   assert.ok(OBRA.ORDEN.every((p) => LETRA.ancho(p.toUpperCase()) > 0));
   /* Las que acaban en -s con su raíz dentro son otra palabra, no su plural ni su tercera persona. */
-  const otras = "aids as ass athletics ballistics besides bios cheers clothes confines corps economics electronics ergonomics financials genetics genitals hers his hiss hives indoors internals its linguistics " +
-    "news odds ours outdoors pants proceeds props puss res robotics semantics sometimes thanks theirs tights vitals whoops yes yours yous";
+  const otras = "aids as ass athletics ballistics besides bios cheers clothes corps economics electronics ergonomics financials genetics hers his hiss hives indoors internals its linguistics " +
+    "news odds ours outdoors pants proceeds props puss res robotics semantics sometimes thanks theirs tights vitals whoops yes yours";
   assert.equal([...D].filter((p) => p.endsWith("s") && D.has(p.slice(0, -1))).sort().join(" "), otras);
   assert.deepEqual([...D].filter((p) => /(ches|shes|sses|xes)$/.test(p) && D.has(p.slice(0, -2)) || p.endsWith("ies") && D.has(p.slice(0, -3) + "y")), ["riches"]);
   /* Una palabra y lo que es ella misma: su plural, las formas de un verbo, los grados, otra grafía, una errata. */
-  for (const [si, no] of [["book", "books"], ["child", "children"], ["this", "these"], ["go", "went gone"], ["be", "am is are was were been"], ["accept", "accepts accepted accepting"], ["marry", "married"], ["arm", "arms"], ["abduct", "abducted"], ["corp", "corporations"],
+  for (const [si, no] of [["book", "books"], ["child", "children"], ["this", "these"], ["go", "went gone"], ["be", "am is are was were been"], ["accept", "accepts accepted accepting"], ["marry", "married"], ["break", "broken"], ["arm", "arms"], ["genital", "genitals"], ["abduct", "abducted"], ["corp", "corporations"],
                           ["big", "bigger biggest"], ["grey", "gray"], ["ok", "okay"], ["yeah", "yea"], ["color", "colour colours"], ["definitely", "definately"]]) {
     assert.ok(D.has(si), si);
     for (const p of no.split(" ")) assert.ok(!D.has(p), p);
   }
   /* Formas que son además otra palabra, palabras cortas y siglas que se leen, y lo que se escribe con mayúscula sin ser de uno solo. */
-  for (const p of ("left saw thought building meeting broken including less more later news vid temp exec aids milf lmao rofl corp frisbee snickers cannot gonna bruh " +
+  for (const p of ("left lit saw thought building meeting tired including less more later news vid temp exec aids milf lmao rofl corp frisbee snickers cannot gonna bruh " +
     "january monday easter mexican english christian muslim jewish democrat republican north scorpio hobbit griffin").split(" ")) assert.ok(D.has(p), p);
+  /* Un verbo no tiene plural: beings es de being, el ser, y no de be. */
+  for (const p of "being meaning drawing opening writing reading teaching hearing".split(" ")) { assert.ok(D.has(p), p); assert.ok(!D.has(p + "s"), p + "s"); }
   /* No están en el diccionario, y la gente las usa como palabras. */
   for (const p of "teamfight jutsu skinline dafuq morb".split(" ")) assert.ok(D.has(p), p);
   /* Cuentan igual con mayúscula (Yin and Yang, US Marshals), y si un juego nombra con ellas una clase (T4 fractals, a tek suit). */
-  for (const p of "yin yang marshal mosaic lupus haiku fractal tek cavalier haki godskin".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "yin yang marshal mosaic lupus haiku fractal tek cavalier haki godskin ironman".split(" ")) assert.ok(D.has(p), p);
   /* Junta, separada, con guion, con acento o sin él: como la escribe más gente. */
   for (const p of "nutjob lowkey barebones fiancé fiancée piñata touché jalapeño sauté cafe cliche".split(" ")) assert.ok(D.has(p), p);
   for (const p of "shitshow hotdog xray tshirt awhile timeframe firstborn fiance pinata sauteed".split(" ")) assert.ok(!D.has(p), p);
@@ -341,7 +343,7 @@ test("Words: el vano se abre donde cae la suma, en el muro más cercano de los c
   const muro = 0.754 * 5 * parte, hueco = 5 * parte + 2 * muro, a = 240 + 1.5 * muro + hueco / 2, b = 1680 - a;   // entre la esquina y el vano cabe un muro
   const abiertas = (n) => OBRA.pieza(n).aberturas.filter((v) => v !== null).length;
   let S = null, entrada = -1;
-  for (const n of tramo(1, 1255)) {
+  for (const n of tramo(1, 1253)) {
     const p = OBRA.pieza(n);
     S = p.palabras.reduce((s, c) => curva.sumar(s, c.punto), S);
     assert.ok(S);
@@ -354,9 +356,9 @@ test("Words: el vano se abre donde cae la suma, en el muro más cercano de los c
     entrada = m;
   }
   /* El cero no está en ningún muro: las últimas palabras entran y no salen; el recinto vacío está cerrado. */
-  assert.equal(OBRA.pieza(1256).palabras.reduce((s, c) => curva.sumar(s, c.punto), S), null);
-  assert.deepEqual([abiertas(1256), abiertas(1257)], [1, 0]);
-  assert.equal(OBRA.pieza(1256).aberturas[entrada], OBRA.pieza(1255).aberturas[entrada]);
+  assert.equal(OBRA.pieza(1254).palabras.reduce((s, c) => curva.sumar(s, c.punto), S), null);
+  assert.deepEqual([abiertas(1254), abiertas(1255)], [1, 0]);
+  assert.equal(OBRA.pieza(1254).aberturas[entrada], OBRA.pieza(1253).aberturas[entrada]);
 });
 
 test("Letters: cada letra en 624 lugares; ninguno vuelve, tampoco los de las prenatales", () => {
@@ -534,7 +536,7 @@ test("la portada va en el orden de las estaciones", () => {
 
 test("el calendario anuncia el final de las cuatro obras", () => {
   const lista = [...leer("index.html").matchAll(/\["(\w+)", (\d+)\]/g)].map((m) => [m[1], Number(m[2])]);
-  assert.deepEqual(lista, [["Poems", 539], ["Words", 1257], ["Letters", 641], ["Thoughts", 2851]]);
+  assert.deepEqual(lista, [["Poems", 539], ["Words", 1255], ["Letters", 641], ["Thoughts", 2851]]);
   assert.doesNotMatch(leer("index.html"), /\b4\d\d \* DIA/);   // el plazo sale del reloj
   for (const [nombre, ultima] of lista) assert.ok(leer("dear_" + nombre.toLowerCase() + ".html").includes('RELOJ.obra("Dear: ' + nombre + '", ' + ultima + ")"));
 });
