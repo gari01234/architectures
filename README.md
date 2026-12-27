@@ -21,7 +21,7 @@ En Poems, Words y Letters, las cinco cifras del genoma son también los cinco co
 | Obra | Plano | Vuelta | Qué es cada punto | Última pieza |
 |---|---|---|---|---|
 | Poems | 113 | 120 | un recinto por permutación | 539 |
-| Words | 1.079.633 | 15.625 = 15.624 + 1 | una palabra, y el cero | 1.256 |
+| Words | 1.079.633 | 15.625 = 15.624 + 1 | una palabra, y el cero | 1.257 |
 | Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 641 |
 
 Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita. En Poems y en Letters, la vuelta pasa por todos los puntos de la curva; en Words, por uno de cada 69.
@@ -62,7 +62,7 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 - **El día.** El reloj arranca un 22 de junio. El de 2022 es el último antes de ChatGPT, que salió el 30 de noviembre de ese año: después no se sabe si escribe una persona o una máquina.
 - **El lugar.** Es el más grande que hemos encontrado donde la gente se escribe en inglés y del que cualquiera puede bajar un día entero, con hora y autor, y volver a contarlo. De aquel día quedan 6.873.893 comentarios con autor, de 1.887.824 cuentas. No es el inglés de todos: es el de ese día en ese lugar.
 - **Cuántas.** El recinto mide 125 partes por lado, y 125 × 125 son 15.625. Una es el cero, el recinto vacío del final. Las otras 15.624 son una palabra cada una.
-- **Cuáles.** Las que escribió más gente. Una cuenta vale una vez por palabra, la escriba una vez o cien. La última la escribieron 104. Con 104 había 47 y cabían 24: entraron por su número, el que el motor da a cada una.
+- **Cuáles.** Las que escribió más gente. Una cuenta vale una vez por palabra, la escriba una vez o cien. La última la escribieron 104. Con 104 había 47 y cabían 25: entraron por su número, el que el motor da a cada una.
 
 **Ninguna sale por lo que significa, ni por no estar en el diccionario.** Lo único que decide es cuánta gente la escribió. El diccionario, el Wikcionario en inglés, sirve para saber qué significa una palabra y cuáles son sus formas. *Teamfight*, *jutsu* y *rofl* no están en él, o están solo como siglas; la gente las usa como palabras, y entran.
 
@@ -91,7 +91,7 @@ Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 - Dos palabras que se escriben igual se reparten las veces: *left*, la izquierda, y *left*, de *leave*.
 - Del inglés de otros países sale lo que el diccionario marca así y usa más gente de la que escribe *colour* que de la que escribe *color*: *mum*, *whilst*.
 
-Un programa aplica la regla con el diccionario y la clase que cada palabra tiene en su frase. Donde no basta, se decidió a mano, casi siempre leyendo sus frases: son 2.536 decisiones, cada una con su razón. Después, las 15.624 se leyeron una por una, dos veces.
+Un programa aplica la regla con el diccionario y la clase que cada palabra tiene en su frase. Donde no basta, se decidió a mano, casi siempre leyendo sus frases: son 2.539 decisiones, cada una con su razón. Después, las 15.624 se leyeron una por una, dos veces.
 
 **Fuentes.** Los mensajes: el archivo Arctic Shift de Reddit, en Hugging Face (`open-index/arctic`, `data/comments/2022/06`, partes 300 a 315). El diccionario: Wikcionario en inglés, volcado del 1 de junio de 2026, extraído con wiktextract (CC BY-SA 4.0). Las erratas: la lista de codespell (CC BY-SA 3.0). La clase de las palabras: spaCy, `en_core_web_trf` 3.8.0 (MIT).
 
