@@ -319,7 +319,7 @@ const RELOJ = (function () {
 
   /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
      fecha: va en la leyenda de la lámina, junto a la semilla. */
-  const REGLAS = "DEC.26.2026";
+  const REGLAS = "DEC.27.2026";
 
   return {
     REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
@@ -360,7 +360,7 @@ const RELOJ = (function () {
     return grupos;
   }
   /* Las cuatro se acaban: tras el nombre, el número de su última pieza, la vacía. */
-  const OBRAS = [["Poems", 539], ["Words", 434], ["Letters", 641], ["Thoughts", 2851]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
+  const OBRAS = [["Poems", 539], ["Words", 1256], ["Letters", 641], ["Thoughts", 2851]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
   function mostrar() {
     const ahora = Math.max(0, RELOJ.segundos(Date.now())), filas = [];
     OBRAS.forEach(function (o) {

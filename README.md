@@ -18,15 +18,15 @@ El reloj empieza el 22 de junio de 2026 a medianoche, en la hora universal: es e
 
 En Poems, Words y Letters, las cinco cifras del genoma son también los cinco coeficientes de una curva, y de ella sale lo que hay en cada pieza (`fuente/curva.js`):
 
-| Obra | Plano | Puntos | Qué son | Última pieza |
+| Obra | Plano | Vuelta | Qué es cada punto | Última pieza |
 |---|---|---|---|---|
 | Poems | 113 | 120 | un recinto por permutación | 539 |
-| Words | 5.281 | 5.361 | un lugar por palabra, y el cero | 434 |
+| Words | 1.079.633 | 15.625 = 15.624 + 1 | una palabra, y el cero | 1.256 |
 | Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 641 |
 
-Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita: de 120 en Poems, de 5.361 en Words y de 16.225 en Letters. Una vuelta de la medida justa existe para cualquier número de palabras: el vocabulario no se ajusta a la curva.
+Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita. En Poems y en Letters, la vuelta pasa por todos los puntos de la curva; en Words, por uno de cada 69.
 
-1. De izquierda a derecha, los puntos llevan los elementos por su número. El de una permutación es su rango. El de una palabra o una letra se lo da el motor, del genoma y de ella misma, `genoma#PALABRA`: como el título da el genoma. El recorrido por los puntos dice cuál viene.
+1. De izquierda a derecha, los puntos de la vuelta llevan los elementos por su número. El de una permutación es su rango. El de una palabra o una letra se lo da el motor, del genoma y de ella misma, `genoma#PALABRA`: como el título da el genoma. El recorrido por los puntos dice cuál viene.
 2. Lo que no cabe espera a la pieza siguiente.
 3. La suma decide lo que es de toda la pieza: el lugar de los recintos y de las puertas, los vanos.
 4. Nada sale dos veces, tampoco lo que salió en una pieza prenatal: ni una planta en Poems, ni una palabra en Words, ni un lugar en Letters. Cuando no queda nada, nace una pieza vacía y la obra se acaba. Thoughts sigue la misma ley: ninguna escena sale dos veces.
@@ -55,49 +55,45 @@ Poems, Words y Letters dibujan la misma retícula de 5 × 5. Su lado son 125 par
 
 Time ocupa la fila central de la misma retícula, en el mismo sitio que Words y Letters; su cifra mide la celda, como cada letra de Letters mide su lugar. En Thoughts, de frente, la cara de delante del cubo ocupa también cinco de las siete.
 
-## El diccionario de Words
+## Las palabras de Words
 
-La lista de partida son las 10.000 formas más usadas del inglés en la red (Google Trillion Word Corpus). De ellas entran las que son palabras, y cada palabra, una vez, en la forma en que la da el diccionario. Son 5.360. La lista se cerró antes de buscar su plano.
+Son las que la gente se escribió un día: el 22 de junio de 2022, en Reddit.
 
-**Ninguna palabra sale por lo que significa.** Un diccionario también elige, y a veces calla. Por eso no decide uno solo: es una palabra la que da en minúscula alguno de los diccionarios consultados o la que estaba en la lista de su autor, de octubre de 2026. También los nombres de pueblos, lenguas, religiones, partidos, meses, días y fiestas: el inglés los escribe con mayúscula, pero no son de uno solo.
+- **El día.** El reloj arranca un 22 de junio. El de 2022 es el último antes de ChatGPT, que salió el 30 de noviembre de ese año: después no se sabe si escribe una persona o una máquina.
+- **El lugar.** Es el más grande que hemos encontrado donde la gente se escribe en inglés y del que cualquiera puede bajar un día entero, con hora y autor, y volver a contarlo. De aquel día quedan 6.873.893 comentarios con autor, de 1.887.824 cuentas. No es el inglés de todos: es el de ese día en ese lugar.
+- **Cuántas.** El recinto mide 125 partes por lado, y 125 × 125 son 15.625. Una es el cero, el recinto vacío del final. Las otras 15.624 son una palabra cada una.
+- **Cuáles.** Las que escribió más gente. Una cuenta vale una vez por palabra, la escriba una vez o cien. La última la escribieron 104. Con 104 había 66 y cabían 40: entraron por su número, el que el motor da a cada una.
 
-Los diccionarios son SCOWL (en_US, versión 2020.12.07), WordNet 3.1 y dos listas de 275.000 palabras. Las formas que no daba ninguno se leyeron una por una: *phentermine* y *tramadol* están en el Merriam-Webster, y *trackback*, en el Oxford.
+**Ninguna sale por lo que significa.** Lo único que decide es cuánta gente la escribió.
 
-No entra lo que no es una palabra por sí solo, aunque algún diccionario lo traiga:
+**Qué cuenta.** Cada vez cuenta para lo que la palabra es en su frase. Ha de tener ahí un significado que le dé el diccionario, y no ser el nombre propio de una persona, un personaje, una marca, un lugar, una obra, un equipo o un grupo. El diccionario es el Wikcionario en inglés.
 
-- Los nombres propios, las marcas y las siglas.
-- Las letras, las abreviaturas y los símbolos, también los de unidades: *etc*, *km*, *amp*.
-- Dos palabras escritas como se oyen: *gonna* es *going to*.
-- Lo que queda al quitar un apóstrofo: *cant* es *can't*; *ll*, el final de *you'll*.
-- Los prefijos que no van solos: *non*, *pre*, *multi*. Las voces de otras lenguas: *la*, *sans*. Las erratas: *voyuer*.
+- Una palabra que es también un nombre entra solo por las veces en que es la palabra: *frank*, sincero; *nick*, un corte o un apodo; *rose*, la flor.
+- Lo que el inglés escribe con mayúscula sin que sea el nombre de uno solo cuenta igual: pueblos, lenguas, religiones, partidos, meses, días, fiestas, signos del zodiaco, títulos.
+- Una marca es una palabra si ya nombra una clase de cosa, está en el diccionario y la mayoría la escribe con minúscula: *frisbee*.
+- Una sigla lo es si se lee como una palabra y la mayoría ya no la escribe toda en mayúsculas: *aids*, *milf*. Si se lee letra a letra, no: *DIY*, *WTF*. Las que el diccionario da también como exclamación o como verbo, y la mayoría escribe con minúscula, entran: *omg*, *lmao*.
+- Una palabra acortada es otra si se dice como se escribe: *vid*, *temp*, *exec*. Si solo es una abreviatura, no: *corp*.
+- No entran las letras, los prefijos sueltos, los trozos de otra, las voces de otras lenguas ni lo que lleva apóstrofo: *don't*, *o'clock*. Tampoco dos palabras pegadas, como *alot*, si el diccionario no las da como una: *cannot* y *gonna* sí las da.
 
-**Qué es la misma palabra.**
+**Qué es la misma palabra.** Cada una sale una vez.
 
-- El singular y el plural: *book* y *books*, *die* y *dice*. El plural sale siempre que su singular está, aunque tenga además otro sentido: *arms*, *glasses*. Las que acaban en *-s* sin ser un plural y las que no tienen singular se quedan: *news, physics, blues, thanks, pants*.
-- Las formas de un verbo: *accept, accepts, accepted, accepting*.
-- El comparativo y el superlativo: *big, bigger, biggest*; *good, better, best*.
-- Los casos de un pronombre: *I* y *me*; *this* y *these*.
-- Dos grafías: *color* y *colour*, *light* y *lite*. Se queda la que el diccionario da primero.
-- La forma corta y la entera, si la corta se dice menos en los subtítulos de SUBTLEX-US, 51 millones de palabras: *info* es *information*; *bi*, *bisexual*. Si se dice más, es ya otra palabra: *phone* y *telephone*, *gym* y *gymnasium*.
+- El singular y el plural: *book*, *books*. La que acaba en *-s* y no es el plural de otra se queda: *news*, *cheers*, *hers*.
+- Las formas de un verbo: *went* es *go*, y *married*, *marry*. Un participio o una forma en *-ing* es otra palabra si el diccionario le da entrada propia y más de la mitad de las veces es de otra clase: *broken*, *including*.
+- El comparativo y el superlativo: *bigger* y *biggest* son *big*. Se quedan los que el diccionario da además como palabra propia, si la mayoría los usa así: *less*, *more*, *later*.
+- Dos palabras que se escriben igual se reparten las veces: *left*, la izquierda, y *left*, de *leave*.
+- Dos grafías. Entra la que escribe más gente: *grey*, no *gray*; *ok*, no *okay*. La otra es otra palabra si el diccionario le da un significado que la primera no tiene, y es el que le da la mayoría: *bruh* no es *bro*.
+- Una errata cuenta para la palabra que se quería escribir.
+- Del inglés de otros países sale lo que el diccionario marca así y usa más gente de la que escribe *colour* que de la que escribe *color*: *mum*, *whilst*.
 
-Si en la lista solo está otra forma, entra la del diccionario: *unite* por *united*, *pupil* por *pupils*. Las formas son las de WordNet 3.1; donde no alcanza, como en los pronombres, las del Merriam-Webster.
+Un programa aplica la regla con el diccionario y la clase que cada palabra tiene en su frase. Donde no basta, se decidió a mano, casi siempre leyendo sus frases: son 1.510 decisiones, cada una con su razón. Después, las 15.624 se leyeron una por una.
 
-La forma de una palabra se queda si es además otra. Lo es la que tiene en la lista su propio plural: *meeting*, de *meet*, por *meetings*; *cleaner*, de *clean*, por *cleaners*. La que acaba en *-ing* y no lo tiene nombra la acción, y es el verbo: *swimming* es *swim*. Las demás lo son si aparecen como otra palabra cinco veces o más en los textos con los que se hizo WordNet: *left*, la izquierda; *found*, fundar. *Saw*, la sierra, aparece una vez, y sale.
-
-**Palabras que son también un nombre.** Muchas son además un nombre o una sigla: *rose* y *Rose*, *pin* y *PIN*. Son las que SCOWL, en su tamaño grande, da también con mayúscula. Decide el uso, en los subtítulos:
-
-- Se queda la que tiene en la lista otra de sus formas, escrita más veces con minúscula que con mayúscula: *rose*, por *roses*; *god*, por *gods*; *pin*, por *pins*. Un nombre propio no tiene otras formas.
-- Sale la que lleva mayúscula cuatro de cada cinco veces, o más: *china*, *daisy*, *jack*.
-- De las demás, se queda la que va más veces con minúscula, como *bias* o *python*, y la que con minúscula está entre las 10.000 formas más usadas, como *apple* o *fox*.
-- Las que no llegan a tanto se quedan si aparecen como palabra en los textos con los que se hizo WordNet, como *berry* o *constitution*, o si estaban en la lista de octubre, como *atlas*. *Google*, *dell* y *surrey*, no.
-
-Si la palabra solo está en la lista por otra forma, la prueba se hace con esa: *wales* no es *wale*. *Hi* y *oh* llevan mayúscula porque abren la frase: a ellas no se les aplica.
+**Fuentes.** Los mensajes: el archivo Arctic Shift de Reddit, en Hugging Face (`open-index/arctic`, `data/comments/2022/06`, partes 300 a 315). El diccionario: Wikcionario en inglés, volcado del 1 de junio de 2026, extraído con wiktextract (CC BY-SA 4.0). Las erratas: la lista de codespell (CC BY-SA 3.0). La clase de las palabras: spaCy, `en_core_web_trf` 3.8.0 (MIT).
 
 ## Antes de cambiar algo
 
 1. Lo nacido no cambia. Una pieza es su semilla (`genoma#número`) y las reglas; `tests/` guarda la huella de todas, también de las que faltan por nacer. Si una regla cambia alguna pieza, cambia también la fecha de las reglas, `REGLAS` en `fuente/reloj.js`: va en la leyenda de la lámina.
 2. Hay un solo reloj. Se edita en `fuente/reloj.js`, nunca dentro de una página.
-3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 5.360 palabras: no tiene piezas prenatales.
+3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 15.624 palabras: no tiene piezas prenatales.
 4. Las reglas de Thoughts son de su autor y no se cambian sin él. La velocidad cuenta pasos de la manecilla más rápida: en cada uno, un glifo avanza tantas partes de una vuelta de 120 como dice su velocidad. El ángulo se calcula del tiempo que hace que nació la pieza; no se acumula ni empieza al entrar. Los colores no se cambian por la dirección de la página.
 5. La composición no depende de la letra instalada: los anchos están en `fuente/letra.js`. Entre dos letras queda el aire que traen, y ninguno más.
 6. Las piezas vivas se cuentan 1, 2, 3…; las prenatales, −1, −2, −3… No hay pieza 0.

@@ -70,7 +70,7 @@ test("una pieza nace en el instante en que las cinco manecillas marcan su genoma
 });
 
 test("la curva: cada genoma tiene, en el plano de su obra, los puntos que la obra necesita", () => {
-  const casos = [["dear_poems.html", 113, 120, 120], ["dear_letters.html", 16231, 16225, 16225], ["dear_words.html", 5281, 5361, 5361]];
+  const casos = [["dear_poems.html", 113, 120, 120], ["dear_letters.html", 16231, 16225, 16225], ["dear_words.html", 1079633, 1078125, 15625]];
   for (const [f, q, elementos, largo] of casos) {
     const { CURVA, OBRA } = obra(f), g = OBRA.reloj.genoma, c = CURVA(g, q), v = c.vuelta(largo);
     assert.equal(c.puntos.length + 1, elementos, f);        // con el cero
@@ -89,11 +89,17 @@ test("la curva: cada genoma tiene, en el plano de su obra, los puntos que la obr
 });
 
 test("la curva: ningún plano menor de lado primo da la vuelta que la obra necesita", () => {
-  for (const [f, plano, largo] of [["dear_poems.html", 113, 120], ["dear_words.html", 5281, 5361], ["dear_letters.html", 16231, 16225]]) {
-    const { CURVA, OBRA } = obra(f), [a, b, c, d, e] = OBRA.reloj.genoma, hay = [], divisores = tramo(2, largo).filter((k) => largo % k === 0 && tramo(2, Math.floor(Math.sqrt(k))).every((j) => k % j));
+  for (const [f, plano, largo] of [["dear_poems.html", 113, 120], ["dear_words.html", 1079633, 15625], ["dear_letters.html", 16231, 16225]]) {
+    const { CURVA, OBRA } = obra(f), G = OBRA.reloj.genoma, [a, b, c, d, e] = G, hay = [];
+    const compuesto = new Uint8Array(plano + 1), primo = (n) => !compuesto[n], divisores = tramo(2, largo).filter((k) => largo % k === 0 && tramo(2, Math.floor(Math.sqrt(k))).every((j) => k % j));
+    for (let k = 2; k * k <= plano; k++) if (primo(k)) for (let j = k * k; j <= plano; j += k) compuesto[j] = 1;
     for (let p = 5; p <= plano; p++) {
       /* Una curva tiene entre (√p − 1)² y (√p + 1)² puntos: ahí ha de caer un múltiplo del largo. */
-      if (Math.floor((Math.sqrt(p) + 1) ** 2 / largo) * largo < (Math.sqrt(p) - 1) ** 2 || (Math.sqrt(p) + 1) ** 2 < largo || tramo(2, Math.floor(Math.sqrt(p))).some((k) => p % k === 0)) continue;
+      const [menos, mas] = [-1, 1].map((k) => (Math.sqrt(p) + k) ** 2 / largo), posibles = tramo(Math.max(1, Math.ceil(menos)), Math.floor(mas)).map((k) => k * largo);
+      if (!primo(p) || !posibles.length) continue;
+      const curva = CURVA(G, p), veces = (n, P) => { let R = null; for (; n; n = Math.floor(n / 2), P = curva.sumar(P, P)) if (n % 2) R = curva.sumar(R, P); return R; };
+      /* La de Words pasa por (−2, 1) en todos los planos. Si tuviera N puntos, N veces ese sería el cero: así se descartan casi todos sin contar. */
+      if (f === "dear_words.html" && posibles.every((N) => veces(N, [p - 2, 1]))) continue;
       /* Para cada x, y² + (ax + c)·y = f(x) tiene tantas soluciones como raíces tiene (ax + c)² + 4·f(x). */
       const raices = new Uint8Array(p);
       for (let t = 0; t < p; t++) raices[t * t % p]++;
@@ -101,7 +107,6 @@ test("la curva: ningún plano menor de lado primo da la vuelta que la obra neces
       for (let x = 0; x < p; x++) { const h = (a * x + c) % p, g = ((((x + b) * x + d) % p) * x + e) % p; puntos += raices[(h * h + 4 * g) % p]; }
       if (puntos % largo) continue;
       /* No basta que sean tantos: ha de haber uno cuya vuelta mida justo eso. */
-      const curva = CURVA(OBRA.reloj.genoma, p), veces = (n, P) => { let R = null; for (; n; n = Math.floor(n / 2), P = curva.sumar(P, P)) if (n % 2) R = curva.sumar(R, P); return R; };
       if (curva.puntos.some((P) => !veces(largo, P) && divisores.every((k) => veces(largo / k, P)))) hay.push(p);
     }
     assert.deepEqual(hay, [plano], f);
@@ -110,10 +115,10 @@ test("la curva: ningún plano menor de lado primo da la vuelta que la obra neces
 
 /* Si cambia una huella, han cambiado las reglas: cambia también su fecha, en fuente/reloj.js. */
 test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
-  assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.26.2026");
+  assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.27.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
-    "dear_words.html": { "1..47": "d5a42c94489cf8e88b704cc957aa69f5", "48..434": "7ce8f3694ff56b765fac6b7298d5ad9c" },
+    "dear_words.html": { "1..47": "41ee2ec1800383e86fbf62307c022088", "48..1256": "ef3480a706ae493c8e2b0a935222cfa9" },
     "dear_letters.html": { "-72..-1": "d885e30f8e307134620debfe464c7d41", "1..641": "1a906f878f9eb3a275e76608d127cf77" },
     "dear_thoughts.html": { "-30..-1": "572f781e2d1d29705d5796fac1b606dd", "1..2851": "20c99a12c6f41debddfe2ef63a561017" }
   };
@@ -127,7 +132,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
 });
 
 test("las cuatro se acaban igual: una última pieza sin nada, y ninguna más", () => {
-  const fin = { "dear_poems.html": [539, "MAR.5.2045", (p) => p.recintos.length], "dear_words.html": [434, "MAY.27.2041", (p) => p.palabras.length],
+  const fin = { "dear_poems.html": [539, "MAR.5.2045", (p) => p.recintos.length], "dear_words.html": [1256, "JUN.17.2069", (p) => p.palabras.length],
                 "dear_letters.html": [641, "NOV.19.2049", (p) => p.letras.length], "dear_thoughts.html": [2851, "FEB.9.2126", (p) => p.length] };
   for (const f in fin) {
     const o = obra(f), { OBRA } = o, [ultima, fecha, cuantos] = fin[f];
@@ -257,7 +262,7 @@ test("las medidas: 125 partes; entre dos palabras o dos letras, la medida de una
   /* Entre dos palabras, entre dos letras, y entre ellas y un muro o una columna, queda la medida de una letra. */
   const aire = (a, b) => Math.hypot(Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, 0), Math.max(Math.abs(a.y - b.y) - (a.h + b.h) / 2, 0));
   const justo = 5 * parte - 1e-6;
-  for (const [f, lista, piezas] of [["dear_words.html", "palabras", tramo(1, 433)], ["dear_letters.html", "letras", [...tramo(-72, -1), ...tramo(1, 640)]]]) {
+  for (const [f, lista, piezas] of [["dear_words.html", "palabras", tramo(1, 1255)], ["dear_letters.html", "letras", [...tramo(-72, -1), ...tramo(1, 640)]]]) {
     const { OBRA } = obra(f);
     for (const n of piezas) {
       const L = OBRA.pieza(n)[lista];
@@ -271,68 +276,76 @@ test("las medidas: 125 partes; entre dos palabras o dos letras, la medida de una
 });
 
 test("Words: cada palabra sale una vez; de izquierda a derecha, los puntos las llevan por su número", () => {
-  const { OBRA, RELOJ, CURVA } = obra("dear_words.html"), vistas = new Set(), curva = CURVA(OBRA.reloj.genoma, 5281), N = 5360;
+  const { OBRA, RELOJ, CURVA } = obra("dear_words.html"), vistas = new Set(), curva = CURVA(OBRA.reloj.genoma, 1079633), N = 15624;
   assert.equal(OBRA.ORDEN.length, N);
   let total = 0;
-  for (const n of tramo(1, 434)) for (const p of OBRA.palabras(n)) { vistas.add(p); total++; }
+  for (const n of tramo(1, 1256)) for (const p of OBRA.palabras(n)) { vistas.add(p); total++; }
   assert.equal(total, N);
   assert.equal(vistas.size, N);
   assert.equal(OBRA.leidas(1), 0);
-  assert.equal(OBRA.leidas(434), N);
-  assert.deepEqual(Array.from(OBRA.palabras(433)), ["mother"]);
-  /* Cada punto de la curva lleva una palabra, menos el cero. El número de una palabra es el primero de la secuencia que dan el
+  assert.equal(OBRA.leidas(1256), N);
+  assert.deepEqual(Array.from(OBRA.palabras(1255)), ["religious", "enlarge", "narcissist"]);
+  /* Son los puntos de un cuadrado de 125 × 125 partes, menos el cero. Cada punto de la vuelta lleva una palabra. El número de una palabra es el primero de la secuencia que dan el
      genoma y ella misma: no depende de la lista ni del alfabeto. */
   const puntos = curva.vuelta(N + 1), numero = (p) => RELOJ.desde("1,3,2,4,5#" + p.toUpperCase())();
+  assert.equal(N, 125 * 125 - 1);
   assert.equal(puntos.length, N);
-  assert.equal(curva.puntos.length, N);
   assert.equal(new Set(OBRA.ORDEN.map(numero)).size, N);
   const lleva = puntos.map((P, k) => [P, numero(OBRA.ORDEN[k])]).sort((A, B) => A[0][0] - B[0][0] || A[0][1] - B[0][1]);
   assert.ok(lleva.every((x, i) => i === 0 || x[1] > lleva[i - 1][1]));
 });
 
-test("Words: cada palabra, una vez, en su forma de diccionario", () => {
+test("Words: cada palabra, una vez", () => {
   const { OBRA } = obra("dear_words.html"), D = new Set(OBRA.ORDEN);
+  assert.ok(OBRA.ORDEN.every((p) => /^[a-z]+$/.test(p) && (p.length > 1 || p === "a" || p === "i")));
   /* Las que acaban en -s con su raíz dentro son otra palabra, no su plural ni su tercera persona. */
-  const otras = "as ass athletics besides blues clothes craps dynamics economics electronics genetics his its news odds olympics ours outdoors proceeds remains thanks yes yours";
+  const otras = "aids alas as ass athletics ballistics besides bios cheers economics electronics ergonomics financials genetics genitals graphics greens hers his hiss hives indoors internals its linguistics " +
+    "news odds ours outdoors pants proceeds props puss res robotics semantics smarts sometimes thanks theirs tights valuables vitals whoops yes yours yous";
   assert.equal([...D].filter((p) => p.endsWith("s") && D.has(p.slice(0, -1))).sort().join(" "), otras);
-  assert.deepEqual([...D].filter((p) => /(ches|shes|sses|xes)$/.test(p) && D.has(p.slice(0, -2)) || p.endsWith("ies") && D.has(p.slice(0, -3) + "y")), []);
-  for (const [si, no] of [["accept", "accepts accepted accepting"], ["big", "bigger biggest"], ["good", "better best goods"], ["be", "am is are was were been"], ["child", "children"],
-                          ["house", "housing"], ["park", "parking"], ["classified", "classify classifieds"], ["cleaner", "cleaners"], ["i", "me"], ["this", "these"], ["color", "colour colours"], ["unite", "united"], ["book", "books"],
-                          ["newsletter", "newsletters"], ["go", "gonna went"], ["ebook", "ebooks"], ["information", "info"], ["bisexual", "bi"]]) {
+  assert.deepEqual([...D].filter((p) => /(ches|shes|sses|xes)$/.test(p) && D.has(p.slice(0, -2)) || p.endsWith("ies") && D.has(p.slice(0, -3) + "y")), ["riches"]);
+  /* Una palabra y lo que es ella misma: su plural, las formas de un verbo, los grados, otra grafía, una errata. */
+  for (const [si, no] of [["book", "books"], ["child", "children"], ["this", "these"], ["go", "went gone"], ["be", "am is are was were been"], ["accept", "accepts accepted accepting"], ["marry", "married"],
+                          ["big", "bigger biggest"], ["grey", "gray"], ["ok", "okay"], ["yeah", "yea"], ["color", "colour colours"], ["definitely", "definately"]]) {
     assert.ok(D.has(si), si);
     for (const p of no.split(" ")) assert.ok(!D.has(p), p);
   }
-  for (const p of "building meeting evening left thought pants news physics phone gym god rose mark bill fox lane gene orient sierra okay ram pin anti mini fig wed afterward van kitty marina ranger apple er hi oh bias equity constitution haven python berry atlas".split(" ")) assert.ok(D.has(p), p);
-  /* Nombres, siglas, abreviaturas, erratas y otras lenguas. */
-  for (const p of "owen chuck daisy gale pierce walker john bob china jersey ruby christ springer amazon google dell surrey xanax amp exec dna gnu realtor don cant ma sans la lite voyuer costa".split(" ")) assert.ok(!D.has(p), p);
+  /* Formas que son además otra palabra, palabras cortas y siglas que se leen, y lo que se escribe con mayúscula sin ser de uno solo. */
+  for (const p of ("left saw thought building meeting broken including less more later news vid temp exec aids milf omg lmao frisbee cannot gonna bruh " +
+    "january monday easter mexican english christian muslim jewish democrat republican north scorpio").split(" ")) assert.ok(D.has(p), p);
+  /* También son un nombre: entran por las veces en que son la palabra. Las que solo son un nombre, no. */
+  for (const p of "rose mark bill grace hope frank nick joe karen chuck daisy pierce walker".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "owen john gale scotia springer riven kali lalo christ amazon reddit dell surrey costa".split(" ")) assert.ok(!D.has(p), p);
+  /* Siglas, abreviaturas, trozos, otras lenguas, otro inglés, dos palabras pegadas, lo que lleva apóstrofo. */
+  for (const p of "diy wtf dna corp non multi quo la el mum whilst alot dont yall".split(" ")) assert.ok(!D.has(p), p);
 });
 
-test("Words: ninguna palabra sale por lo que significa, ni por faltar en un solo diccionario", () => {
+test("Words: ninguna palabra sale por lo que significa: decide cuánta gente la escribió", () => {
   const { OBRA } = obra("dear_words.html"), D = new Set(OBRA.ORDEN);
-  for (const p of "milf twink tranny trans bisexual shemale cumshot gangbang handjob hentai bukkake upskirt zoophilia hydrocodone phentermine tramadol ebook webpage wishlist trackback".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "nigga fag cunt whore tranny retard slut milf cumshot gangbang handjob hentai rape nazi abortion trans bisexual".split(" ")) assert.ok(D.has(p), p);
+  for (const p of "determinism hedgehog banjo haiku cyan trackback ringtone".split(" ")) assert.ok(!D.has(p), p);
 });
 
 test("Words: el vano se abre donde cae la suma, en el muro más cercano de los cerrados; la suma de todas es cero", () => {
-  const { OBRA, CURVA } = obra("dear_words.html"), curva = CURVA(OBRA.reloj.genoma, 5281), parte = 1200 / 125;
+  const { OBRA, CURVA } = obra("dear_words.html"), curva = CURVA(OBRA.reloj.genoma, 1079633), parte = 1200 / 125;
   const muro = 0.754 * 5 * parte, hueco = 5 * parte + 2 * muro, a = 240 + 1.5 * muro + hueco / 2, b = 1680 - a;   // entre la esquina y el vano cabe un muro
   const abiertas = (n) => OBRA.pieza(n).aberturas.filter((v) => v !== null).length;
   let S = null, entrada = -1;
-  for (const n of tramo(1, 432)) {
+  for (const n of tramo(1, 1254)) {
     const p = OBRA.pieza(n);
     S = p.palabras.reduce((s, c) => curva.sumar(s, c.punto), S);
     assert.ok(S);
     assert.equal(curva.clave(OBRA.vano(n).suma), curva.clave(S));
     assert.equal(abiertas(n), n === 1 ? 1 : 2, "pieza " + n);
     if (n > 1) assert.equal(p.aberturas[entrada], OBRA.pieza(n - 1).aberturas[entrada]);
-    const m = OBRA.vano(n).muro, lejos = [S[1], 5280 - S[0], 5280 - S[1], S[0]];         // arriba, derecha, abajo, izquierda
+    const m = OBRA.vano(n).muro, lejos = [S[1], 1079632 - S[0], 1079632 - S[1], S[0]];         // arriba, derecha, abajo, izquierda
     assert.ok(m !== entrada && lejos.every((d, x) => x === entrada || d > lejos[m] || d === lejos[m] && x >= m));   // a igual distancia, el primero
-    assert.ok(Math.abs(p.aberturas[m] - (a + (S[m % 2] + 0.5) / 5281 * (b - a))) < 1e-9);
+    assert.ok(Math.abs(p.aberturas[m] - (a + (S[m % 2] + 0.5) / 1079633 * (b - a))) < 1e-9);
     entrada = m;
   }
   /* El cero no está en ningún muro: las últimas palabras entran y no salen; el recinto vacío está cerrado. */
-  assert.equal(OBRA.pieza(433).palabras.reduce((s, c) => curva.sumar(s, c.punto), S), null);
-  assert.deepEqual([abiertas(433), abiertas(434)], [1, 0]);
-  assert.equal(OBRA.pieza(433).aberturas[entrada], OBRA.pieza(432).aberturas[entrada]);
+  assert.equal(OBRA.pieza(1255).palabras.reduce((s, c) => curva.sumar(s, c.punto), S), null);
+  assert.deepEqual([abiertas(1255), abiertas(1256)], [1, 0]);
+  assert.equal(OBRA.pieza(1255).aberturas[entrada], OBRA.pieza(1254).aberturas[entrada]);
 });
 
 test("Letters: cada letra en 624 lugares; ninguno vuelve, tampoco los de las prenatales", () => {
@@ -510,7 +523,7 @@ test("la portada va en el orden de las estaciones", () => {
 
 test("el calendario anuncia el final de las cuatro obras", () => {
   const lista = [...leer("index.html").matchAll(/\["(\w+)", (\d+)\]/g)].map((m) => [m[1], Number(m[2])]);
-  assert.deepEqual(lista, [["Poems", 539], ["Words", 434], ["Letters", 641], ["Thoughts", 2851]]);
+  assert.deepEqual(lista, [["Poems", 539], ["Words", 1256], ["Letters", 641], ["Thoughts", 2851]]);
   assert.doesNotMatch(leer("index.html"), /\b4\d\d \* DIA/);   // el plazo sale del reloj
   for (const [nombre, ultima] of lista) assert.ok(leer("dear_" + nombre.toLowerCase() + ".html").includes('RELOJ.obra("Dear: ' + nombre + '", ' + ultima + ")"));
 });

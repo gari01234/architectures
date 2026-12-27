@@ -268,7 +268,7 @@ const RELOJ = (function () {
 
   /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
      fecha: va en la leyenda de la lámina, junto a la semilla. */
-  const REGLAS = "DEC.26.2026";
+  const REGLAS = "DEC.27.2026";
 
   return {
     REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
@@ -335,28 +335,40 @@ const CURVA = (function () {
       for (; n; n = Math.floor(n / 2), P = sumar(P, P)) if (n % 2) R = sumar(R, P);
       return R;
     }
-    /* Todos los puntos del plano que están en la curva, de izquierda a derecha y,
-       en la misma vertical, por su altura. */
-    const PUNTOS = (function () {
-      const medio = inverso(2), raices = Array.from({ length: q }, function () { return []; }), T = [];
-      for (let t = 0; t < q; t++) raices[t * t % q].push(t);
-      for (let x = 0; x < q; x++) {
-        const h = r((a * x + c) * medio), f = r(x * x % q * x + b * x * x + d * x + e);
-        raices[r(f + h * h)].map(function (t) { return r(t - h); })
-          .sort(function (u, v) { return u - v; }).forEach(function (y) { T.push([x, y]); });
+    /* Los puntos de una vertical, por su altura: ninguno, uno o dos. La altura sale de una raíz
+       cuadrada, y las raíces se leen de una tabla: los cuadrados del plano, calculados una vez. */
+    const medio = inverso(2);
+    let raices = null;
+    function vertical(x) {
+      if (!raices) {
+        raices = new Int32Array(q).fill(-1);
+        for (let t = 0; t <= (q - 1) / 2; t++) raices[t * t % q] = t;
       }
-      return T;
-    })();
+      const h = r((a * x + c) * medio), t = raices[r(r(x * x % q * x + b * x * x + d * x + e) + h * h)];
+      return (t < 0 ? [] : t ? [r(t - h), r(-t - h)] : [r(-h)])
+        .sort(function (u, v) { return u - v; }).map(function (y) { return [x, y]; });
+    }
+    /* Todos los puntos de la curva, de izquierda a derecha y, en la misma vertical, por su altura. */
+    let todos = null;
+    function puntos() {
+      if (!todos) {
+        todos = [];
+        for (let x = 0; x < q; x++) todos.push(...vertical(x));
+      }
+      return todos;
+    }
     /* El recorrido: P, 2P, 3P… hasta que el paso siguiente es el cero. P es el primer punto
        cuya vuelta mide lo que la obra necesita. */
     function vuelta(largo) {
       const primos = [], V = [];
       for (let k = 2, n = largo; n > 1; k++) if (n % k === 0) { primos.push(k); while (n % k === 0) n /= k; }
-      const paso = PUNTOS.find(function (P) { return !veces(largo, P) && primos.every(function (k) { return veces(largo / k, P); }); });
+      const sirve = function (P) { return !veces(largo, P) && primos.every(function (k) { return veces(largo / k, P); }); };
+      let paso;
+      for (let x = 0; x < q && !paso; x++) paso = vertical(x).find(sirve);
       for (let P = paso; P; P = sumar(P, paso)) V.push(P);
       return V;
     }
-    return { puntos: PUNTOS, clave: clave, opuesto: opuesto, sumar: sumar, vuelta: vuelta };
+    return { get puntos() { return puntos(); }, clave: clave, opuesto: opuesto, sumar: sumar, vuelta: vuelta };
   }
 
   /* 2 · LA FILA
