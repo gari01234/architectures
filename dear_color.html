@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dear: Color</title>
+<meta name="description" content="An architecture for color">
+<meta property="og:title" content="Dear: Color">
+<meta property="og:description" content="An architecture for color">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style data-modulo="pantalla.css">
+/* ── LA PANTALLA ── */
+:root { --tinta: 0,0,0; }
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+#salida, #pantalla {
+  position: fixed; z-index: 260; right: 8px; bottom: 6px; height: 44px; padding: 0 10px; border: 0; background: transparent;
+  display: grid; place-items: center; color: rgba(var(--tinta), .4); cursor: pointer; transition: color .2s, opacity .6s;
+  -webkit-tap-highlight-color: transparent;
+}
+#salida ~ #pantalla { right: 50px; }
+#salida svg { display: block; width: 20px; height: 1px; }
+#pantalla svg { display: block; width: 13px; height: 13px; }
+#punto {
+  position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
+  background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
+}
+/* Donde el teléfono escribe el número del admin: está y no se ve. */
+#numero { position: fixed; z-index: 250; left: 0; top: 0; width: 64px; height: 56px; margin: 0; padding: 0; border: 0; border-radius: 0; opacity: 0; font-size: 16px; }
+.admin #numero { display: none; }
+@media (hover: hover) and (pointer: fine) { #numero { display: none; } }
+.quieto #punto, .sola #pantalla, .sola #salida { display: none !important; }
+.quieto, .quieto * { cursor: none !important; }
+@media (hover: none), (pointer: coarse) { #punto { display: none; } }
+@media (hover: hover) { #salida:hover, #pantalla:hover { color: rgba(var(--tinta), .8); } }
+</style>
+<style data-modulo="umbral.css">
+/* ── EL UMBRAL ── lo que rodea a la obra y no es la obra ── */
+#mostrar, #titulo {
+  position: fixed; z-index: 260;
+  font: 400 10px/1 Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
+  letter-spacing: .18em;
+}
+#mostrar {
+  border: 0; border-radius: 0; background: transparent; cursor: pointer; transition: color .2s;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+#mostrar { top: 10px; left: 12px; padding: 8px 4px; color: rgba(var(--tinta), .55); }
+#titulo {
+  top: 16px; left: 0; right: 0; line-height: 1.4; text-align: center;
+  color: rgba(var(--tinta), .32); pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+#serie {
+  position: fixed; z-index: 260; top: 14px; right: 16px;
+  font: 13px Georgia, serif; letter-spacing: .12em; text-decoration: none; color: rgba(var(--tinta), .4);
+}
+@media (hover: hover) { #mostrar:hover, #serie:hover { color: rgba(var(--tinta), .8); } }
+/* El panel, solo para el admin (fuente/pantalla.js). */
+:root:not(.admin) #mostrar { display: none; }
+/* El título y el enlace a la serie solo aparecen con el panel abierto. */
+body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
+/* En pantalla completa, solo la obra. */
+.sola #mostrar, .sola #titulo, .sola #serie { display: none !important; }
+/* En el teléfono el título baja a su propia línea y puede partirse en dos. */
+@media (max-width: 820px) { #titulo { top: 44px; left: 16px; right: 16px; line-height: 1.8; } }
+</style>
+<style>
+html, body { cursor: none; }
+#gas { position: fixed; inset: 0; width: 100%; height: 100%; }
+/* En reposo no hay nada más que el color. */
+#salida, #pantalla { transition: color .2s, opacity .6s, visibility 0s .3s; }
+.quieto #salida, .quieto #pantalla { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
+#punto { opacity: .35; }
+</style>
+</head>
+<body>
+<canvas id="gas"></canvas>
+<div id="punto"></div>
+<script data-modulo="reloj.js">
+/* ══════════════════════════════════════════════════════════════════════
+   EL RELOJ DE DEAR:
+
+   Hay un solo reloj. Cada página de la serie lleva una copia idéntica de
+   este módulo (fuente/reloj.js); tests/ comprueba que ninguna se aparta.
+   ══════════════════════════════════════════════════════════════════════ */
+const RELOJ = (function () {
+  "use strict";
+
+  /* 1 · MOTOR
+     Un texto da un número (FNV-1a) y el número, una secuencia (mulberry32).
+     No hay azar: el mismo texto da siempre la misma secuencia. */
+  function hash(texto) {
+    let h = 2166136261;
+    for (let i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function secuencia(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function desde(texto) { return secuencia(hash(texto)); }
+
+  /* 2 · PERMUTACIONES
+     Las 120 ordenaciones de {1,2,3,4,5} y su rango, de 0 a 119 (Lehmer). */
+  function ordenaciones(a) {
+    if (a.length <= 1) return [a];
+    const r = [];
+    a.forEach(function (x, i) {
+      ordenaciones(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (p) { r.push([x].concat(p)); });
+    });
+    return r;
+  }
+  const P120 = ordenaciones([1, 2, 3, 4, 5]);
+  function rango(p) {
+    const F = [1, 1, 2, 6, 24];
+    let r = 0;
+    for (let i = 0; i < 5; i++) {
+      let menores = 0;
+      for (let j = i + 1; j < 5; j++) if (p[j] < p[i]) menores++;
+      r += menores * F[4 - i];
+    }
+    return r;
+  }
+  /* n permutaciones distintas, en el orden en que las da la secuencia. */
+  function elegir(sec, n) {
+    const I = [];
+    while (I.length < n) {
+      const i = Math.floor(sec() * 120);
+      if (I.indexOf(i) < 0) I.push(i);
+    }
+    return I.map(function (i) { return P120[i]; });
+  }
+
+  /* 3 · ORIGEN
+     El día natal no se escribe: se calcula. Es el primero, desde el comienzo del
+     proyecto, cuya fertilidad es exactamente 5:
+       fertilidad = 1 + ( [ r(día)·r(mes)·r(cifras del año) + día + mes ] mod 24 )
+     con r = raíz digital. El origen es la medianoche de ese día en la hora
+     universal, la que llevan por dentro todos los aparatos: ningún lugar. */
+  const MESES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const DIA = 86400000;
+  function raiz(n) { return n === 0 ? 0 : 1 + (n - 1) % 9; }
+  function fertilidad(dia, mes, anio) {
+    const cifras = String(anio).split("").reduce(function (s, c) { return s + Number(c); }, 0);
+    return 1 + (raiz(dia) * raiz(mes) * raiz(cifras) + dia + mes) % 24;
+  }
+  function escribir(ms) {                                   // "JUN.22.2026"
+    const d = new Date(ms);
+    return MESES[d.getUTCMonth()] + "." + d.getUTCDate() + "." + d.getUTCFullYear();
+  }
+  const referencia = Date.UTC(2026, 4, 16);
+  let natal = referencia;
+  while (fertilidad(new Date(natal).getUTCDate(), new Date(natal).getUTCMonth() + 1,
+                    new Date(natal).getUTCFullYear()) !== 5) natal += DIA;
+  const ORIGEN = natal;
+
+  /* 4 · MANECILLAS
+     El día natal engendra cinco permutaciones. Cada una es una manecilla:
+     cuenta 1, 2, 3, 4, 5, 1… y da un paso cada 2^((119 − rango) / 5) segundos. */
+  const PASO = elegir(desde(escribir(natal)), 5).map(function (p) { return Math.pow(2, (119 - rango(p)) / 5); });
+  function cifra(i, s) { return ((Math.floor(s / PASO[i]) % 5) + 5) % 5 + 1; }
+  function segundos(ms) { return (ms - ORIGEN) / 1000; }
+  /* Los pasos que ha dado desde el origen la segunda más rápida, uno cada 29,7 minutos. La
+     milésima es lo que puede perderse al escribir un instante. */
+  const SEGUNDA = PASO.slice().sort(function (a, b) { return a - b; })[1];
+  function pasos(ms) { return Math.floor((segundos(ms) + 0.001) / SEGUNDA); }
+
+  /* 5 · OBRAS
+     El título de una obra da su genoma: una permutación. La obra engendra una
+     pieza en el instante en que las cinco manecillas marcan las cinco cifras del
+     genoma. La primera da una vuelta en menos de seis segundos y vuelve a pasar por la
+     suya muchas veces mientras las otras no se mueven: eso no es otra pieza. Una obra que se
+     acaba no engendra más: `ultima` es el número de su última pieza. */
+  function obra(titulo, ultima) {
+    const genoma = P120[Math.floor(desde(titulo)() * 120)];
+    const L = rango(genoma);
+
+    /* Tramos de [a, b) en que la manecilla i marca su cifra del genoma. */
+    function* tramos(i, a, b) {
+      let k = Math.floor(a / PASO[i]);
+      while (((k % 5) + 5) % 5 !== genoma[i] - 1) k++;
+      for (; k * PASO[i] < b; k += 5) {
+        const x = Math.max(a, k * PASO[i]), y = Math.min(b, (k + 1) * PASO[i]);
+        if (y - x > 0.002) yield [x, y];                    // menos es redondeo, no estado
+      }
+    }
+    /* Desde el instante s, el primero en que la manecilla rápida marca su cifra. */
+    function alMarcar(s) {
+      let k = Math.floor(s / PASO[0]);
+      while (((k % 5) + 5) % 5 !== genoma[0] - 1) k++;
+      return Math.max(s, k * PASO[0]);
+    }
+    /* Instantes de nacimiento en [a, b), en segundos desde el origen. Un estado de las
+       cuatro lentas dura, como mucho, un paso de la cuarta: se mira desde uno antes, por
+       si en `a` ya estaba abierto. */
+    let fin = Infinity;
+    function* nacimientos(a, b) {
+      for (const n3 of tramos(2, a - PASO[3], b))
+        for (const n2 of tramos(1, n3[0], n3[1]))
+          for (const n5 of tramos(4, n2[0], n2[1]))
+            for (const n4 of tramos(3, n5[0], n5[1])) {
+              const s = alMarcar(n4[0]);
+              if (s > fin) return;
+              if (s >= a && s < n4[1]) yield s;
+            }
+    }
+    if (ultima) {
+      let n = 0;
+      for (const s of nacimientos(0, Infinity)) if (++n === ultima) { fin = s; break; }
+    }
+    /* Las prenatales: la estación anterior al origen, calculada hacia atrás con la misma
+       regla. */
+    function prenatales() { return Array.from(nacimientos(-(6 - genoma[2]) * PASO[2], 0)); }
+    /* Las piezas que existen en el instante ms. Antes de nacer la primera, las
+       prenatales. Desde que nace la primera, solo las vivas. Las vivas se cuentan
+       1, 2, 3…; las prenatales, −1, −2, −3…, desde la más próxima. No hay pieza 0. */
+    function piezas(ms) {
+      const vivas = Array.from(nacimientos(0, segundos(ms)));
+      const lista = vivas.length ? vivas : prenatales();
+      const primera = vivas.length ? 1 : -lista.length;
+      return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
+    }
+    /* Cuál de ellas se ve en el instante ms: su lugar en la lista. Al nacer una, se ve ella. En
+       cada paso de la segunda manecilla más rápida, la anterior, porque hacia adelante no hay
+       ninguna; tras la primera, otra vez la última. */
+    function vista(lista, ms) {
+      const ultima = lista.length - 1;
+      return ultima - (pasos(ms) - pasos(lista[ultima].ms)) % lista.length;
+    }
+    /* Instante del primer nacimiento desde ms. Mira desde tres milésimas antes: una pieza puede
+       tardar dos en entrar en la lista, y la que acaba de nacer aún se anuncia. */
+    function proxima(ms) {
+      const s = Math.max(0, segundos(ms));
+      for (const t of nacimientos(Math.max(0, s - 5 * PASO[3]), s + 25 * PASO[2]))
+        if (t > s - 0.003) return ORIGEN + t * 1000;
+      return Infinity;
+    }
+    return {
+      titulo: titulo, genoma: genoma, L: L,
+      nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, vista: vista, proxima: proxima,
+      phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
+      semilla: function (n) { return genoma.join(",") + "#" + n; },
+      /* El número de un elemento de la obra, una palabra o una letra: el genoma y su texto dan
+         un número de 0 a 1, como el título da el genoma. */
+      numero: function (texto) { return desde(genoma.join(",") + "#" + texto)(); }
+    };
+  }
+
+  /* La fecha de una pieza se escribe también en la hora universal, no en la del
+     lugar: la misma pieza lleva la misma fecha en todas partes. */
+  function fecha(ms) {
+    const d = new Date(ms);
+    return { dia: d.getUTCDate(), mes: d.getUTCMonth() + 1, anio: d.getUTCFullYear(), texto: escribir(ms) };
+  }
+
+  /* Una pieza es su semilla y las reglas. Cuando las reglas cambian una pieza, cambia esta
+     fecha: va en la leyenda de la lámina, junto a la semilla. */
+  const REGLAS = "DEC.28.2026";
+
+  return {
+    REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
+    P120: P120, PASO: PASO,
+    rango: rango, segundos: segundos, cifra: cifra, pasos: pasos, obra: obra, fecha: fecha, desde: desde, elegir: elegir
+  };
+})();
+</script>
+<script data-modulo="curva.js">
+/* ══════════════════════════════════════════════════════════════════════
+   LA CURVA
+
+   Un genoma tiene cinco cifras; la ecuación general de una curva elíptica,
+   cinco coeficientes. El genoma (a, b, c, d, e) es la ecuación
+
+       y² + a·xy + c·y = x³ + b·x² + d·x + e
+
+   En un plano finito, la curva son unos puntos contados. Dos puntos se suman y
+   dan otro punto. Uno no está en el plano, el del infinito: es el cero de la
+   suma, y aquí se escribe null.
+
+   Sumando siempre el mismo punto se da una vuelta y se llega al cero. Cada obra está
+   en el menor plano en el que su curva da la vuelta que la obra necesita. La ley es
+   la misma en todas:
+     1. el recorrido por los puntos dice en qué orden vienen los elementos;
+     2. el que no cabe espera a la pieza siguiente;
+     3. la suma decide lo que es de toda la pieza;
+     4. nada sale dos veces. Cuando no queda nada, nace una pieza vacía, y la siguiente
+        sería otra vez la misma: la obra se acaba.
+   ══════════════════════════════════════════════════════════════════════ */
+const CURVA = (function () {
+  "use strict";
+  const resto = function (a, m) { return ((a % m) + m) % m; };
+
+  /* 1 · LA CURVA DE UN GENOMA, en el plano de lado q
+     El lado es un número primo. Las coordenadas son los números de 0 a q − 1, que se suman,
+     se restan, se multiplican y se dividen sin salir de ellos: basta el resto de dividir
+     por q. */
+  function curva(genoma, q) {
+    const a = genoma[0], b = genoma[1], c = genoma[2], d = genoma[3], e = genoma[4];
+    const r = function (n) { return resto(n, q); };
+    function inverso(n) {                                   // Euclides
+      let u = q, v = r(n), x = 0, y = 1;
+      while (v) { const k = Math.floor(u / v); [u, v] = [v, u - k * v]; [x, y] = [y, x - k * y]; }
+      return r(x);
+    }
+    const clave = function (P) { return P ? P[0] * q + P[1] : -1; };
+
+    /* El opuesto de un punto es el otro de su vertical. */
+    function opuesto(P) { return P && [P[0], r(-P[1] - a * P[0] - c)]; }
+    /* La recta por P y Q —la tangente, si son el mismo— corta a la curva en un tercer punto;
+       la suma es su opuesto. */
+    function sumar(P, Q) {
+      if (!P) return Q;
+      if (!Q) return P;
+      if (clave(Q) === clave(opuesto(P))) return null;
+      const x = P[0], y = P[1];
+      const m = x !== Q[0] ? r((Q[1] - y) * inverso(Q[0] - x)) : r(r(3 * x * x + 2 * b * x + d - a * y) * inverso(2 * y + a * x + c));
+      const z = r(m * m + a * m - b - x - Q[0]);
+      return opuesto([z, r(y + m * (z - x))]);
+    }
+    function veces(n, P) {
+      let R = null;
+      for (; n; n = Math.floor(n / 2), P = sumar(P, P)) if (n % 2) R = sumar(R, P);
+      return R;
+    }
+    /* Los puntos de una vertical, por su altura: ninguno, uno o dos. La altura sale de una raíz
+       cuadrada, y las raíces se leen de una tabla: los cuadrados del plano, calculados una vez. */
+    const medio = inverso(2);
+    let raices = null;
+    function vertical(x) {
+      if (!raices) {
+        raices = new Int32Array(q).fill(-1);
+        for (let t = 0; t <= (q - 1) / 2; t++) raices[t * t % q] = t;
+      }
+      const h = r((a * x + c) * medio), t = raices[r(r(x * x % q * x + b * x * x + d * x + e) + h * h)];
+      return (t < 0 ? [] : t ? [r(t - h), r(-t - h)] : [r(-h)])
+        .sort(function (u, v) { return u - v; }).map(function (y) { return [x, y]; });
+    }
+    /* Todos los puntos de la curva, de izquierda a derecha y, en la misma vertical, por su altura. */
+    let todos = null;
+    function puntos() {
+      if (!todos) {
+        todos = [];
+        for (let x = 0; x < q; x++) todos.push(...vertical(x));
+      }
+      return todos;
+    }
+    /* El recorrido: P, 2P, 3P… hasta que el paso siguiente es el cero. P es el primer punto
+       cuya vuelta mide lo que la obra necesita. */
+    function vuelta(largo) {
+      const primos = [], V = [];
+      for (let k = 2, n = largo; n > 1; k++) if (n % k === 0) { primos.push(k); while (n % k === 0) n /= k; }
+      const sirve = function (P) { return !veces(largo, P) && primos.every(function (k) { return veces(largo / k, P); }); };
+      let paso;
+      for (let x = 0; x < q && !paso; x++) paso = vertical(x).find(sirve);
+      for (let P = paso; P; P = sumar(P, paso)) V.push(P);
+      return V;
+    }
+    return { get puntos() { return puntos(); }, clave: clave, opuesto: opuesto, sumar: sumar, vuelta: vuelta };
+  }
+
+  /* 2 · LA FILA
+     Las piezas vivas, 1, 2, 3…, andan el recorrido desde el principio hacia adelante; las
+     prenatales, −1, −2, −3…, desde el final hacia atrás. Lo que salió antes de nacer no
+     vuelve: la obra se acaba donde las vivas llegan a lo que ya anduvieron las prenatales.
+     viene(k) es el elemento del paso k, contado desde 0, o null si en ese punto no cabe
+     nada. tomar(n, ver) elige los de la pieza n: ver(i) es el i-ésimo de la fila, o
+     undefined si no queda ninguno, y devuelve los lugares de los elegidos. Los demás
+     siguen en la fila. Un recorrido de largo infinito da vueltas sin acabarse. */
+  function fila(largo, prenatales, viene, tomar) {
+    const hechas = new Map(), dados = new Set();            // los pasos que ya han dado su elemento
+    const adelante = { n: 1, k: 0, d: 1, espera: [] }, atras = { n: -1, k: -1, d: -1, espera: [] };
+    function hacer(L) {
+      const I = tomar(L.n, function (i) {
+        while (L.espera.length <= i) {
+          if (L.k === largo || L.k < -largo) return undefined;
+          const k = largo === Infinity ? L.k : resto(L.k, largo), x = dados.has(k) ? null : viene(k);
+          if (x !== null) L.espera.push({ k: k, x: x });
+          L.k += L.d;
+        }
+        return L.espera[i].x;
+      });
+      hechas.set(L.n, I.map(function (i) { dados.add(L.espera[i].k); return L.espera[i].x; }));
+      L.espera = L.espera.filter(function (_, i) { return I.indexOf(i) < 0; });
+      L.n += L.d;
+    }
+    return function (n) {
+      while (atras.n >= -prenatales) hacer(atras);
+      while (adelante.n <= n) hacer(adelante);
+      return hechas.get(n) || [];                           // no hay pieza 0, ni prenatal antes de la primera
+    };
+  }
+  /* Quién entra: el primero de la fila que cabe con los que ya están, y así hasta Φ. */
+  function losQueCaben(phi, cabe) {
+    return function (n, ver) {
+      const I = [], dentro = [];
+      for (let i = 0, x; I.length < phi(n) && (x = ver(i)) !== undefined; i++) if (cabe(x, dentro)) { I.push(i); dentro.push(x); }
+      return I;
+    };
+  }
+
+  return Object.assign(curva, { resto: resto, fila: fila, losQueCaben: losQueCaben });
+})();
+</script>
+<script id="obra">
+/* ══════════════════════════════════════════════════════════════════════
+   DEAR: COLOR — una arquitectura para el color
+
+   Un color sin cosa: no hay forma que lo lleve. Llena la pantalla y pasa poco a poco al
+   siguiente. En el centro hay un poco más de luz.
+
+   Entran los 16.777.216 colores de la pantalla, cada uno en una sola pieza. Cuando se
+   acaban, la obra termina: en la pieza 1.342.134, vacía, el 8 de agosto de 48575.
+
+   Viene de FRBN, de PRMTTN, de julio de 2025: la escena de lo que hoy es Thoughts, sin sus
+   volúmenes. El efecto es el de FRBN; los números que llevaba a mano son ahora del sistema.
+   ══════════════════════════════════════════════════════════════════════ */
+const OBRA = (function () {
+  "use strict";
+  const reloj = RELOJ.obra("Dear: Color");                  // sin su última pieza: contar hasta ella retrasaría la entrada
+
+  /* ── LA CURVA ── Un color de la pantalla son tres luces: roja, verde y azul, de 256 niveles
+     cada una. Cada luz da su vuelta en la curva de Color. La más corta que le sirve tiene 257
+     puntos: uno para cada nivel, y el cero. Si las tres dieran la misma, irían siempre juntas.
+     El rojo da la de 257, el verde la de 258 y el azul la de 259, cada una en el menor plano
+     en el que la curva la da. Dos a dos, esos números no tienen divisores comunes: las tres luces
+     solo vuelven a coincidir cuando han pasado por todos los colores, una vez por cada uno. */
+  const LUCES = [[257, 4133], [258, 769], [259, 1021]].map(function (v) {
+    const curva = CURVA(reloj.genoma, v[1]), V = curva.vuelta(v[0]), nivel = new Map();
+    /* Cada punto tiene un opuesto en su vertical, y cada nivel, el suyo: lo que le falta para el
+       máximo. De izquierda a derecha, los puntos de abajo son los niveles de 0 a 127, y los de
+       arriba, sus opuestos. El punto que es su propio opuesto y los que sobran quedan vacíos. */
+    V.filter(function (P) { return P[1] < curva.opuesto(P)[1]; })
+      .sort(function (P, Q) { return P[0] - Q[0]; }).slice(0, 128).forEach(function (P, i) {
+        nivel.set(curva.clave(P), i);
+        nivel.set(curva.clave(curva.opuesto(P)), 255 - i);
+      });
+    return V.map(function (P) { return nivel.get(curva.clave(P)); }).concat([undefined]);        // el último paso es el cero
+  });
+  const LARGO = LUCES.reduce(function (n, L) { return n * L.length; }, 1);
+  /* El color del paso k. Donde una de las luces no tiene nivel, no hay ninguno.
+     El opuesto de un color es su complementario. Las piezas vivas andan el recorrido hacia
+     adelante y las prenatales hacia atrás, por los puntos opuestos: lo que hubo antes de nacer
+     es, color por color, el complementario de lo que nace. */
+  function viene(k) {
+    const color = LUCES.map(function (L) { return L[k % L.length]; });
+    return color.indexOf(undefined) < 0 ? color : null;
+  }
+
+  /* ── LA PIEZA ── Φ colores, los siguientes del recorrido. Todos caben: no comparten lugar. */
+  const pieza = CURVA.fila(LARGO, reloj.prenatales().length, viene, CURVA.losQueCaben(reloj.phi, function () { return true; }));
+
+  /* ── EL RITMO ── Una pieza se ve durante un paso de la segunda manecilla más rápida, 29,7
+     minutos. El paso se divide en 24, el máximo de Φ, y en cada parte entra un color: 74 segundos.
+     Una pieza de veinticuatro se ve entera una vez. Una de menos vuelve a empezar por el primero, y
+     la de uno, cuando ha entrado, se queda quieta. */
+  const VISTA = RELOJ.PASO.slice().sort(function (a, b) { return a - b; })[1], PARTE = VISTA / 24;
+
+  /* ── LA RUEDA ── Media vuelta de una rueda vista de lado: de 0 a 1, despacio al salir y al
+     llegar. Es la que mueve la luz de White. Aquí dice las dos cosas que cambian: en el tiempo, cómo
+     pasa un color al siguiente; en la pantalla, cómo se deshace la luz del centro. Lo que mueve son
+     los niveles, no la luz que emiten: así el cambio es parejo para el ojo, como en FRBN. */
+  const rueda = function (t) { return (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, t)))) / 2; };
+
+  /* ── EL PASO ── El color que está entrando: de qué niveles sale, a cuáles va, desde cuándo y
+     hasta cuándo. El primero de una pieza sale del último de la que se veía. Si la pieza nace a
+     mitad de una parte, sale de donde iba y entra en lo que queda de ella. Si está vacía no entra
+     ninguno. Qué pieza se ve lo dice el reloj; `n`, si se da, es la que ha elegido quien mira. */
+  function paso(s, n) {
+    const ms = RELOJ.ORIGEN + 1000 * s, lista = reloj.piezas(ms), p = lista[reloj.vista(lista, ms)];
+    const s0 = RELOJ.pasos(ms) * VISTA - 0.001, desde = Math.max(s0, RELOJ.segundos(p.ms));
+    const antes = function () { return niveles(paso(desde - 0.0005), desde); };
+    const parte = function (t) { return Math.min(23, Math.floor((t - s0) / PARTE)); };
+    const C = pieza(n || p.n), D = C.length ? C : [antes()], i = parte(s), va = i - parte(desde), entra = Math.max(desde, s0 + i * PARTE);
+    return { de: va ? D[(va - 1) % D.length] : antes(), a: D[va % D.length], entra: entra, llega: s0 + (i + 1) * PARTE };
+  }
+  /* Los tres niveles que tiene la pantalla en el instante s. */
+  function niveles(P, s) {
+    const h = rueda((s - P.entra) / (P.llega - P.entra));
+    return P.de.map(function (v, j) { return v + (P.a[j] - v) * h; });
+  }
+
+  /* ── LA LUZ ── En el centro hay más luz, y es blanca: las tres suben lo mismo. Es el 10 % de
+     blanco que ya tenía FRBN, 25,5 niveles: no sale del sistema, es de su autor, como el centro.
+     Hacia fuera se deshace, (1 − rueda(d))², y a la distancia 1, en medio de cada borde, no queda
+     nada: de ahí hacia fuera está solo el color. La distancia se cuenta en medias pantallas, a lo
+     ancho y a lo alto. Donde la pantalla no da más se queda en 255, el blanco de White.
+     FRBN la deshacía con (1 − smoothstep(0, 1, d))²: en ningún sitio hay medio nivel de diferencia. */
+  const luz = function (d) { return 25.5 * Math.pow(1 - rueda(d), 2); };
+
+  return { titulo: "Dear: Color", reloj: reloj, LUCES: LUCES, LARGO: LARGO, viene: viene, pieza: pieza, rueda: rueda, paso: paso, niveles: niveles, luz: luz, VISTA: VISTA, PARTE: PARTE };
+})();
+</script>
+<script data-modulo="pantalla.js">
+/* ══════════════════════════════════════════════════════════════════════
+   LA PANTALLA
+
+   Lo que comparten las siete obras: la salida, la pantalla completa, el paso de una a otra,
+   el gesto, el admin y el puntero.
+   ══════════════════════════════════════════════════════════════════════ */
+const PANTALLA = (function () {
+  "use strict";
+  const d = document, raiz = d.documentElement, enMarco = window.top !== window.self;   // dentro de otra página
+
+  /* ── La salida ── Una línea, abajo a la derecha: lleva a la portada de la serie. Dentro
+     de otra página no se ofrece: la portada se abriría en el marco. */
+  if (!enMarco) {
+    const a = d.createElement("a");
+    a.id = "salida"; a.href = "index.html"; a.setAttribute("aria-label", "Dear: Architectures");
+    a.innerHTML = '<svg viewBox="0 0 20 1" fill="currentColor"><path d="M0 0h20v1H0z"/></svg>';
+    d.body.appendChild(a);
+  }
+
+  /* ── Pantalla completa ── Solo se ofrece donde el navegador la permite. En
+     iPhone no existe: allí la vía es "Añadir a pantalla de inicio". */
+  const completa = function () { return d.fullscreenElement || d.webkitFullscreenElement; };
+  if (d.fullscreenEnabled || d.webkitFullscreenEnabled) {
+    const b = d.createElement("button");
+    b.id = "pantalla"; b.type = "button"; b.setAttribute("aria-label", "fullscreen");
+    b.innerHTML = '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor"><path d="M.5 4V.5H4M9 .5h3.5V4M12.5 9v3.5H9M4 12.5H.5V9"/></svg>';
+    b.addEventListener("click", function () {
+      if (completa()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else (raiz.requestFullscreen || raiz.webkitRequestFullscreen).call(raiz);
+    });
+    d.body.appendChild(b);
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) {
+      d.addEventListener(e, function () { raiz.classList.toggle("sola", !!completa()); });
+    });
+  }
+
+  /* ── De una obra a otra ── En el orden de la portada, que es el de las estaciones, y en
+     redondo, como cuenta una manecilla: tras la última, la primera. Dentro de otra página la
+     obra se queda, porque allí el gesto es de esa página; en pantalla completa también,
+     porque al cambiar de obra el navegador saldría de ella. */
+  const OBRAS = ["dear_poems", "dear_words", "dear_color", "Dear_White", "dear_letters", "dear_thoughts", "dear_time"];
+  const esta = OBRAS.indexOf(location.pathname.split("/").pop().replace(/\.html$/, ""));
+  const otra = enMarco || esta < 0 ? null : function (n) {
+    if (!completa()) location.href = OBRAS[(esta + n + OBRAS.length) % OBRAS.length] + ".html";
+  };
+
+  /* ── El gesto ── De lado, otra pieza; de abajo arriba, otra obra. Hacia la izquierda o hacia
+     arriba, la siguiente; hacia la derecha o hacia abajo, la anterior. Con un dedo, arrastrando
+     con el ratón, con dos dedos en el panel táctil, con la rueda o con las flechas. Un gesto,
+     un paso. No cuenta el que empieza en un botón o en el panel, ni el que empieza en el borde
+     de la pantalla, que es del teléfono.
+     Cada obra dice lo suyo: `pieza`, cómo se pasa de pieza, si las tiene; `libre`, si deja ese
+     lugar: en Thoughts, el cubo se toca para girarlo; `rueda`, si la usa ella: allí acerca. */
+  const obra = { pieza: null, libre: function () { return true; }, rueda: false };
+  function mover(eje, n) {
+    const f = eje ? otra : obra.pieza;
+    if (f) f(n);
+  }
+  const dentro = function (e, que) { return !!(e.target.closest && e.target.closest(que)); };
+  const ajeno = function (e) { return dentro(e, "button, a, select, input, #panel"); };
+  let desde = null;
+  function empezar(e, x, y) { desde = !ajeno(e) && obra.libre(x, y) ? [x, y] : null; }
+  function acabar(x, y) {
+    const a = desde;
+    desde = null;
+    if (!a) return;
+    const v = [x - a[0], y - a[1]], eje = Math.abs(v[0]) > Math.abs(v[1]) ? 0 : 1;
+    if (Math.abs(v[eje]) >= 40 && Math.abs(v[eje]) > 1.5 * Math.abs(v[1 - eje])) mover(eje, v[eje] < 0 ? 1 : -1);
+  }
+  const oir = function (tipo, f, activo) { window.addEventListener(tipo, f, { capture: true, passive: !activo }); };
+  oir("touchstart", function (e) {
+    const t = e.touches[0], ampliada = window.visualViewport && window.visualViewport.scale > 1.01;
+    if (e.touches.length === 1) empezar(e, t.clientX, t.clientY);
+    if (e.touches.length > 1 || ampliada || t.clientX < 24 || t.clientX > window.innerWidth - 24) desde = null;
+  });
+  /* La página no se desplaza: arrastrarla hacia abajo es un gesto, y el navegador no la recarga. */
+  oir("touchmove", function (e) { if (otra && desde && e.cancelable) e.preventDefault(); }, true);
+  oir("touchend", function (e) { if (!e.touches.length) acabar(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+  oir("touchcancel", function () { desde = null; });
+  oir("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    empezar(e, e.clientX, e.clientY);
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) desde = null;
+  });
+  oir("pointerup", function (e) { if (e.pointerType === "mouse") acabar(e.clientX, e.clientY); });
+  /* El panel táctil no avisa de que se levantan los dedos: sigue mandando impulsos, cada vez
+     más débiles. El gesto siguiente empieza cuando callan o cuando, ya en bajada, vuelven a
+     crecer. Los que llegan de arriba abajo recién abierta la página son la cola del gesto que
+     la abrió. */
+  let suma = [0, 0], antes = -1, pico = 0, valle = 0, dado = false;
+  oir("wheel", function (e) {
+    const eje = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 0 : 1;
+    if (ajeno(e) || e.ctrlKey || !(eje ? otra && !obra.rueda : obra.pieza)) return;
+    e.preventDefault();                                     // si no, el navegador vuelve a la página anterior
+    e.stopPropagation();
+    const paso = (eje ? e.deltaY : e.deltaX) * (e.deltaMode ? 20 : 1), fuerza = Math.abs(paso);
+    if (antes < 0 || e.timeStamp - antes > 150 || dado && valle < pico / 2 && fuerza > 2 * valle + 10) {
+      dado = antes < 0 && eje === 1 && e.timeStamp < 1500;
+      suma = [0, 0]; pico = 0;
+    }
+    antes = e.timeStamp;
+    pico = Math.max(pico, fuerza);
+    valle = fuerza === pico ? fuerza : Math.min(valle, fuerza);
+    suma[eje] += paso;
+    if (!dado && Math.abs(suma[eje]) >= 40) { dado = true; mover(eje, suma[eje] > 0 ? 1 : -1); }
+  }, true);
+  d.addEventListener("keydown", function (e) {
+    const t = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, -1], ArrowDown: [1, 1] }[e.key];
+    if (!t || e.altKey || e.ctrlKey || e.metaKey || dentro(e, "input, select, textarea")) return;
+    if (t[0] && (e.repeat || dentro(e, "#panel"))) return;   // una tecla que se queda pulsada no recorre la serie
+    mover(t[0], t[1]);
+  });
+
+  /* ── Admin ── El panel de las obras, Show UI, no se ofrece a quien mira. Se abre al escribir un
+     número, y al escribirlo otra vez se va. En el ordenador se escribe sin más, con la página
+     delante. En un teléfono no hay teclado si nada lo pide: lo pide la esquina de arriba a la
+     izquierda, donde no se ve nada. Vale mientras dure la pestaña, también al pasar de una obra a
+     otra. El número no está aquí, sino lo que el motor da con él. No es una cerradura, porque
+     el código es público, pero el panel tampoco guarda nada que cerrar. */
+  const HUELLA = 1668050585;
+  function probar(escrito) {
+    if (Math.floor(RELOJ.desde(escrito)() * 4294967296) !== HUELLA) return false;
+    const si = raiz.classList.toggle("admin"), mostrar = d.getElementById("mostrar");
+    if (!enMarco) window.name = si ? String(HUELLA) : "";
+    if (mostrar && d.body.classList.contains("ui") !== si) mostrar.click();
+    return true;
+  }
+  if (!enMarco && window.name === String(HUELLA)) raiz.classList.add("admin");
+  let escrito = "";
+  d.addEventListener("keydown", function (e) {
+    if (!/^\d$/.test(e.key) || e.repeat || e.altKey || e.ctrlKey || e.metaKey || dentro(e, "input, select, textarea")) return;
+    escrito = (escrito + e.key).slice(-6);
+    if (probar(escrito)) escrito = "";
+  });
+  const campo = d.createElement("input");
+  campo.id = "numero"; campo.inputMode = "numeric"; campo.autocomplete = "off"; campo.tabIndex = -1; campo.setAttribute("aria-hidden", "true");
+  campo.addEventListener("input", function () { if (probar(campo.value.slice(-6))) campo.blur(); });
+  campo.addEventListener("blur", function () { campo.value = ""; });
+  d.body.appendChild(campo);
+
+  /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
+     ventana, y el puntero desaparece; en Color, en White y en Time, también los botones. Donde la
+     obra lleva su propio puntero (#punto), lo sigue. */
+  const punto = d.getElementById("punto");
+  let reposo = 0;
+  function ocultar() { raiz.classList.add("quieto"); }
+  function despertar() {
+    raiz.classList.remove("quieto");
+    clearTimeout(reposo);
+    reposo = setTimeout(ocultar, 3000);
+  }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    if (punto) { punto.style.left = e.clientX + "px"; punto.style.top = e.clientY + "px"; }
+    despertar();
+  });
+  window.addEventListener("pointerdown", despertar);
+  raiz.addEventListener("mouseleave", ocultar);
+  despertar();
+
+  /* Un botón pulsado con el puntero no se queda marcado. */
+  d.addEventListener("click", function (e) { if (e.detail && d.activeElement && d.activeElement.tagName === "BUTTON") d.activeElement.blur(); });
+
+  return obra;
+})();
+</script>
+<script data-modulo="umbral.js">
+/* ══════════════════════════════════════════════════════════════════════
+   EL UMBRAL
+
+   Lo que rodea a la obra y no es la obra: qué pieza se ve, el título, el enlace a la
+   serie. De una pieza a otra se pasa deslizando o con las teclas. Hacia atrás se recorre
+   todo lo nacido; hacia adelante, nada.
+   ══════════════════════════════════════════════════════════════════════ */
+function UMBRAL(obra) {
+  "use strict";
+  const reloj = obra.reloj;
+  function crear(tipo, id, contenido, atributos) {
+    const e = document.createElement(tipo);
+    e.id = id;
+    e.innerHTML = contenido;
+    Object.assign(e, atributos || {});
+    document.body.appendChild(e);
+    return e;
+  }
+
+  const titulo = crear("header", "titulo", "");
+  crear("a", "serie", "Dear: Architectures", { href: "index.html" });
+
+  /* ── Qué pieza se ve ── La que da el reloj, al entrar y con la página abierta: la segunda
+     manecilla más rápida pasa de una a otra. Quien desliza la cambia a mano, y vale hasta que
+     el reloj da otra. */
+  let piezas = [], proxima = 0, paso = NaN, aqui = 0;
+
+  function marcar() {
+    const p = piezas[aqui];
+    titulo.textContent = document.title = obra.titulo + " — piece " + String(p.n).replace(/^-/, "−") +
+      (p.n < 0 ? " (prenatal)" : "") + " · " + RELOJ.fecha(p.ms).texto;
+  }
+  function ver(i) {
+    aqui = Math.max(0, Math.min(piezas.length - 1, i));
+    marcar();
+    obra.mostrar(piezas[aqui], piezas[aqui + 1] || null);
+  }
+  function mover(d) { if (piezas[aqui + d]) ver(aqui + d); }
+
+  /* ── Deslizar ── Hacia la izquierda, la pieza siguiente; hacia la derecha, la anterior.
+     El gesto lo reconoce la pantalla. */
+  PANTALLA.pieza = mover;
+  if (obra.libre) PANTALLA.libre = obra.libre;
+
+  /* `quieta` dice si la obra está detenida o enseña algo hecho a mano, como puede estar
+     Thoughts: entonces no cambia. */
+  function dar() {
+    const ahora = Date.now();
+    if (RELOJ.pasos(ahora) === paso && ahora < proxima + 20) return;
+    if (piezas.length && obra.quieta && obra.quieta()) return;
+    piezas = reloj.piezas(ahora);
+    proxima = reloj.proxima(ahora);
+    paso = RELOJ.pasos(ahora);
+    ver(reloj.vista(piezas, ahora));
+  }
+  setInterval(dar, 1000);
+
+  dar();
+  return { ver: ver, mover: mover, redibujar: function () { ver(aqui); }, pieza: function () { return piezas[aqui]; } };
+}
+</script>
+<script id="pagina">
+(function () {
+  "use strict";
+  const raiz = document.documentElement, barra = document.querySelector('meta[name="theme-color"]'), lienzo = document.getElementById("gas");
+
+  /* ── De los niveles a la pantalla ── Un punto de la pantalla solo puede dar niveles enteros, y
+     un color pasa por todo lo que hay entre uno y otro. Redondear dejaría escalones: anillos. Donde
+     el nivel es 65,3, tres de cada diez puntos dan 66 y los demás 65; donde es entero, lo dan
+     todos. Cuáles lo dice el número plástico, la solución de x³ = x + 1, que reparte puntos por un
+     plano sin amontonarlos. Es el de la arquitectura de Hans van der Laan. */
+  const VERTICE = "#version 300 es\nin vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }";
+  const PUNTO = "#version 300 es\n" + [
+    "precision highp float;",
+    "uniform vec2 pantalla; uniform vec3 nivel; out vec4 color;",
+    "const vec2 PLASTICO = vec2(0.7548776662466927, 0.5698402909980532);",       // 1/x y 1/x²
+    "void main() {",
+    "  float d = min(1.0, 2.0 * length(gl_FragCoord.xy / pantalla - 0.5));",
+    "  float luz = 25.5 * pow((1.0 + cos(3.141592653589793 * d)) / 2.0, 2.0);",  // OBRA.luz(d)
+    "  vec3 v = min(vec3(255.0), nivel + (d < 1.0 ? luz : 0.0));",
+    "  float reparto = fract(dot(floor(gl_FragCoord.xy), PLASTICO));",
+    "  color = vec4(floor(v + 0.002 + 0.996 * fract(reparto + vec3(0.0, 1.0, 2.0) / 3.0)) / 255.0, 1.0);",
+    "}"
+  ].join("\n");
+  let gl = null, donde = null;
+  function montar() {
+    gl = lienzo.getContext("webgl2", { alpha: false, antialias: false, depth: false });
+    if (!gl) return;
+    const P = gl.createProgram();
+    [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, PUNTO]].forEach(function (x) {
+      const S = gl.createShader(x[0]);
+      gl.shaderSource(S, x[1]); gl.compileShader(S); gl.attachShader(P, S);
+    });
+    gl.linkProgram(P);
+    if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { gl = null; return; }
+    gl.useProgram(P);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(P, "p");
+    gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+    donde = { pantalla: gl.getUniformLocation(P, "pantalla"), nivel: gl.getUniformLocation(P, "nivel") };
+  }
+  lienzo.addEventListener("webglcontextlost", function (e) { e.preventDefault(); gl = null; });
+  lienzo.addEventListener("webglcontextrestored", montar);
+  montar();
+
+  const emite = function (v) { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; };
+  const escrito = function (V, d) { return "rgb(" + V.map(function (v) { return Math.min(255, Math.round(v + OBRA.luz(d))); }).join(",") + ")"; };
+  let fondo = "", tinta = "";
+  function pintar(V) {
+    if (gl) {
+      const r = window.devicePixelRatio || 1, w = Math.round(lienzo.clientWidth * r), h = Math.round(lienzo.clientHeight * r);
+      if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(donde.pantalla, w, h);
+      gl.uniform3fv(donde.nivel, V);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    /* Todo el borde es el color solo: detrás del lienzo y en las barras del navegador sigue el
+       mismo. Sin WebGL, la luz se pinta con un degradado. */
+    let D = "";
+    if (!gl) for (let i = 0; i <= 20; i++) D += "," + escrito(V, i / 20) + " " + 5 * i + "%";
+    const color = escrito(V, 1), campo = gl ? color : "radial-gradient(ellipse closest-side" + D + ") " + color;
+    if (campo !== fondo) { fondo = campo; raiz.style.background = campo; barra.content = color; lienzo.style.visibility = gl ? "" : "hidden"; }
+    const L = V.map(emite), letra = 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2] > 0.18 ? "0,0,0" : "255,255,255";
+    if (letra !== tinta) { tinta = letra; raiz.style.setProperty("--tinta", letra); }
+  }
+
+  /* ── Qué se pinta ── Lo que marca el reloj en cada momento, veinte veces por segundo. Al cambiar
+     de pieza con el gesto se pasa de una a otra en un paso de la manecilla más rápida, 1,15
+     segundos. */
+  const CRUCE = 1000 * Math.min.apply(null, RELOJ.PASO);
+  let elegida = null, P = null, hasta = 0, puesto = null, antes = null, desde = 0, ultimo = 0;
+  const delReloj = function (ms) { const L = OBRA.reloj.piezas(ms); return L[OBRA.reloj.vista(L, ms)].n; };
+  function cruzar(que) { elegida = que; P = null; antes = puesto; desde = performance.now(); }
+  function mirar(t) {
+    requestAnimationFrame(mirar);
+    if (t - ultimo < (antes ? 0 : 50)) return;
+    ultimo = t;
+    const ms = Date.now(), s = RELOJ.segundos(ms);
+    if (elegida && (ms < elegida.desde || ms >= elegida.hasta)) cruzar(null);       // el reloj ha dado otra
+    if (!P || s < P.entra || s >= hasta) {
+      P = OBRA.paso(s, elegida && elegida.n);
+      hasta = Math.min(P.llega, RELOJ.segundos(OBRA.reloj.proxima(ms)));
+    }
+    let V = OBRA.niveles(P, s);
+    const x = Math.min(1, Math.max(0, (t - desde) / CRUCE));
+    if (antes && x < 1) V = V.map(function (v, j) { return antes[j] + (v - antes[j]) * x; });
+    else antes = null;
+    puesto = V;
+    pintar(V);
+  }
+  UMBRAL({ titulo: OBRA.titulo, reloj: OBRA.reloj, mostrar: function (p) {
+    const ms = Date.now(), paso = OBRA.VISTA * 1000;
+    if (p.n === delReloj(ms)) { if (elegida) cruzar(null); }
+    else cruzar({ n: p.n, desde: ms, hasta: Math.min(OBRA.reloj.proxima(ms), RELOJ.ORIGEN + (RELOJ.pasos(ms) + 1) * paso - 1) });
+  } });
+  requestAnimationFrame(mirar);
+})();
+</script>
+</body>
+</html>

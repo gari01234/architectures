@@ -2,12 +2,12 @@
 
 https://gari01234.github.io/architectures/
 
-Cinco obras y su reloj, por el orden de sus estaciones: Poems, Words, White, Letters, Thoughts; Time.
+Seis obras y su reloj, por el orden de sus estaciones: Poems, Words, Color, White, Letters, Thoughts; Time.
 
 ## Qué hay aquí
 
 - `dear_*.html`, `Dear_White.html` — las obras. Cada archivo se basta a sí mismo; Thoughts usa además `lib/`.
-- `index.html` — la portada. Las obras van por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su genoma, de 1 a 5. En sala hay una, viva: la que dice la cifra de la segunda manecilla más rápida. Cada 29,7 minutos entra otra, y la página toma su fondo y su tinta. La pieza, los años de cada obra y el calendario los calcula el reloj.
+- `index.html` — la portada. Las obras van por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su genoma, de 1 a 5. En la tercera hay dos, Color y White, por su genoma. En sala hay una, viva: la de la estación que dice la cifra de la segunda manecilla más rápida; en la tercera, una vez Color y otra White. Cada 29,7 minutos entra otra, y la página toma su fondo y su tinta. La pieza, los años de cada obra y el calendario los calcula el reloj.
 - Dentro de una obra, de lado se pasa de pieza; hacia arriba o hacia abajo, de obra, en el orden de la portada y en redondo. Con el dedo, el ratón, el panel táctil o las flechas (`fuente/pantalla.js`). En Thoughts, el gesto empieza fuera del cubo, y la rueda acerca. En pantalla completa o dentro de otra página, la obra se queda.
 - El panel de las obras, Show UI, es solo para el admin: aparece al escribir un número. En el código está su huella (`fuente/pantalla.js`), no el número.
 - `information.html` — la teoría. `tests/teoria.test.mjs` calcula otra vez las cifras y las fechas que cita: si una obra cambia y el texto no, lo dice.
@@ -19,22 +19,32 @@ Cinco obras y su reloj, por el orden de sus estaciones: Poems, Words, White, Let
 
 El reloj empieza el 22 de junio de 2026 a medianoche, en la hora universal: es el primer día de fertilidad 5 desde el 16 de mayo, cuando empezó el proyecto. El título de una obra da su genoma, y el genoma, cuándo nacen sus piezas.
 
-En Poems, Words y Letters, las cinco cifras del genoma son también los cinco coeficientes de una curva, y de ella sale lo que hay en cada pieza (`fuente/curva.js`):
+En Poems, Words, Color y Letters, las cinco cifras del genoma son también los cinco coeficientes de una curva, y de ella sale lo que hay en cada pieza (`fuente/curva.js`):
 
 | Obra | Plano | Vuelta | Qué es cada punto | Última pieza |
 |---|---|---|---|---|
 | Poems | 113 | 120 | un recinto por permutación | 539 |
 | Words | 1.079.633 | 15.625 = 15.624 + 1 | una palabra, y el cero | 1.258 |
+| Color | 4.133, 769 y 1.021 | 257, 258 y 259 | un nivel de una de las tres luces, de 0 a 255; el cero y los que sobran, nada | 1.342.134 |
 | Letters | 16.231 | 16.225 = 26 × 624 + 1 | 624 lugares para cada letra, y el cero | 641 |
 
-Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita. En Poems y en Letters, la vuelta pasa por todos los puntos de la curva; en Words, por uno de cada 69.
+Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero. Cada obra está en el menor plano que le da la vuelta que necesita. En Poems y en Letters, la vuelta pasa por todos los puntos de la curva; en Words, por uno de cada 69; en Color, por uno de cada 16, 3 y 4.
 
-1. De izquierda a derecha, los puntos de la vuelta llevan los elementos por su número. El de una permutación es su rango. El de una palabra o una letra se lo da el motor, del genoma y de ella misma, `genoma#PALABRA`: como el título da el genoma. El recorrido por los puntos dice cuál viene.
+1. De izquierda a derecha, los puntos de la vuelta llevan los elementos por su número. El de una permutación es su rango. El de una palabra o una letra se lo da el motor, del genoma y de ella misma, `genoma#PALABRA`: como el título da el genoma. El recorrido por los puntos dice cuál viene. En Color no hace falta un número: un nivel ya lo es.
 2. Lo que no cabe espera a la pieza siguiente.
 3. La suma decide lo que es de toda la pieza: el lugar de los recintos y de las puertas, los vanos.
-4. Nada sale dos veces, tampoco lo que salió en una pieza prenatal: ni una planta en Poems, ni una palabra en Words, ni un lugar en Letters. Cuando no queda nada, nace una pieza vacía y la obra se acaba. Thoughts sigue la misma ley: ninguna escena sale dos veces.
+4. Nada sale dos veces, tampoco lo que salió en una pieza prenatal: ni una planta en Poems, ni una palabra en Words, ni un color en Color, ni un lugar en Letters. Cuando no queda nada, nace una pieza vacía y la obra se acaba. Thoughts sigue la misma ley: ninguna escena sale dos veces.
 
-**Qué pieza se ve** lo dice también el reloj, al entrar en una obra, con la página abierta y en la portada. Al nacer una pieza, se ve ella. Después, en cada paso de la segunda manecilla más rápida, 29,7 minutos, la anterior, porque hacia adelante no hay ninguna; tras la primera se vuelve a la última. Quien desliza la cambia a mano hasta el paso siguiente. Es la manecilla que trae los nacimientos: 5.276 de los 5.289 caen al empezar un paso suyo.
+**Qué pieza se ve** lo dice también el reloj, al entrar en una obra, con la página abierta y en la portada. Al nacer una pieza, se ve ella. Después, en cada paso de la segunda manecilla más rápida, 29,7 minutos, la anterior, porque hacia adelante no hay ninguna; tras la primera se vuelve a la última. Quien desliza la cambia a mano hasta el paso siguiente. Es la manecilla que trae los nacimientos: de los 5.289 de Poems, Words, Letters y Thoughts, 5.276 caen al empezar un paso suyo; de los de Color, el 99,8 %.
+
+Color viene de FRBN, de julio de 2025: la escena de lo que hoy es Thoughts, sin sus volúmenes. La pantalla entera es de un color, que pasa poco a poco al siguiente, y en el centro hay un poco más de luz:
+
+- **El recorrido.** Un color de la pantalla son tres luces de 256 niveles, y cada una da su vuelta: la roja en 257 pasos, la verde en 258 y la azul en 259. Dos a dos, esos números no tienen divisores comunes: las tres juntas pasan por los 16.777.216 colores, una vez por cada uno. De izquierda a derecha, los puntos de abajo son los niveles de 0 a 127; el opuesto de un punto es el nivel que le falta al suyo para 255. El opuesto de un color es así su complementario, y las piezas prenatales son, color por color, los complementarios de las primeras vivas.
+- **La pieza** son Φ colores, los siguientes.
+- **El ritmo.** Una pieza se ve un paso de la segunda manecilla más rápida, 29,7 minutos. El paso se divide en 24, el máximo de Φ, y en cada parte entra un color: 74 segundos. Una pieza de 24 se ve entera una vez; una de menos vuelve a empezar, y la de uno, cuando ha entrado, se queda quieta.
+- **El paso de un color al siguiente** es media vuelta de una rueda, (1 − cos πt) / 2, la que mueve la luz de White. Al acabar, la pantalla entera es del color que entraba.
+- **La luz del centro** es blanca: las tres luces suben lo mismo, 25,5 niveles, el 10 % de blanco que ya tenía FRBN. Hacia fuera se deshace con la misma rueda, (1 − rueda(d))², y acaba en medio de cada borde. El 10 % y el centro no salen del sistema: los decidió su autor.
+- **Los niveles que no son enteros** se reparten entre los puntos de la pantalla con el número plástico, la solución de x³ = x + 1.
 
 Thoughts es la obra de origen. No usa la curva:
 
@@ -47,7 +57,7 @@ Thoughts es la obra de origen. No usa la curva:
 - **La velocidad** es la amplitud de la firma menos uno: 1, 2, 3, 4 o 5. El tiempo lo da el reloj, desde que nace la pieza: todas nacen de frente.
 - **El final.** Una pieza de cada 24 lleva un solo glifo. Cuando las 120 permutaciones han estado solas no queda ninguna: la 2.851 nace vacía, el 9 de febrero de 2126.
 
-White y Time leen el reloj. El genoma de White decide además hasta dónde baja su luz: es la permutación 105, y baja 105 valores.
+White y Time leen el reloj, y en ellas no nace nada. El genoma de White decide además hasta dónde baja su luz: es la permutación 105, y baja 105 valores.
 
 Poems, Words y Letters dibujan la misma retícula de 5 × 5. Su lado son 125 partes, 5 × 5 × 5:
 
@@ -104,7 +114,7 @@ Un programa aplica la regla con el diccionario y la clase que cada palabra tiene
 
 1. Lo nacido no cambia. Una pieza es su semilla (`genoma#número`) y las reglas; `tests/` guarda la huella de todas, también de las que faltan por nacer. Si una regla cambia alguna pieza, cambia también la fecha de las reglas, `REGLAS` en `fuente/reloj.js`: va en la leyenda de la lámina.
 2. Hay un solo reloj. Se edita en `fuente/reloj.js`, nunca dentro de una página.
-3. El número de la última pieza está en cada obra y en `index.html`, para el calendario. Words nace con sus 15.624 palabras: no tiene piezas prenatales.
+3. El número de la última pieza está en cada obra y en `index.html`, para los años y el calendario. El de Color es muy grande para contarlo al abrir la página: en `index.html` va escrito el segundo en que nace. Words nace con sus 15.624 palabras: no tiene piezas prenatales.
 4. Las reglas de Thoughts son de su autor y no se cambian sin él. La velocidad cuenta pasos de la manecilla más rápida: en cada uno, un glifo avanza tantas partes de una vuelta de 120 como dice su velocidad. El ángulo se calcula del tiempo que hace que nació la pieza; no se acumula ni empieza al entrar. Los colores no se cambian por la dirección de la página.
 5. La composición no depende de la letra instalada: los anchos están en `fuente/letra.js`. Entre dos letras queda el aire que traen, y ninguno más.
 6. Las piezas vivas se cuentan 1, 2, 3…; las prenatales, −1, −2, −3… No hay pieza 0.

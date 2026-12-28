@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════
    LA PANTALLA
 
-   Lo que comparten las seis obras: la salida, la pantalla completa, el paso de una a otra,
+   Lo que comparten las siete obras: la salida, la pantalla completa, el paso de una a otra,
    el gesto, el admin y el puntero.
    ══════════════════════════════════════════════════════════════════════ */
 const PANTALLA = (function () {
@@ -38,7 +38,7 @@ const PANTALLA = (function () {
      redondo, como cuenta una manecilla: tras la última, la primera. Dentro de otra página la
      obra se queda, porque allí el gesto es de esa página; en pantalla completa también,
      porque al cambiar de obra el navegador saldría de ella. */
-  const OBRAS = ["dear_poems", "dear_words", "Dear_White", "dear_letters", "dear_thoughts", "dear_time"];
+  const OBRAS = ["dear_poems", "dear_words", "dear_color", "Dear_White", "dear_letters", "dear_thoughts", "dear_time"];
   const esta = OBRAS.indexOf(location.pathname.split("/").pop().replace(/\.html$/, ""));
   const otra = enMarco || esta < 0 ? null : function (n) {
     if (!completa()) location.href = OBRAS[(esta + n + OBRAS.length) % OBRAS.length] + ".html";
@@ -139,7 +139,7 @@ const PANTALLA = (function () {
   d.body.appendChild(campo);
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
-     ventana, y el puntero desaparece; en White y en Time, también los botones. Donde la
+     ventana, y el puntero desaparece; en Color, en White y en Time, también los botones. Donde la
      obra lleva su propio puntero (#punto), lo sigue. */
   const punto = d.getElementById("punto");
   let reposo = 0;

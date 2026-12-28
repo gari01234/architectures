@@ -157,11 +157,12 @@ const RELOJ = (function () {
       const ultima = lista.length - 1;
       return ultima - (pasos(ms) - pasos(lista[ultima].ms)) % lista.length;
     }
-    /* Instante del primer nacimiento posterior a ms. */
+    /* Instante del primer nacimiento desde ms. Mira desde tres milésimas antes: una pieza puede
+       tardar dos en entrar en la lista, y la que acaba de nacer aún se anuncia. */
     function proxima(ms) {
       const s = Math.max(0, segundos(ms));
       for (const t of nacimientos(Math.max(0, s - 5 * PASO[3]), s + 25 * PASO[2]))
-        if (t > s + 0.01) return ORIGEN + t * 1000;
+        if (t > s - 0.003) return ORIGEN + t * 1000;
       return Infinity;
     }
     return {

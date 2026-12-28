@@ -5,7 +5,9 @@ import vm from "node:vm";
 import { armar } from "../fuente/armar.mjs";
 import { obra, letra, huella, tramo, ver, leer, paginas } from "./cargar.mjs";
 
-const VIVAS = ["dear_poems.html", "dear_words.html", "dear_letters.html", "dear_thoughts.html"];
+const VIVAS = ["dear_poems.html", "dear_words.html", "dear_color.html", "dear_letters.html", "dear_thoughts.html"];
+/* Hasta cuándo se miran sus nacimientos: los de Color duran 46.549 años. */
+const hasta = (f) => (f === "dear_color.html" ? 1e9 : Infinity);
 const dia = (RELOJ, ms) => RELOJ.fecha(ms).texto;
 /* Fecha de la pieza n de una obra. */
 function nace({ OBRA, RELOJ }, n) {
@@ -33,7 +35,8 @@ test("el origen se calcula: el primer día de fertilidad 5 desde la referencia",
 
 test("cada obra nace cuando le toca", () => {
   const primera = { "dear_poems.html": ["5,3,1,4,2", "JUL.10.2026"], "dear_words.html": ["1,3,2,4,5", "OCT.16.2026"],
-                    "dear_letters.html": ["1,5,4,2,3", "JUN.18.2027"], "dear_thoughts.html": ["1,2,5,4,3", "AUG.23.2027"] };
+                    "dear_letters.html": ["1,5,4,2,3", "JUN.18.2027"], "dear_thoughts.html": ["1,2,5,4,3", "AUG.23.2027"],
+                    "dear_color.html": ["1,2,3,4,5", "JAN.3.2027"] };
   for (const f of VIVAS) {
     const { OBRA, RELOJ } = obra(f), [genoma, fecha] = primera[f], nace = OBRA.reloj.proxima(RELOJ.ORIGEN);
     assert.equal(OBRA.reloj.genoma.join(","), genoma);
@@ -51,7 +54,7 @@ test("una pieza nace en el instante en que las cinco manecillas marcan su genoma
   for (const f of VIVAS) {
     const { OBRA, RELOJ } = obra(f), g = OBRA.reloj.genoma, marcan = (s, cuantas) => g.every((c, i) => i >= 5 - cuantas ? RELOJ.cifra(i, s) === c : true);
     let antes = -Infinity;
-    for (const s of [...OBRA.reloj.prenatales(), ...OBRA.reloj.nacimientos(0, Infinity)]) {
+    for (const s of [...OBRA.reloj.prenatales(), ...OBRA.reloj.nacimientos(0, hasta(f))]) {
       assert.ok(marcan(s + 1e-4, 5));
       assert.ok(!marcan(s - 1e-3, 5));
       let t = s;                                            // hacia atrás, mientras las cuatro lentas sigan ahí, no había sonado todavía
@@ -73,16 +76,16 @@ test("qué pieza se ve lo da la segunda manecilla más rápida: al nacer una, el
   for (const f of VIVAS) {
     const { OBRA, RELOJ } = obra(f), R = OBRA.reloj, orden = [...RELOJ.PASO].sort((a, b) => a - b), P = orden[1] * 1000;
     assert.equal(Math.round(P / 6000) / 10, 29.7, "minutos por paso");
-    const vivas = [...R.nacimientos(0, Infinity)].map((s, i) => ({ n: i + 1, ms: RELOJ.ORIGEN + s * 1000 }));
+    const vivas = [...R.nacimientos(0, hasta(f))].map((s, i) => ({ n: i + 1, ms: RELOJ.ORIGEN + s * 1000 }));
     const ve = (ms) => { const l = R.piezas(ms); return l[R.vista(l, ms)].n; };
     /* El número del paso, contado aparte: la cifra que enseña Time es ese número, de cinco en cinco. */
     const i = RELOJ.PASO.indexOf(orden[1]);
     for (const ms of [0.5, 7.25, 1234.5].map((k) => RELOJ.ORIGEN + k * P)) assert.equal(RELOJ.cifra(i, RELOJ.segundos(ms)), RELOJ.pasos(ms) % 5 + 1);
     /* Con las que hay hoy y con las que habrá: al nacer se ve ella, también al final del mismo paso; después, una por paso hacia atrás, y ninguna sin nacer. */
-    for (const k of [1, 2, Math.min(27, vivas.length - 1), vivas.length]) {
-      const nace = vivas[k - 1].ms, hasta = k < vivas.length ? vivas[k].ms : Infinity, empieza = RELOJ.ORIGEN + RELOJ.pasos(nace) * P;
+    for (const k of [1, 2, Math.min(27, vivas.length - 1), vivas.length - (hasta(f) < Infinity)]) {
+      const nace = vivas[k - 1].ms, otra = k < vivas.length ? vivas[k].ms : Infinity, empieza = RELOJ.ORIGEN + RELOJ.pasos(nace) * P;
       assert.equal(ve(nace + 20), k, f); assert.equal(ve(empieza + P - 50), k, f);
-      for (const j of [1, 2, 3, k - 1, k, k + 1, 2 * k + 1]) { const ms = empieza + (j + 0.5) * P; if (ms < hasta) assert.equal(ve(ms), k - j % k, f + " pieza " + k + ", paso " + j); }
+      for (const j of [1, 2, 3, k - 1, k, k + 1, 2 * k + 1]) { const ms = empieza + (j + 0.5) * P; if (ms < otra) assert.equal(ve(ms), k - j % k, f + " pieza " + k + ", paso " + j); }
     }
   }
   /* Antes de la primera, las prenatales, con la misma regla: de la más próxima hacia atrás, y en una vuelta salen todas. */
@@ -96,8 +99,28 @@ test("qué pieza se ve lo da la segunda manecilla más rápida: al nacer una, el
   assert.doesNotMatch(umbral, /aqui = piezas\.length - 1/);
 });
 
+test("quien tiene la página abierta ve cada nacimiento, la mire cuando la mire", () => {
+  /* Lo que hace la página: mira el reloj una vez por segundo, y vuelve a contar si la manecilla ha dado un paso o si ya ha nacido la que esperaba. */
+  assert.match(leer("fuente/umbral.js"), /if \(RELOJ\.pasos\(ahora\) === paso && ahora < proxima \+ 20\) return;/);
+  for (const f of VIVAS) {
+    const { OBRA, RELOJ } = obra(f), R = OBRA.reloj;
+    for (const s of [...R.nacimientos(0, 1e8)].slice(0, 12)) for (let fase = -20; fase <= 20; fase++) {
+      const nace = RELOJ.ORIGEN + s * 1000;
+      let paso = NaN, proxima = 0, n = 0;
+      for (let k = -7; k <= 7; k++) {
+        const ahora = Math.floor(nace) + fase + 1000 * k;
+        if (RELOJ.pasos(ahora) === paso && ahora < proxima + 20) continue;
+        const l = R.piezas(ahora);
+        paso = RELOJ.pasos(ahora); proxima = R.proxima(ahora); n = l[R.vista(l, ahora)].ms;
+      }
+      assert.ok(Math.abs(n - nace) < 1, f + " " + new Date(nace).toISOString() + " " + fase);
+    }
+  }
+});
+
 test("la curva: cada genoma tiene, en el plano de su obra, los puntos que la obra necesita", () => {
-  const casos = [["dear_poems.html", 113, 120, 120], ["dear_letters.html", 16231, 16225, 16225], ["dear_words.html", 1079633, 1078125, 15625]];
+  const casos = [["dear_poems.html", 113, 120, 120], ["dear_letters.html", 16231, 16225, 16225], ["dear_words.html", 1079633, 1078125, 15625],
+                 ["dear_color.html", 4133, 4112, 257], ["dear_color.html", 769, 774, 258], ["dear_color.html", 1021, 1036, 259]];
   for (const [f, q, elementos, largo] of casos) {
     const { CURVA, OBRA } = obra(f), g = OBRA.reloj.genoma, c = CURVA(g, q), v = c.vuelta(largo);
     assert.equal(c.puntos.length + 1, elementos, f);        // con el cero
@@ -116,7 +139,8 @@ test("la curva: cada genoma tiene, en el plano de su obra, los puntos que la obr
 });
 
 test("la curva: ningún plano menor de lado primo da la vuelta que la obra necesita", () => {
-  for (const [f, plano, largo] of [["dear_poems.html", 113, 120], ["dear_words.html", 1079633, 15625], ["dear_letters.html", 16231, 16225]]) {
+  for (const [f, plano, largo] of [["dear_poems.html", 113, 120], ["dear_words.html", 1079633, 15625], ["dear_letters.html", 16231, 16225],
+                                    ["dear_color.html", 4133, 257], ["dear_color.html", 769, 258], ["dear_color.html", 1021, 259]]) {
     const { CURVA, OBRA } = obra(f), G = OBRA.reloj.genoma, [a, b, c, d, e] = G, hay = [];
     const compuesto = new Uint8Array(plano + 1), primo = (n) => !compuesto[n], divisores = tramo(2, largo).filter((k) => largo % k === 0 && tramo(2, Math.floor(Math.sqrt(k))).every((j) => k % j));
     for (let k = 2; k * k <= plano; k++) if (primo(k)) for (let j = k * k; j <= plano; j += k) compuesto[j] = 1;
@@ -146,6 +170,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
     "dear_words.html": { "1..47": "cd0b4ed58bdcd75ba617b3a0a2f5b8ca", "48..1258": "902b644c89a861513e3d4cb90dbbf0af" },
+    "dear_color.html": { "-49..-1": "b42bddcad55bf6d790bdc9f6d2bdecdc", "1..53": "186754593cec00ebb6425c4e722b89c1", "54..5000": "96ecc6027ca14915f6aa1f165e89c149" },
     "dear_letters.html": { "-72..-1": "d885e30f8e307134620debfe464c7d41", "1..641": "1a906f878f9eb3a275e76608d127cf77" },
     "dear_thoughts.html": { "-30..-1": "572f781e2d1d29705d5796fac1b606dd", "1..2851": "20c99a12c6f41debddfe2ef63a561017" }
   };
@@ -158,7 +183,7 @@ test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
   }
 });
 
-test("las cuatro se acaban igual: una última pieza sin nada, y ninguna más", () => {
+test("se acaban igual: una última pieza sin nada, y ninguna más", () => {
   const fin = { "dear_poems.html": [539, "MAR.5.2045", (p) => p.recintos.length], "dear_words.html": [1258, "JUN.18.2069", (p) => p.palabras.length],
                 "dear_letters.html": [641, "NOV.19.2049", (p) => p.letras.length], "dear_thoughts.html": [2851, "FEB.9.2126", (p) => p.length] };
   for (const f in fin) {
@@ -393,6 +418,66 @@ test("Words: el vano se abre donde cae la suma, en el muro más cercano de los c
   assert.equal(OBRA.pieza(1257).aberturas[entrada], OBRA.pieza(1256).aberturas[entrada]);
 });
 
+/* El segundo en que nace la pieza 1.342.134 de Color. */
+function ultimaDeColor() {
+  let i = 0;
+  for (const s of obra("dear_color.html").OBRA.reloj.nacimientos(0, Infinity)) if (++i === 1342134) return s;
+}
+
+test("Color: los 16.777.216 colores de la pantalla, cada uno una vez, y se acaba", () => {
+  const { OBRA, RELOJ } = obra("dear_color.html"), R = OBRA.reloj, visto = new Uint8Array(2 ** 24), numero = ([r, g, b]) => r * 65536 + g * 256 + b;
+  assert.equal(OBRA.LARGO, 257 * 258 * 259);
+  let cuantos = 0;
+  for (let k = 0; k < OBRA.LARGO; k++) { const c = OBRA.viene(k); if (c) { cuantos++; visto[numero(c)]++; } }
+  assert.equal(cuantos, 2 ** 24);
+  assert.ok(visto.every((v) => v === 1));
+  /* Las piezas los toman seguidos: las vivas hacia adelante y las prenatales hacia atrás, y hacia atrás salen los complementarios. */
+  const de = (a, b) => tramo(a, b).flatMap((n) => { const p = OBRA.pieza(n); assert.equal(p.length, R.phi(n)); return p; });
+  const vivas = de(1, 2000), antes = tramo(1, 49).flatMap((n) => OBRA.pieza(-n)), anda = [];
+  for (let k = 0; anda.length < vivas.length; k++) { const c = OBRA.viene(k); if (c) anda.push(c); }
+  assert.deepEqual(vivas, anda);
+  assert.equal(R.prenatales().length, 49);
+  assert.deepEqual(antes, vivas.slice(0, antes.length).map((c) => c.map((v) => 255 - v)));
+  /* Las que quedan caben en 1.342.133 piezas, y sobra sitio en la última. */
+  let quedan = 2 ** 24 - antes.length, n = 0;
+  while (quedan > 0) quedan -= R.phi(++n);
+  assert.equal(n, 1342133);
+  assert.equal(dia(RELOJ, RELOJ.ORIGEN + ultimaDeColor() * 1000), "AUG.8.48575");
+});
+
+test("Color: una vista son 24 partes y en cada una entra un color, que llega entero", () => {
+  const { OBRA, RELOJ } = obra("dear_color.html"), R = OBRA.reloj, V = OBRA.VISTA, G = (s) => OBRA.niveles(OBRA.paso(s), s), lejos = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  assert.equal(V, [...RELOJ.PASO].sort((a, b) => a - b)[1]);
+  assert.equal(OBRA.PARTE, V / 24);
+  assert.equal(Math.max(...tramo(1, 48).map((n) => R.phi(n))), 24);
+  /* Tres días, desde antes del primer nacimiento: cada parte acaba en el color que toca, y en ningún cambio hay un salto. */
+  const k0 = RELOJ.pasos(Date.UTC(2027, 0, 2, 12));
+  for (let k = k0; k < k0 + 150; k++) {
+    const s0 = k * V - 0.001, l = R.piezas(RELOJ.ORIGEN + (s0 + 0.9 * V) * 1000), C = OBRA.pieza(l[R.vista(l, RELOJ.ORIGEN + (s0 + 0.9 * V) * 1000)].n);
+    for (let i = 0; i < 24; i++) {
+      assert.ok(lejos(G(s0 + (i + 1) * OBRA.PARTE - 1e-4), C[i % C.length]) < 1e-3, k + " " + i);
+      assert.ok(lejos(G(s0 + i * OBRA.PARTE - 0.01), G(s0 + i * OBRA.PARTE + 0.01)) < 0.02, k + " " + i);
+    }
+  }
+  for (const s of R.nacimientos(0, 3e8)) assert.ok(lejos(G(s - 0.01), G(s + 0.02)) < 1, String(s));   // tampoco al nacer una a mitad de una parte
+  /* La rueda es la que mueve la luz de White. */
+  const W = obra("Dear_White.html").OBRA, emite = (v) => ((v / 255 + 0.055) / 1.055) ** 2.4;
+  for (const t of tramo(0, 40).map((i) => i / 40)) assert.equal(W.luz(t * W.VUELTA / 2), Math.round(255 * (1.055 * (1 - (1 - emite(150)) * OBRA.rueda(t)) ** (1 / 2.4) - 0.055)));
+});
+
+test("Color: la luz del centro es un décimo de blanco, y donde acaba está solo el color", () => {
+  const { OBRA } = obra("dear_color.html"), html = leer("dear_color.html");
+  assert.equal(OBRA.luz(0), 25.5);
+  for (const d of [1, 1.2, 2]) assert.equal(OBRA.luz(d), 0);
+  /* La que dibuja la pantalla es la misma. */
+  const [, f] = html.match(/float luz = (.+?);/), dibuja = new Function("d", "return " + f.replace(/\b(pow|cos)\b/g, "Math.$1"));
+  for (const d of tramo(0, 100).map((i) => i / 100)) {
+    assert.ok(Math.abs(dibuja(d) - OBRA.luz(d)) < 1e-9);
+    /* Y la de FRBN, de 2025: el mismo décimo por (1 − smoothstep(0, 1, d))². No hay medio nivel de diferencia. */
+    assert.ok(Math.abs(25.5 * (1 - d * d * (3 - 2 * d)) ** 2 - OBRA.luz(d)) < 0.5, String(d));
+  }
+});
+
 test("Letters: cada letra en 624 lugares; ninguno vuelve, tampoco los de las prenatales", () => {
   const { OBRA, RELOJ, CURVA } = obra("dear_letters.html"), lugares = new Set(), curva = CURVA(OBRA.reloj.genoma, 16231);
   assert.equal(curva.puntos.length, 26 * (25 * 25 - 1));
@@ -562,11 +647,14 @@ test("White: de 255 a 150, los 105 valores del número de su genoma", () => {
 test("la portada va en el orden de las estaciones", () => {
   /* Por su estación, la tercera cifra del genoma; Time, que es el reloj, al final. */
   const { RELOJ } = obra("dear_poems.html"), orden = [...leer("index.html").matchAll(/<a href="[Dd]ear_\w+\.html"><span>(\w+)<\/span><\/a>/g)].map((m) => m[1]);
-  assert.deepEqual(orden.slice(0, -1).map((t) => RELOJ.obra("Dear: " + t).genoma[2]), [1, 2, 3, 4, 5]);
+  assert.deepEqual(orden.slice(0, -1).map((t) => RELOJ.obra("Dear: " + t).genoma[2]), [1, 2, 3, 3, 4, 5]);
   assert.equal(orden.at(-1), "Time");
+  /* En la tercera hay dos, por su genoma. */
+  assert.deepEqual(orden.slice(2, 4), ["Color", "White"]);
+  assert.ok(RELOJ.obra("Dear: Color").L < RELOJ.obra("Dear: White").L);
 });
 
-test("de una obra a otra se pasa en el orden de la portada, y las seis llevan el gesto", () => {
+test("de una obra a otra se pasa en el orden de la portada, y las siete llevan el gesto", () => {
   const archivos = [...leer("index.html").matchAll(/<a href="([Dd]ear_\w+)\.html">/g)].map((m) => m[1]);
   const lista = leer("fuente/pantalla.js").match(/const OBRAS = \[([^\]]+)\]/)[1].match(/\w+/g);
   assert.deepEqual(lista, archivos);
@@ -583,15 +671,15 @@ test("la portada: la firma, el calendario cerrado al entrar y la teoría al pie"
 
 test("en sala, la obra que dice la cifra de la segunda manecilla más rápida; ni la obra ni los años están escritos", () => {
   const html = leer("index.html"), { RELOJ } = obra("dear_poems.html");
-  assert.match(html, /k = RELOJ\.pasos\(ahora\), c = k % 5 \+ 1, a = enlaces\[c - 1\];/);
+  assert.match(html, /k = RELOJ\.pasos\(ahora\), suyas = enlaces\.filter\(function \(x, i\) \{ return ESTACION\[i\] === k % 5 \+ 1; \}\);\s+const a = suyas\[Math\.floor\(k \/ 5\) % suyas\.length\];/);
   assert.match(html, /lista\[o\.reloj\.vista\(lista, ahora\)\]/);                          // y su pieza, la que enseña la obra
   assert.doesNotMatch(html.replace(/<script data-modulo[\s\S]*?<\/script>/g, ""), /\b20[2-9]\d\b/);
-  /* Es la cifra que enseña Time, y las cinco primeras de la lista son las que tienen esa estación. */
-  const i = RELOJ.PASO.indexOf([...RELOJ.PASO].sort((x, y) => x - y)[1]), orden = [...html.matchAll(/<a href="([Dd]ear_\w+\.html)"><span>/g)].map((m) => m[1]);
+  /* Es la cifra que enseña Time, y la obra que tiene esa estación; en la tercera, una vez Color y otra White. */
+  const i = RELOJ.PASO.indexOf([...RELOJ.PASO].sort((x, y) => x - y)[1]);
   for (let k = 0; k < 12; k++) { const ms = RELOJ.ORIGEN + (k + 0.5) * RELOJ.PASO[i] * 1000; assert.equal(RELOJ.pasos(ms) % 5 + 1, RELOJ.cifra(i, RELOJ.segundos(ms))); }
-  for (const f of VIVAS) assert.equal(orden[obra(f).OBRA.reloj.genoma[2] - 1], f);
-  assert.equal(orden[RELOJ.obra("Dear: White").genoma[2] - 1], "Dear_White.html");
-  assert.equal(orden[5], "dear_time.html");
+  const nombres = [...html.matchAll(/<a href="[Dd]ear_\w+\.html"><span>(\w+)<\/span>/g)].map((m) => m[1]), estacion = nombres.map((t) => (t === "Time" ? 0 : RELOJ.obra("Dear: " + t).genoma[2]));
+  const sala = (k) => { const suyas = nombres.filter((_, j) => estacion[j] === k % 5 + 1); return suyas[Math.floor(k / 5) % suyas.length]; };
+  assert.deepEqual(tramo(0, 9).map(sala), ["Poems", "Words", "Color", "Letters", "Thoughts", "Poems", "Words", "White", "Letters", "Thoughts"]);
 });
 
 test("la leyenda de las láminas A3 lleva la firma, la obra, la semilla y la fecha de las reglas", () => {
@@ -607,9 +695,12 @@ test("el panel es del admin: no se ofrece, y el número que lo abre no está esc
     for (const m of leer(f).matchAll(/(?=(\d{6}))/g)) assert.ok(!abre(m[1]), f);
 });
 
-test("el calendario anuncia el final de las cuatro obras", () => {
+test("la portada sabe cuándo acaba cada obra", () => {
   const lista = [...leer("index.html").matchAll(/\["(\w+)", (\d+)\]/g)].map((m) => [m[1], Number(m[2])]);
   assert.deepEqual(lista, [["Poems", 539], ["Words", 1258], ["Letters", 641], ["Thoughts", 2851]]);
   assert.doesNotMatch(leer("index.html"), /\b4\d\d \* DIA/);   // el plazo sale del reloj
+  /* La de Color no se cuenta al abrir la página: va escrito el segundo en que nace. */
+  const [, segundo] = leer("index.html").match(/nombre: "Color", reloj: RELOJ\.obra\("Dear: Color"\), ultima: (\d+) \}/), { OBRA } = obra("dear_color.html");
+  assert.equal(OBRA.reloj.nacimientos(Number(segundo), Number(segundo) + 10).next().value, ultimaDeColor());
   for (const [nombre, ultima] of lista) assert.ok(leer("dear_" + nombre.toLowerCase() + ".html").includes('RELOJ.obra("Dear: ' + nombre + '", ' + ultima + ")"));
 });
