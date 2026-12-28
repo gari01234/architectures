@@ -41,12 +41,24 @@
     nav a.obra { grid-column: 2; }
 
     main { max-width: 36em; padding: 0 var(--borde) var(--celda); line-height: 1.55; font-size: max(.96em, 15px); }
-    section { padding-bottom: 5em; }
-    .sub, h3 { color: rgba(0,0,0,.58); }
-    h3 { margin: 2em 0 .3em; break-after: avoid; }
+    section { padding-bottom: 3em; }
+    section.obra { padding-bottom: 5em; }
+    #s10 { padding-bottom: 6em; }
+    /* En negro, lo que se afirma: leídos seguidos, los títulos son la teoría. En gris, cómo se sostiene. */
+    main p, td, th { color: rgba(0,0,0,.7); }
+    .sub, thead th { color: rgba(0,0,0,.58); }
+    #titulo { padding-bottom: 4em; }
+    h2, h3 { break-after: avoid; }
+    h2 + p, h3 + p { margin-top: .5em; }
+    p + p { margin-top: 1em; }
+    h3 { margin-top: 1.2em; }
+    .n { display: inline-block; min-width: 1.7em; color: rgba(0,0,0,.58); }
+    table { width: 100%; margin-top: 1.8em; border-collapse: collapse; line-height: 1.4; font-size: .88em; }
+    th, td { padding: .45em .8em .45em 0; text-align: left; vertical-align: top; font-weight: 400; }
+    tbody th { color: #000000; }
+    td:last-child, th:last-child { padding-right: 0; }
+    td b { font-weight: 400; color: #000000; }
     p { text-wrap: pretty; }
-    sup { font-size: .72em; line-height: 0; }
-    .f { white-space: nowrap; }                             /* una medida o una raya no se parten al final de un renglón */
     #arriba { display: inline-block; padding: .5em 1em .5em 0; }
 
     @media (min-width: 600px) {
@@ -62,16 +74,16 @@
       #cabeza { position: fixed; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--borde) - var(--linea) / 4) 0 calc(var(--borde) - var(--linea) / 4) var(--borde); }
       #cabeza .autor { grid-column: 1; }
       nav { margin: 0; }
-      nav a.raiz + .dear, nav a.raiz + .dear + a { margin-top: calc(var(--linea) / 2); }
+      nav a.raiz + .dear, nav a.raiz + .dear + a, nav a.obra + a.raiz { margin-top: calc(var(--linea) / 2); }
       nav { grid-template-columns: var(--a) var(--b) max-content; }
-      nav h1 { grid-area: 9 / 3; margin-top: var(--linea); }
+      nav h1 { grid-area: 11 / 3; margin-top: var(--linea); }
       main { width: calc(var(--alto) - 2 * var(--borde)); max-width: none; margin-left: calc(100vw - var(--alto) + var(--borde)); padding: calc(var(--borde) - .3em) 0 var(--borde); }
       main { box-sizing: border-box; font-size: .92em; }
       html { scroll-padding-top: calc(var(--borde) - .3em); }
     }
     @media (hover: hover) { nav a:hover { color: #000000; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    @media print { #cabeza { position: static; } nav, #arriba { display: none; } main { margin: 0; width: auto; } section { break-after: page; } }
+    @media print { #cabeza { position: static; } nav, #arriba { display: none; } main { margin: 0; width: auto; font-size: 11pt; } section { break-inside: avoid; } #s10 { break-after: page; } }
   </style>
 </head>
 <body>
@@ -79,153 +91,146 @@
     <a href="index.html"><span class="autor">Edgar M.I.</span><span>Architectures</span></a>
     <nav>
       <h1>Information</h1>
-      <a class="raiz" href="#tiempo">El tiempo de Dear:</a>
-      <a class="raiz" href="#serie">La serie</a>
+      <a class="raiz" href="#titulo">La serie</a>
       <span class="dear">Dear:</span>
       <a class="obra" href="#poems">Poems</a>
       <a class="obra" href="#words">Words</a>
+      <a class="obra" href="#color">Color</a>
       <a class="obra" href="#white">White</a>
       <a class="obra" href="#letters">Letters</a>
       <a class="obra" href="#thoughts">Thoughts</a>
       <a class="obra" href="#time">Time</a>
+      <a class="raiz" href="#hipotesis">Hipótesis</a>
     </nav>
   </div>
   <main>
+    <h1 id="titulo">Arquitecturas para lo que no tiene lugar</h1>
 
-    <section id="tiempo">
-      <h2>El tiempo de Dear:</h2>
-      <h3>I. En el tiempo o de tiempo.</h3>
-      <p>Una obra puede estar en el tiempo o estar hecha de tiempo. La distinción no es retórica. Está en el tiempo cuando éste le es externo: un eje a lo largo del cual sucede, indiferente a ella <span class="f">—la</span> música, el cine, la <span class="f">narración—.</span> Dear: Architectures está hecha de tiempo en un sentido estricto: no hay obra aparte del estado de un reloj. Lo que se ve es ese estado, calculado. Estas páginas dicen qué significa la afirmación y hasta dónde es literal.</p>
-      <h3>II. El origen calculado.</h3>
-      <p>El instante en que el sistema empieza no se eligió: lo produce él mismo. Todo su mecanismo es quinario <span class="f">—cinco</span> manecillas, cinco valores, las permutaciones de <span class="f">{1,2,3,4,5}—,</span> y de ahí sale también su día natal. A cada fecha corresponde un número de 1 a 24, su D-Value, que se calcula con el día, el mes y las cifras del año, al modo del K-Value de Hanne Darboven. El día natal es el primero cuyo D-Value es 5 desde el 16 de mayo de 2026, cuando empezó el proyecto: el 22 de junio de 2026, contado en la hora universal, que es la misma en todas partes. Solo el comienzo del proyecto es un dato. La fecha es una consecuencia del cálculo, y de ella sale el reloj entero por reglas fijas. El reloj del dispositivo no interviene en el contenido: fija la posición del presente, no su materia.</p>
-      <h3>III. Orden y número.</h3>
-      <p>El tiempo de Dear: no fluye: se cuenta. Lo que hay es una sucesión de acontecimientos <span class="f">—cada</span> pieza que <span class="f">nace—:</span> un orden (cuál antes) y un número (cuántos hasta ahora). Es, en términos de Sorkin, un conjunto causal, no un continuo. El reloj no mide una duración que pasa: lleva la cuenta de lo nacido, y lo contado no se deshace.</p>
-      <h3>IV. A(B), no A(t).</h3>
-      <p>La física ordinaria sitúa cada suceso en un instante t. Rovelli observó que no existe ese t externo: solo hay variables que se leen unas a otras, y un suceso ocurre cuando otra variable alcanza cierto valor. Dear: funciona así. El nombre de cada obra define un genoma <span class="f">—el</span> estado que sus manecillas deben <span class="f">alcanzar—,</span> y una pieza nace en el momento exacto en que lo alcanzan. La fecha en que esto ocurre es consecuencia, no causa.</p>
-      <h3>V. Estados y duración.</h3>
-      <p>No hay, en la obra, un tiempo que corra. Hay estados completos, y la duración es la relación entre dos de ellos. Es la tesis de Barbour: no una sustancia que fluye por detrás de las cosas, sino configuraciones y su orden. Que una pieza permanezca meses no quiere decir que en ella ocurra un proceso, sino que entre un estado y el siguiente no nace nada. La quietud no es tiempo detenido: son dos estados sin acontecimiento entre uno y otro.</p>
-      <h3>VI. El reloj es interno.</h3>
-      <p>Page y Wootters mostraron que un sistema sin tiempo externo puede contener el suyo: basta con que una de sus partes, correlacionada con el resto, haga de reloj. En Dear: esto es literal en su forma, no en su física <span class="f">—no</span> hay entrelazamiento <span class="f">cuántico—:</span> el reloj es un subsistema de la obra, no un marco trazado por fuera. Todas lo vuelven perceptible: Time, como número; White, como luz; Color, como mezcla; Thoughts, como movimiento y como forma; Poems, Words y Letters, como sucesión.</p>
-      <h3>VII. El límite.</h3>
-      <p>Queda decir lo que el sistema no es. A ciertos sistemas generativos se los llama computacionalmente irreducibles: no habría atajo para conocer el estado n sin recorrer los anteriores. Es la noción de Wolfram, y en las fechas Dear: no la cumple: el calendario de la portada las calcula de antemano, sin pasar por las anteriores. En el contenido, salvo en Color, no se conoce atajo: para saber qué hay en una pieza es preciso componer las que la preceden. Que las obras no muestren su futuro no es incapacidad de cómputo, sino una restricción impuesta <span class="f">—hacia</span> atrás el recorrido está permitido; hacia adelante no, porque un estado aún no nacido no debe exhibirse antes del momento en que <span class="f">nace—.</span> La previsión vive fuera de la obra, en ese umbral que anuncia cuándo sin mostrar qué.</p>
-      <h3>VIII. Las obras como regiones del tiempo.</h3>
-      <p>De todo esto se sigue cómo está hecha la serie. No son obras distintas que comparten un reloj: hay un solo tiempo <span class="f">—el</span> de <span class="f">Dear:—</span> y cada obra es ese tiempo tomando cuerpo en un lugar. Cinco estaciones reparten el año-grande, los 485 días que tarda en dar la vuelta la manecilla más lenta, y seis obras las ocupan: Color y White comparten la tercera. Cada obra nace, permanece y cede. Time, que las cuenta, no tiene ninguna. White no produce piezas: habita el tiempo como luz, demasiado lenta para percibirse como movimiento. Y ninguna representa su asunto <span class="f">—no</span> finge un paisaje tras una ventana ni ilustra con una esfera la idea del <span class="f">reloj—:</span> cada una es una región del tiempo único de Dear:. Por eso no se las mira pasar; se entra en el estado en que están.</p>
+    <section id="s1">
+      <h2><span class="n">1</span>Una palabra no está donde está escrita.</h2>
+      <p>Puede borrarse de la página y seguir existiendo, porque lo que la página tenía era tinta. La letra y el poema comparten esa condición: admiten cualquier número de ejemplares y no coinciden con ninguno. El color, y el blanco con él, depende de la cosa que lo lleva. El pensamiento tiene autor y momento, pero no posición. El tiempo no ocupa sitio. Nada de esto es un cuerpo, y la arquitectura se ocupa de cuerpos. La serie construye para lo demás. En inglés, <em>Dear</em> precede al nombre de quien recibe una carta; aquí, al de lo que recibe un lugar.</p>
     </section>
 
-    <section id="serie">
-      <h2>La serie</h2>
-      <h3>I. El nombre.</h3>
-      <p>En inglés, <em>Dear</em> abre una carta y precede al nombre de su destinatario. Aquí precede a aquello para lo que se construye. Cada obra es una arquitectura hecha para lo que nombra, y no para quien la mira.</p>
-      <h3>II. La suspensión.</h3>
-      <p>El poema trata de algo, la palabra forma parte de una frase y la letra de una palabra, el pensamiento se formula en un lenguaje, el color es de una cosa, el tiempo sirve de medida y el blanco, de fondo. Cada obra suspende esa función. <em>Arquitectura</em> no es una metáfora: nombra límites y soportes que se pueden medir, de espacio o de tiempo, sin cliente, programa, uso ni sitio. La suspensión es por eso doble: lo alojado no cumple su función y lo que lo aloja no tiene ninguna. <em>Habitar</em> una obra es estar en esa relación sin traducirla.</p>
-      <h3>III. La reducción.</h3>
-      <p>Poems, Words y Letters son una sola reducción, hecha a la vez en el lenguaje y en el soporte. Del poema a la palabra se pierden el orden y las divisiones de la planta; de la palabra a la letra, el significado y el muro. No queda después unidad menor que alojar ni soporte menor que construir. Time conserva el signo sin la hora; Thoughts, la forma sin el signo; Color, el color sin la forma; White, la luz sin el color.</p>
-      <h3>IV. El determinismo.</h3>
-      <p>En una pieza nada se decide: ni cuándo nace, ni qué contiene, ni dónde está cada cosa. Tampoco se elige cuál se ve: el reloj que hace nacer las piezas las recorre después, de la última a la primera. Del título de la obra sale su genoma, y del genoma y el reloj, lo demás. No hay azar. Hubo elección una vez, al fijar las reglas, y la obra está por eso en la regla, como un dibujo mural de LeWitt está en la instrucción antes que en el muro. La diferencia es que aquí nadie decide cuándo se ejecuta.</p>
-      <h3>V. La curva.</h3>
-      <p>Un genoma tiene cinco cifras, y la ecuación general de una curva elíptica, cinco coeficientes. En Poems, en Words, en Color y en Letters, el genoma es esa ecuación. En un plano finito la curva es un conjunto de puntos, y recorrerlos hasta cerrar la vuelta da el orden en que llegan los elementos. El genoma dice así cuándo nace una obra y también qué hay en ella.</p>
-      <h3>VI. La ley.</h3>
-      <p>El tiempo de Dear: se cuenta por acontecimientos, y una repetición no sería ninguno. Nada sale por eso dos veces, ni una planta en Poems, ni una palabra en Words, ni un color en Color, ni un lugar en Letters, ni una escena en Thoughts. Las cinco terminan en una pieza vacía. White y Time no terminan.</p>
-      <h3>VII. Sin belleza.</h3>
-      <p>Las piezas no buscan agradar ni provocar. Los colores no se armonizan, las palabras no se escogen por su efecto, las composiciones no se equilibran. Detrás de lo que aparece no hay otra cosa, y eso no lo vuelve vacío, lo vuelve suficiente. Las reglas son hechos; lo que produzcan, una hipótesis. Con todo lo demás determinado, la única variable es quién mira, cuándo y con qué carga previa.</p>
+    <section id="s2">
+      <h2><span class="n">2</span>La arquitectura no empieza en la construcción ni termina en el uso.</h2>
+      <p>Un proyecto sin construir ya lo es. Un edificio abandonado lo sigue siendo. Lo que no puede faltarle es una determinación: que algo tenga límite, posición y tiempo. Ninguna de las tres cosas exige un cuerpo. Una palabra puede tenerlas, y entonces <em>una arquitectura para las palabras</em> no es una metáfora. La arquitectura sí exige un destinatario. Un archivo también da una posición a cada cosa, pero la da para quien busca. Estas obras la dan para lo que alojan. Quien mira no es su destinatario.</p>
     </section>
 
-    <section id="poems">
+    <section id="s3">
+      <h2><span class="n">3</span>Lo que sirve a otra cosa está donde esa cosa lo pone.</h2>
+      <p>La palabra tiene posición en la frase, y es la de su función. La letra recibe la suya de la palabra; el blanco, de lo que se le pone encima; la hora, de lo que ha de ocurrir a esa hora. Ninguna es propia. Cada obra suspende la función de lo que aloja, y solo entonces puede situarlo. La arquitectura que lo recibe tampoco cumple ninguna: no tiene cliente, programa ni sitio. La suspensión es doble. Entre lo alojado y lo que lo aloja no queda más relación que estar.</p>
+    </section>
+
+    <section id="s4">
+      <h2><span class="n">4</span>Solo lo que es uno puede tener un lugar.</h2>
+      <p>De lo que está en cien sitios no puede decirse dónde está. Si cada ejemplar tuviera su sitio, el lugar sería del ejemplar y no de la palabra. En la serie, por eso, nada aparece dos veces. Cada obra fija primero qué cuenta como uno: una planta en Poems, una palabra en Words, un color en Color, un punto en Letters, una escena en Thoughts. Lo que no vuelve se agota. Esas cinco obras tienen una última pieza, y esa pieza está vacía. Sus años son también su tamaño, porque todas producen piezas al mismo ritmo, unas veintinueve al año: las palabras de un día miden cuarenta y tres; los colores de una pantalla, 46.549. White y Time no tienen piezas ni terminan, porque solo hay un blanco de pantalla y solo hay un reloj.</p>
+    </section>
+
+    <section id="s5">
+      <h2><span class="n">5</span>El lugar sale del nombre.</h2>
+      <p>Una función convierte el título de cada obra en una permutación de cinco cifras, su <em>genoma</em>. No lee lo que el título dice, solo sus caracteres: con una letra más, <em>Dear: Color</em> sería otra obra. El genoma determina las piezas, lo que contienen y el sitio de cada cosa. En cuatro obras es la ecuación de una curva, y la obra entera, el recorrido de sus puntos. No hay azar ni corrección posterior. Un nombre se da a lo que ya existe; este decide qué va a existir. Lo que se ve no puede ser de otra manera.</p>
+    </section>
+
+    <section id="s6">
+      <h2><span class="n">6</span>La fecha es una posición.</h2>
+      <p>La música sucede en el tiempo; estas obras están hechas de él. Un reloj de cinco manecillas corre para todas, y una pieza nace cuando las cinco marcan el genoma de su obra. No hay un suceso y, aparte, un reloj que lo feche: esa posición es el suceso. Entre una pieza y la siguiente pueden pasar dos horas o más de un año, y esa distancia no interviene en lo que son. Cuentan el orden y el número. El comienzo tampoco se eligió. Las cifras de cada día dan un número, como en la obra de Hanne Darboven, y el reloj parte del primero que dio cinco desde que empezó el proyecto: el 22 de junio de 2026.</p>
+    </section>
+
+    <section id="s7">
+      <h2><span class="n">7</span>Todo está determinado, pero no todo se muestra.</h2>
+      <p>Fijado el título, quedan fijadas todas las piezas y todas las fechas, hasta la última. Las que no han nacido no se enseñan. No es un límite del cálculo, es una regla: mostrarlas sería situarlas fuera de su fecha. Se anuncia cuándo, no qué. De fuera entra una sola cosa, la hora. No decide ninguna pieza; decide cuáles han nacido.</p>
+    </section>
+
+    <section id="s8">
+      <h2><span class="n">8</span>La obra es la regla; la pantalla, una ejecución.</h2>
+      <p>Dos pantallas con la misma pieza no tienen dos piezas. Si se apagaran todas, no se perdería ninguna. La obra es lo que permanece invariante, y cualquiera puede ejecutarla y comprobar si es verdad lo que aquí se afirma. El lugar que da la serie es una posición en la obra, no en la habitación; la fecha, en cambio, es la del mundo. El autor decide una vez, al fijar la regla. Está entero en ella y en ninguno de sus resultados.</p>
+    </section>
+
+    <section id="s9">
+      <h2><span class="n">9</span>Detrás de lo que aparece no hay nada.</h2>
+      <p>La serie no representa, no ilustra y no comunica. En Words hay palabras, no imágenes de palabras; en Time, números que cuentan, no la idea de un reloj. Eso no la vuelve vacía, la vuelve suficiente. Tampoco produce belleza, ni lo contrario. Los colores no se armonizan, las palabras no se escogen por su efecto, las plantas no se equilibran. Ninguna regla contiene un juicio sobre lo que produce. Todo está fijado excepto quién mira, cuándo y con qué carga previa. <em>Habitar</em> una obra es permanecer ante ella sin leerla y sin usarla.</p>
+    </section>
+
+    <section id="s10">
+      <h2><span class="n">10</span>Al reducir lo alojado se reduce lo que aloja.</h2>
+      <p>Del poema a la palabra se pierden el orden y las divisiones de la planta. De la palabra a la letra se pierden el significado y el muro, y quedan columnas. No hay después unidad menor que alojar ni soporte menor que construir. Las otras obras separan lo que se da junto: Time conserva el signo sin la hora; Thoughts, la forma sin el signo; Color, el color sin la forma; White, la luz sin el color. Los títulos en plural reparten posiciones. Los títulos en singular llenan la pantalla con un solo estado y reparten el tiempo. Seis obras ocupan una <em>estación</em> cada una: una de las cinco partes en que la manecilla más lenta divide su vuelta de 485 días. La indica la cifra central del genoma. Time no ocupa ninguna: las cuenta.</p>
+      <table>
+        <thead><tr><th scope="col">Obra</th><th scope="col">Genoma</th><th scope="col">Nace<br>termina</th><th scope="col">Última pieza</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Poems</th><td class="g">53<b>1</b>42</td><td>10 jul 2026<br>5 mar 2045</td><td>la hoja en blanco</td></tr>
+          <tr><th scope="row">Words</th><td class="g">13<b>2</b>45</td><td>16 oct 2026<br>18 jun 2069</td><td>el recinto cerrado</td></tr>
+          <tr><th scope="row">Color</th><td class="g">12<b>3</b>45</td><td>3 ene 2027<br>8 ago 48575</td><td>ningún color</td></tr>
+          <tr><th scope="row">White</th><td class="g">52<b>3</b>14</td><td>sin piezas</td><td></td></tr>
+          <tr><th scope="row">Letters</th><td class="g">15<b>4</b>23</td><td>18 jun 2027<br>19 nov 2049</td><td>las columnas solas</td></tr>
+          <tr><th scope="row">Thoughts</th><td class="g">12<b>5</b>43</td><td>23 ago 2027<br>9 feb 2126</td><td>el cubo solo</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="poems" class="obra">
       <h2>Dear: Poems</h2>
       <p class="sub">Una arquitectura para los poemas</p>
-      <h3>I. El asunto.</h3>
-      <p>Un poema trata casi siempre de algo, y el libro lo pone detrás de uno y delante de otro. Poems es una arquitectura para los poemas: una planta de recintos en la que cada poema tiene un lugar y no un turno, y sus palabras están sin referirse a nada. A ese modo de estar se lo llama aquí <em>residir</em>.</p>
-      <h3>II. La estancia.</h3>
-      <p><em>Estancia</em> es en castellano la habitación, la permanencia y la estrofa. Dante definió la <em>stanza</em>, que en italiano es también cuarto y estrofa, como morada capaz, receptáculo de todo el arte de la canción. Poems toma la palabra al pie de la letra. Un recinto y su poema son la misma permutación, proyectada una vez como medida y otra como palabra. El poema no describe el recinto: es el recinto, leído de otra manera.</p>
-      <h3>III. La planta.</h3>
-      <p>La planta no se compone, es la ocupación parcial de un campo finito. La medida y la posición de cada recinto dependen de la suma de todos: no hay un orden anterior a las partes ni partes anteriores al orden. La abertura entre dos recintos es un corte, no una promesa de paso; señala que dos poemas son contiguos. Lo que resulta todavía se lee como una casa, aunque nada en la regla la pida, y no antecede a ningún edificio.</p>
-      <h3>IV. El nombre.</h3>
-      <p>Los nombres de cuarto están en los poemas y no en los recintos. <em>Kitchen</em> comparte poema con <em>bone</em> y con <em>fold</em>, y no designa el lugar en que está: conserva su significado y ha perdido su referente. Nadie ha escrito los ciento veinte poemas. Al fijar los vocabularios quedaron dados todos.</p>
-      <h3>V. El renglón vacío.</h3>
-      <p>Uno de los cinco renglones de cada poema está vacío y cuenta como los demás. Mallarmé hizo del blanco una parte activa de la página, y en Celan la respiración sustituye al metro. Aquí el vacío es una cifra, y su lugar se deriva como el de cualquier palabra.</p>
-      <h3>VI. En la serie.</h3>
-      <p>Poems procede de los primeros textos por cómputo, los de Strachey, Lutz, Knowles y Tenney, y conserva de Darboven el régimen: la obra no se consume, se espera. Ocupa la primera estación. Nació el 10 de julio de 2026 y termina el 5 de marzo de 2045, en la hoja en blanco.</p>
+      <h3>El poema y su recinto son el mismo número.</h3>
+      <p>Una permutación leída como medidas es un recinto; leída como palabras, un poema. Son dos proyecciones de lo mismo, y ninguna describe a la otra. El castellano ya tenía un solo nombre para las dos, <em>estancia</em>. Los ciento veinte poemas quedaron dados al fijar sus palabras, sin que nadie los escribiera. En cada uno hay un renglón vacío, porque el vacío es un valor más. <em>Kitchen</em> aparece junto a <em>bone</em> en un recinto que no es una cocina. Ninguno lo es: la palabra conserva el significado y ha perdido el referente.</p>
+      <p>El libro da a cada poema un turno; la planta le da vecinos. La posición de un recinto depende de la suma de todos, y ninguno es anterior a los demás. Donde dos se tocan, el muro se corta. El corte no promete un paso; señala que dos poemas son contiguos. Lo que resulta se lee todavía como una casa, aunque nada en la regla la pida.</p>
     </section>
 
-    <section id="words">
+    <section id="words" class="obra">
       <h2>Dear: Words</h2>
       <p class="sub">Una arquitectura para las palabras</p>
-      <h3>I. El asunto.</h3>
-      <p>En la frase, una palabra está en acto, pero al servicio de una función. En el diccionario no sirve a ninguna, pero está solo en potencia, explicada con otras palabras. Words es una arquitectura para las palabras: un recinto en el que cada una está en acto y sin función. Conserva su significado y retira la <em>sintaxis</em>, la relación por la que una palabra depende de otra.</p>
-      <h3>II. Un estado de la lengua.</h3>
-      <p>Las palabras no vienen del diccionario, que recoge lo que puede decirse, sino de lo que se dijo: son las que la gente se escribió un día, el 22 de junio de 2022, en Reddit. El día es el natal del sistema, la última vez que cayó antes de ChatGPT; hasta entonces podía suponerse que una palabra escrita la había escrito alguien. Saussure llamó <em>estado de lengua</em> a una lengua tomada en un momento, sin su historia. La obra toma uno y no lo corrige. Están por eso los insultos: suavizarlo habría sido elegir, y elegir palabras es escribir. Una lengua no tiene un número de palabras. El recinto le da uno, 15.624.</p>
-      <h3>III. La distancia.</h3>
-      <p>En la frase, una palabra se une a otra por concordancia, por orden o por rección. En el recinto no hay entre ellas más relación que la distancia. El espacio ocupa el sitio de la gramática y hace otra cosa: la gramática une, la distancia sitúa. Marinetti pidió destruir la sintaxis y disponer los sustantivos al azar, como nacen. Aquí se suspende, que no es destruirla, y nada está al azar. Si quien mira relaciona dos palabras, la relación es suya.</p>
-      <h3>IV. Una sola vez.</h3>
-      <p>En la lengua, una palabra puede aparecer sin límite. Aquí aparece una vez: es lo que la filología llama un <em>hápax</em>, y mostrarla es gastarla. Las palabras entran por una abertura del recinto y salen por otra, y la salida de una pieza es la entrada de la siguiente. Una da a otra como los cuartos de una enfilada, pero la contigüidad es de tiempo.</p>
-      <h3>V. Hipótesis.</h3>
-      <p>Para Wittgenstein, el significado de una palabra es, casi siempre, su uso. Las de Words llegan por su uso y quedan sin él. La hipótesis es que no se vacían: el uso reduce una palabra a uno de sus sentidos, y sin él ninguno queda descartado.</p>
-      <h3>VI. En la serie.</h3>
-      <p>Words ocupa la segunda estación. Nació el 16 de octubre de 2026 y termina el 18 de junio de 2069, en un recinto vacío y sin aberturas.</p>
+      <h3>La distancia ocupa el sitio de la gramática.</h3>
+      <p>La frase pone la palabra en acto y la hace servir. El diccionario no la hace servir, pero la deja en potencia, explicada con otras. El recinto es la tercera condición: en acto y sin frase. No hay en él concordancia, orden ni rección; hay distancia. La gramática une dos palabras, la distancia las sitúa. La más común y la más rara cuentan lo mismo.</p>
+      <p>Son las que la gente se escribió en un día, el 22 de junio de 2022, en Reddit, cuando aún podía suponerse que lo escrito lo había escrito alguien. Ninguna se ha retirado por lo que dice. Elegir palabras es ya escribir, y el recinto no escribe. Una lengua no tiene un número de palabras; aquí tiene uno, 15.624.</p>
+      <p>Cuatro muros, dos aberturas. Por una entran las palabras y por otra salen, y la salida de una pieza es la entrada de la siguiente. La obra es una enfilada de cuartos sucesivos, no contiguos.</p>
     </section>
 
-    <section id="white">
+    <section id="color" class="obra">
+      <h2>Dear: Color</h2>
+      <p class="sub">Una arquitectura para el color</p>
+      <h3>Un color puede no ser de nada.</h3>
+      <p>La pintura lo separó de lo representado, pero no del cuadro: conserva un pigmento, un formato y un borde. En la pantalla no hay cosa que lo tenga. Es luz, determinada por tres números.</p>
+      <p>Con ellos gana lo que no tenía, identidad. Entre dos rojos pintados cabe siempre otro, y nadie puede asegurar que dos sean el mismo. Entre dos números seguidos no cabe ninguno. El color se escribe con seis signos y tiene, como la palabra, ortografía: dos son el mismo si se escriben igual, aunque cada pantalla les dé su propia luz. Por eso puede contarse. Son 16.777.216.</p>
+      <p>Dos colores juntos se alteran. Para estar solo, uno necesita la pantalla entera, y en ella no caben dos. Cada uno tarda setenta y cuatro segundos en ocuparla y cede al siguiente; los valores intermedios son tránsito, no elementos. Las tres luces recorren sus niveles en vueltas de 257, 258 y 259 pasos, números sin divisores comunes, y pasan juntas por todas las combinaciones antes de volver al principio. Un poco más de luz en el centro evita que la pantalla parezca una superficie pintada, y que el color vuelva a ser de una cosa.</p>
+      <p>La mayoría de estos colores no se distingue de los más próximos. La diferencia no se ve: está escrita. Si la obra se hiciera para la mirada, sobrarían casi todos. El blanco es uno más y llega el 11 de noviembre de 13393. La pantalla será entonces idéntica a la de White, y las obras, no: en una es un color entre todos; en la otra, el único.</p>
+    </section>
+
+    <section id="white" class="obra">
       <h2>Dear: White</h2>
       <p class="sub">Una arquitectura para el blanco</p>
-      <h3>I. El asunto.</h3>
-      <p>Un blanco pintado no tiene luz propia. Los diecisiete blancos históricos de los que parte la obra, de la creta al titanio, son materia: devuelven parte de la que reciben, y sin ella desaparecen. El de la pantalla no la recibe, la emite, con sus tres canales al máximo. Ningún pigmento puede darlo, porque la luz no se pinta. White es una arquitectura para ese blanco, el digital.</p>
-      <h3>II. El fondo.</h3>
-      <p>Ningún color ha trabajado tanto para no parecerlo. El blanco ocupa el lugar de lo no marcado: la página antes del signo, el muro antes de la obra, la interfaz antes de la operación. Esa neutralidad se produce, y funciona mientras no se advierte. En la pantalla, la luz hace de papel: lo que no se puede pintar sirve de fondo.</p>
-      <h3>III. Sin figura.</h3>
-      <p>El blanco es fondo mientras haya algo encima. La obra no pone nada: ni forma, ni borde, ni texto. Basta quitar los bordes para que el ojo encuentre una niebla donde esperaba una superficie: es el <em>Ganzfeld</em> de Metzger, que da nombre a varias salas de Turrell. Él construye para quien entra; White, para el blanco.</p>
-      <h3>IV. Estar, no indicar.</h3>
-      <p>De ese blanco la obra dispone solo la intensidad: su arquitectura es temporal. La luz baja a la penumbra y vuelve en un año-grande, y ningún valor dura menos de 35 horas. Un blanco pintado cambia si cambia la luz de la sala; éste cambia por sí mismo. Cuando baja no aparece un gris junto a un blanco mayor, sino el mismo blanco con menos luz. Si señalara el estado de Time sería su aguja, y el blanco volvería a representar algo. Los dos son manifestaciones del mismo tiempo y ninguno es el original. Time da sus estados; White, la duración entre uno y el siguiente.</p>
-      <h3>V. Hipótesis.</h3>
-      <p>La hipótesis es que, a partir de cierta lentitud, un cambio deja de percibirse como movimiento y se percibe como lugar.</p>
-      <h3>VI. En la serie.</h3>
-      <p>White ocupa la tercera estación, con Color. El reloj marca en ella su genoma y no nace nada: es la obra muda.</p>
+      <h3>La luz no se pinta.</h3>
+      <p>Los diecisiete blancos de los que parte la obra, de la creta al titanio, son materia. Devuelven una parte de la luz que reciben, y a oscuras desaparecen. El de la pantalla no la recibe, la da. Ningún pigmento puede alcanzarlo, y la diferencia no es de grado.</p>
+      <p>Es también el blanco que menos se advierte. Está detrás de cuanto se lee en una pantalla, y mientras haya algo delante pasa por ausencia de color. La obra retira lo que había delante, y el fondo deja de serlo. Solo cambia la intensidad, que baja y vuelve en una vuelta de la manecilla más lenta. Ningún valor dura menos de 35 horas. Al bajar, el blanco no se vuelve gris: el gris es una relación con algo más claro, y en la obra no lo hay. Tampoco señala la hora de la serie. Sería una aguja, y volvería a servir. Cuando las manecillas marcan su genoma no nace nada.</p>
     </section>
 
-    <section id="letters">
+    <section id="letters" class="obra">
       <h2>Dear: Letters</h2>
       <p class="sub">Una arquitectura para las letras</p>
-      <h3>I. El asunto.</h3>
-      <p>Una letra no significa, distingue una palabra de otra. Hjelmslev llamó <em>figuras</em> a estas unidades, que no son signos y de las que todos están hechos. Para distinguir necesita una línea, una dirección de lectura y otra letra al lado. Letters es una arquitectura para las letras: un campo que les retira las tres. Queda la forma, reconocible e inoperante.</p>
-      <h3>II. La columna.</h3>
-      <p>Donde Words tiene muros hay treinta y seis columnas. El muro separa; la columna ocupa un punto y deja libre lo demás. Letra es a palabra lo que columna es a muro: la unidad mínima de lo alojado sobre la unidad mínima de lo que aloja.</p>
-      <h3>III. El campo.</h3>
-      <p>Un mismo punto de la curva dice qué letra es y dónde está. Nunca están las veintiséis a la vez, y el campo no es un abecedario; tampoco es poesía concreta, porque nada se ha compuesto. <em>The Complete Works</em>, de bpNichol, de 1968, enuncia en una página todas las disposiciones posibles de los signos de una máquina de escribir, y no compone ninguna. Letters no enuncia el total: da una disposición tras otra, en un orden y en unas fechas que nadie elige.</p>
-      <h3>IV. Lo que se gasta.</h3>
-      <p>Una palabra, al aparecer, ya ha dicho algo; una letra no ha dicho nada y sigue disponible para la pieza siguiente. Lo que se gasta es el campo: ninguna vuelve a un punto en el que ya ha estado otra.</p>
-      <h3>V. En la serie.</h3>
-      <p>Letters ocupa la cuarta estación. Nace el 18 de junio de 2027 y termina el 19 de noviembre de 2049, en las columnas solas.</p>
+      <h3>La letra vuelve; su sitio, no.</h3>
+      <p>Una letra no significa. Distingue una palabra de otra, y para eso necesita una línea, una dirección de lectura y otra letra al lado. El campo no le da ninguna de las tres. Queda la forma, reconocible e inoperante. Una palabra, al aparecer, ya ha dicho algo; una letra no ha dicho nada y sigue disponible. Lo que se gasta es el punto que ocupó.</p>
+      <p>El campo tiene treinta y seis columnas. Un muro separa; una columna ocupa un punto y deja libre lo demás. Tampoco las letras cierran nada: nunca están las veintiséis a la vez, y el campo no es un abecedario.</p>
     </section>
 
-    <section id="thoughts">
+    <section id="thoughts" class="obra">
       <h2>Dear: Thoughts</h2>
       <p class="sub">Una arquitectura para los pensamientos</p>
-      <h3>I. El asunto.</h3>
-      <p>Hay una actividad mental sin palabras: percibir una relación, sostener la atención, organizar lo que se ve sin concepto ni relato. Decirla es ya traducirla. Thoughts es una arquitectura para los pensamientos en ese estado. No los representa, no los provoca y no los comunica. Dispone un lugar que no los condiciona.</p>
-      <h3>II. El glifo.</h3>
-      <p>Su unidad es el <em>glifo</em>, una permutación de las cinco cifras hecha volumen, que ninguna palabra puede sustituir. Nada en él se elige. Su forma es uno de los cinco rectángulos de raíz, en los que la diagonal de cada uno es el alto del siguiente, y aparece porque la cifra exige una proporción. Las sumas de cada cifra con la siguiente, en ciclo, son su <em>firma</em>. Dan la velocidad del giro, y su total es siempre 30, lo que mide el lado del cubo. El límite del espacio está así en cada volumen que contiene.</p>
-      <h3>III. El color.</h3>
-      <p>El color de un glifo es de la escena, no suyo: basta que cambie una permutación para que cambien todos. No hay paleta. Puede ser cualquiera de los que da la pantalla, y casi ninguno tiene nombre. Gareth Evans vio ahí un argumento a favor de una percepción sin conceptos: distinguimos más matices de los que sabemos nombrar. La escena entera está en ese caso.</p>
-      <h3>IV. Lo composible.</h3>
-      <p>Una escena es un conjunto de permutaciones y tiene ciento veinte apariciones, según qué cifra dé la forma, cuál el color y cuáles el lugar. Time decide cuál se ve; su identidad está en el conjunto. Leibniz llamó <em>composibles</em> a las cosas que pueden existir en un mismo mundo. Aquí conviven solo las permutaciones que lo son en las ciento veinte, también en las que no se muestran. Leibniz necesitaba además un Dios que eligiera el mejor de los mundos posibles. La obra no elige.</p>
-      <h3>V. Hipótesis.</h3>
-      <p>La escena puede habitarse: está entera a la vista, no contiene signos y tiene un límite, dentro del cual la mirada no tiene recorrido prescrito. Una persona y un sistema artificial pueden recorrerla por igual, sin convertirla en significado. La hipótesis es que una estructura así puede dar lugar a un pensamiento sin palabras. La obra no lo prueba. Lo pone a prueba cada vez que alguien la contempla.</p>
-      <h3>VI. En la serie.</h3>
-      <p>Thoughts es la obra de origen, antes llamada PRMTTN, y la única en la que se ve movimiento. Ocupa la quinta estación. Nace el 23 de agosto de 2027 y termina el 9 de febrero de 2126, en un cubo vacío.</p>
+      <h3>A un pensamiento solo se le puede hacer sitio.</h3>
+      <p>Hay una actividad mental sin palabras: percibir una relación, sostener la atención, organizar lo que se ve sin concepto ni relato. Decirla es ya traducirla. De dos pensamientos así no puede establecerse si son el mismo, y no es posible, por tanto, situarlos. Es posible disponer una escena ante la que se den. La condición es que no contenga signos.</p>
+      <p>Su unidad es el <em>glifo</em>, una permutación hecha volumen. La cifra exige una proporción, y la forma aparece: uno de los cinco rectángulos de raíz, en los que la diagonal de cada uno es el alto del siguiente. Las sumas de cada cifra con la siguiente, en ciclo, son su <em>firma</em>. Dan la velocidad del giro, y su total es siempre 30, lo que mide el lado del cubo. El límite del espacio está en cada volumen que contiene. El color no es del glifo sino de la escena: si cambia una permutación, cambian todos.</p>
+      <p>Una escena tiene ciento veinte apariciones, según qué cifra dé la forma, cuál el color y cuáles el lugar. El conjunto de permutaciones es su genotipo; las apariciones, sus fenotipos. Solo forman conjunto las que pueden convivir en las ciento veinte, también en las que no se ven. El reloj decide cuál se muestra. Es la obra de origen, antes llamada PRMTTN; Color fue primero esta escena sin volúmenes.</p>
     </section>
 
-    <section id="time">
+    <section id="time" class="obra">
       <h2>Dear: Time</h2>
       <p class="sub">Una arquitectura para el tiempo</p>
-      <h3>I. El asunto.</h3>
-      <p>Bergson distinguió la duración, que se vive, del tiempo que se cuenta. La duración no necesita arquitectura: representarla sería ya contarla. El tiempo contado sí, porque nunca está por sí mismo; siempre es la hora de algo, el plazo de alguien. Time es una arquitectura para ese tiempo. Le retira el servicio y conserva la cuenta.</p>
-      <h3>II. Sin acarreo.</h3>
-      <p>En un reloj corriente las cifras están encadenadas: sesenta segundos hacen un minuto, y el minuto mueve la hora. Aquí no hay acarreo. Cinco números cuentan de 1 a 5, cada uno a su paso, y ninguno mueve a otro. El primero cambia cada 1,15 segundos; el del centro, cada 97 días, a la escala en que cambia de sonido <em>ORGAN<sup>2</sup>/ASLSP</em>, de Cage, en Halberstadt. Está quieto por lentitud, no por detención.</p>
-      <h3>III. Sin retorno.</h3>
-      <p>Nietzsche dedujo el eterno retorno de un tiempo infinito y un número finito de estados. Simmel le opuso tres ruedas cuyas velocidades no tienen medida común: si parten alineadas, no vuelven a estarlo nunca. Las ruedas de Time son cinco. Partieron a la vez del origen y no volverán a coincidir así. Las cifras se repiten; su sucesión, no.</p>
-      <h3>IV. La inutilidad.</h3>
-      <p>Un reloj que no sirve no está averiado. Su estado es exacto en todo instante; lo que le falta es una vida que ordenar. Esa inutilidad lo libera de ser un instrumento, aunque no del todo: el paso de cada número no es suyo, se lo asignó el sistema el día natal.</p>
-      <h3>V. En la serie.</h3>
-      <p>Los cinco números de Time son las manecillas que marcan los nacimientos de las demás obras. No tiene piezas ni estación. Tampoco es el tiempo de Dear:, que no pertenece a ninguna obra.</p>
+      <h3>Un reloj exacto puede no servir.</h3>
+      <p>El tiempo vivido no necesita arquitectura; representarlo sería ya contarlo. El tiempo contado la necesita, porque nunca está por sí mismo. Es la hora de algo, el plazo de alguien.</p>
+      <p>En un reloj corriente cada cifra arrastra a la siguiente. Aquí cinco números cuentan del 1 al 5, cada uno a su paso, y ninguno mueve a otro. El primero cambia cada 1,15 segundos; el del centro, cada 97 días. Partieron juntos y no volverán a estarlo, porque sus pasos no tienen medida común. Su estado no informa de nada. El reloj no está averiado: le falta una vida que ordenar.</p>
+      <p>Los cinco números son las manecillas del reloj común. Time las muestra y no las posee, porque el tiempo de la serie no es de ninguna obra.</p>
+    </section>
+
+    <section id="hipotesis">
+      <h2>Las reglas son hechos; lo que ocurra ante ellas, una hipótesis.</h2>
+      <p>Que una palabra sin frase no se vacía, porque conserva los sentidos que el uso habría descartado. Que un cambio, a partir de cierta lentitud, deja de percibirse como movimiento y se percibe como lugar. Que una estructura sin signos puede dar lugar a un pensamiento sin palabras, en una persona o en un sistema artificial. Nada de esto se afirma. Se dispone, y se pone a prueba cada vez que alguien está ante una obra.</p>
     </section>
 
     <a id="arriba" href="#" aria-label="volver arriba">↑</a>

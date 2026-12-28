@@ -2,85 +2,114 @@
    Si una obra cambia y el texto no, esto lo dice. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { obra, leer, tramo } from "./cargar.mjs";
+import { obra, leer, paginas, tramo } from "./cargar.mjs";
 
 const html = leer("information.html");
-const texto = (h) => h.replace(/<sup>(\d+)<\/sup>/g, "$1").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ");
-const TEORIA = Object.fromEntries([...html.matchAll(/<section id="(\w+)">([\s\S]*?)<\/section>/g)].map((m) => [m[1], texto(m[2])]));
+const texto = (h) => h.replace(/<\/?(?:em|b)>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+const TEORIA = Object.fromEntries([...html.matchAll(/<section id="(\w+)"[^>]*>([\s\S]*?)<\/section>/g)].map((m) => [m[1], texto(m[2])]));
 const dice = (seccion, frase) => assert.ok(TEORIA[seccion].includes(frase), seccion + " no dice: " + frase);
 
 const MES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
-const mil = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
-const O = Object.fromEntries(["poems", "words", "letters", "thoughts"].map((n) => [n, obra("dear_" + n + ".html")])), R = O.poems.RELOJ;
-const dia = (s) => { const f = R.fecha(R.ORIGEN + s * 1000); return `${f.dia} de ${MES[f.mes - 1]} de ${f.anio}`; };
-const VIDA = Object.fromEntries(Object.entries(O).map(([n, o]) => [n, [...o.OBRA.reloj.nacimientos(0, Infinity)]]));
-/* Lo que hay en cada pieza, también en las prenatales que cuentan para la ley. */
-const piezas = (n, prenatales) => [...(prenatales ? tramo(-O[n].OBRA.reloj.prenatales().length, -1) : []), ...tramo(1, VIDA[n].length)].map((k) => O[n].OBRA.pieza(k));
+const mil = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "."), coma = (x, d) => x.toFixed(d).replace(".", ",");
+const PORTADA = [...leer("index.html").matchAll(/<a href="[Dd]ear_(\w+)\.html">/g)].map((m) => m[1].toLowerCase());
+const O = Object.fromEntries(["poems", "words", "color", "letters", "thoughts"].map((n) => [n, obra("dear_" + n + ".html")])), R = O.poems.RELOJ;
+const W = obra("Dear_White.html").OBRA, titulo = (n) => "Dear: " + n[0].toUpperCase() + n.slice(1);
+const fecha = (s) => R.fecha(R.ORIGEN + s * 1000), dia = (s) => { const f = fecha(s); return `${f.dia} de ${MES[f.mes - 1]} de ${f.anio}`; };
+/* Los nacimientos de cada obra, hasta el último. La de Color no se acaba sola: son 1.342.134 (dear.test.mjs). */
+const VIDA = Object.fromEntries(Object.entries(O).map(([n, o]) => {
+  const lista = []; for (const s of o.OBRA.reloj.nacimientos(0, Infinity)) { lista.push(s); if (n === "color" && lista.length === 1342134) break; }
+  return [n, lista];
+}));
 
-test("la teoría está enlazada desde la portada, y vuelve a ella", () => {
+test("la teoría: enlazada desde la portada, y vuelve a ella", () => {
   assert.match(leer("index.html"), /<a class="info" href="information\.html">Information<\/a>/);
   assert.match(html, /<a href="index\.html">/);
-  const portada = [...leer("index.html").matchAll(/<a href="[Dd]ear_(\w+)\.html">/g)].map((m) => m[1].toLowerCase());
-  assert.deepEqual(Object.keys(TEORIA), ["tiempo", "serie", ...portada.filter((n) => n !== "color")]);   // las obras, en el orden de la portada; el texto de Color está por escribir
-  assert.deepEqual([...html.matchAll(/<a class="\w+" href="#(\w+)"/g)].map((m) => m[1]), Object.keys(TEORIA));
+  /* Diez afirmaciones, las obras en el orden de la portada y, al final, las hipótesis. */
+  assert.deepEqual(Object.keys(TEORIA), [...tramo(1, 10).map((n) => "s" + n), ...PORTADA, "hipotesis"]);
+  assert.deepEqual([...html.matchAll(/<a class="\w+" href="#(\w+)"/g)].map((m) => m[1]), ["titulo", ...PORTADA, "hipotesis"]);
+  assert.match(html, /<h1 id="titulo">/);
   assert.doesNotMatch(html, /https?:|<script/);                                            // no pide nada fuera
-  assert.doesNotMatch(html, /==|<mark/);                                                   // ni lleva marcas de una propuesta
+  assert.doesNotMatch(html, /==|<mark|\{\w+\}|[Pp]ropuesta/);                              // ni lleva marcas de una propuesta
 });
 
-test("la teoría: el origen, la vuelta, las estaciones y las fechas de cada obra", () => {
-  dice("tiempo", "el " + dia(0) + ", contado en la hora universal");
-  dice("tiempo", `los ${Math.floor(5 * R.PASO[2] / 86400)} días que tarda en dar la vuelta la manecilla más lenta`);
-  assert.equal(Math.max(...R.PASO), R.PASO[2]);
-  const estaciones = ["primera", "segunda", "tercera", "cuarta", "quinta"];
-  for (const n in O) {
-    assert.match(TEORIA[n], new RegExp(`[Oo]cupa la ${estaciones[O[n].OBRA.reloj.genoma[2] - 1]} estación\\. (Nace|Nació) el ${dia(VIDA[n][0])} y termina el ${dia(VIDA[n].at(-1))}, en`), n);
+test("la teoría: la tabla, con el genoma, las fechas y la última pieza de cada obra", () => {
+  const corta = (s) => { const f = fecha(s); return `${f.dia} ${MES[f.mes - 1].slice(0, 3)} ${f.anio}`; };
+  const tabla = Object.fromEntries([...html.matchAll(/<tr><th scope="row">(\w+)<\/th><td class="g">(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map((m) => [m[1].toLowerCase(), m.slice(2)]));
+  assert.deepEqual(Object.keys(tabla), PORTADA.filter((n) => n !== "time"));
+  for (const n in tabla) {
+    const [a, b, c, d, e] = R.obra(titulo(n)).genoma;
+    assert.equal(tabla[n][0], `${a}${b}<b>${c}</b>${d}${e}`);
+    assert.equal(tabla[n][1], VIDA[n] ? corta(VIDA[n][0]) + "<br>" + corta(VIDA[n].at(-1)) : "sin piezas");
   }
-  const W = R.obra("Dear: White");                                                         // en la suya, el reloj marca su genoma y no nace nada
-  assert.match(TEORIA.white, new RegExp(`ocupa la ${estaciones[W.genoma[2] - 1]} estación`));
-  assert.ok([...W.nacimientos(0, 5 * R.PASO[2])].length > 0);
+  const final = { poems: ["la hoja en blanco", (p) => [...p.recintos, ...p.puertas]], words: ["el recinto cerrado", (p) => [...p.palabras, ...p.aberturas.filter((v) => v !== null)]],
+                  color: ["ningún color", (p) => p], letters: ["las columnas solas", (p) => p.letras], thoughts: ["el cubo solo", (p) => p] };
+  for (const n in final) {
+    assert.equal(tabla[n][2], final[n][0]);
+    assert.equal(final[n][1](O[n].OBRA.pieza(VIDA[n].length)).length, 0, n);
+  }
 });
 
-test("la teoría: lo que dice de Poems, de Letters y de Thoughts", () => {
+test("la teoría: seis estaciones ocupadas; la da la cifra central del genoma", () => {
+  dice("s10", `una de las cinco partes en que la manecilla más lenta divide su vuelta de ${Math.floor(5 * R.PASO[2] / 86400)} días`);
+  assert.equal(Math.max(...R.PASO), R.PASO[2]);
+  dice("s10", "Seis obras ocupan una estación cada una"); dice("s10", "Time no ocupa ninguna");
+  for (const n in VIDA) for (const s of VIDA[n].slice(0, 2000)) assert.equal(Math.floor((s + 0.01) / R.PASO[2]) % 5 + 1, R.obra(titulo(n)).genoma[2], n);
+});
+
+test("la teoría: el ritmo, los años y el comienzo", () => {
+  const ANIO = 365.2425 * 86400, anios = (n) => (VIDA[n].at(-1) - VIDA[n][0]) / ANIO;
+  let menos = Infinity, mas = 0;
+  for (const n in VIDA) {
+    assert.ok(Math.abs(VIDA[n].length / anios(n) - 29) < 1, n);
+    for (let i = 1; i < VIDA[n].length; i++) { const x = VIDA[n][i] - VIDA[n][i - 1]; menos = Math.min(menos, x); mas = Math.max(mas, x); }
+  }
+  dice("s4", "unas veintinueve al año");
+  assert.equal(Math.round(anios("words")), 43); dice("s4", "las palabras de un día miden cuarenta y tres; los colores de una pantalla, " + mil(anios("color")) + ".");
+  assert.equal(Math.round(menos / 3600), 2); assert.ok(mas > ANIO); dice("s6", "pueden pasar dos horas o más de un año");
+  dice("s6", "el " + dia(0) + ".");                                                        // que es el primero que da cinco lo comprueba dear.test.mjs
+});
+
+test("la teoría: el título decide", () => {
+  assert.notDeepEqual(R.obra("Dear: Colors").genoma, R.obra("Dear: Color").genoma); dice("s5", "con una letra más, Dear: Color sería otra obra");
+  assert.equal(paginas.filter((f) => leer(f).includes('<script data-modulo="curva.js">')).length, 4); dice("s5", "En cuatro obras es la ecuación de una curva");
+});
+
+test("la teoría: lo que dice de Poems, de Words, de Letters y de Thoughts", () => {
   const P = O.poems.OBRA, poemas = R.P120.map((p) => P.poema(p).map((t) => t.toLowerCase()));
-  assert.equal(new Set(poemas.map(String)).size, 120);                                     // «los ciento veinte poemas»
-  assert.ok(poemas.every((p) => p.length === 5 && p.filter((t) => !t).length === 1));      // «uno de los cinco renglones […] está vacío»
-  for (const t of ["bone", "fold"]) assert.ok(poemas.some((p) => p.includes("kitchen") && p.includes(t)), t);
-  const letras = piezas("letters", true).map((p) => p.letras.map((l) => l.texto));
-  assert.ok(letras.every((l) => new Set(l).size === l.length && l.length < 26));           // «nunca están las veintiséis a la vez»
+  assert.equal(new Set(poemas.map(String)).size, 120); dice("poems", "Los ciento veinte poemas");
+  assert.ok(poemas.every((p) => p.length === 5 && p.filter((t) => !t).length === 1)); dice("poems", "En cada uno hay un renglón vacío");
+  assert.ok(poemas.some((p) => p.includes("kitchen") && p.includes("bone"))); dice("poems", "Kitchen aparece junto a bone");
+  dice("words", `aquí tiene uno, ${mil(O.words.OBRA.ORDEN.length)}.`); dice("words", "el 22 de junio de 2022");
+  const letras = VIDA.letters.map((_, i) => O.letters.OBRA.pieza(i + 1).letras.map((l) => l.texto));
+  assert.ok(letras.every((l) => new Set(l).size === l.length && l.length < 26)); dice("letters", "nunca están las veintiséis a la vez");
+  assert.match(leer("dear_letters.html"), /for \(let f = 0; f <= 5; f\+\+\) for \(let c = 0; c <= 5; c\+\+\) COLUMNAS\.push/); dice("letters", "treinta y seis columnas");
   const T = O.thoughts.OBRA;
-  assert.equal(T.LADO, 30); dice("thoughts", "su total es siempre 30");
+  assert.equal(T.LADO, 30); dice("thoughts", "su total es siempre 30, lo que mide el lado del cubo");
   assert.ok(R.P120.every((p) => p.reduce((s, c, i) => s + c + p[(i + 1) % 5], 0) === T.LADO));
   assert.equal(T.LECTURAS.length, 120); dice("thoughts", "ciento veinte apariciones");
 });
 
 test("la teoría: lo que dice de Color", () => {
-  const { OBRA } = obra("dear_color.html"), G = OBRA.reloj, L = OBRA.LARGO, E = R.PASO[2];
-  /* «Color y White comparten la tercera» */
-  dice("tiempo", "seis obras las ocupan: Color y White comparten la tercera"); dice("white", "la tercera estación, con Color");
-  assert.equal(G.genoma[2], 3);
-  for (const s of G.nacimientos(0, 1e9)) assert.equal(Math.floor(s / E) % 5, 2);
-  /* «En el contenido, salvo en Color, no se conoce atajo»: los colores de una pieza se calculan sin componer las de antes. Cuántos hay antes del paso K se cuenta con los pasos vacíos de cada luz. */
-  dice("tiempo", "En el contenido, salvo en Color, no se conoce atajo");
-  const juntos = ([m, x], [n, y]) => { for (let k = x; ; k += m) if (k % n === y) return [m * n, k]; };
-  const terminos = OBRA.LUCES.map((l) => [null, ...l.flatMap((x, k) => (x === undefined ? [[l.length, k]] : []))])
-    .reduce((T, C) => T.flatMap(([signo, t]) => C.map((c) => (c ? [-signo, t ? juntos(t, c) : c] : [signo, t]))), [[1, null]]);
-  const hasta = (K) => terminos.reduce((n, [signo, t]) => n + signo * (t ? Math.floor((K - 1 - t[1]) / t[0]) + 1 : K), 0);
-  const color = (j) => { let x = 0, y = L; while (x < y) { const m = Math.floor((x + y) / 2); if (hasta(m + 1) > j) y = m; else x = m + 1; } return OBRA.viene(x); };
-  const antes = (n) => tramo(1, n - 1).reduce((s, k) => s + G.phi(k), 0);
-  assert.equal(hasta(L), 2 ** 24);
-  for (const n of [1, 2, 23, 24, 53, 777, 5000]) assert.deepEqual(tramo(0, G.phi(n) - 1).map((j) => color(antes(n) + j)), OBRA.pieza(n));
-});
-
-test("la teoría: las palabras de Words", () => {
-  dice("words", `El recinto le da uno, ${mil(O.words.OBRA.ORDEN.length)}.`);
-  dice("words", "el 22 de junio de 2022");
+  const { OBRA } = O.color, G = OBRA.reloj, L = OBRA.LUCES.map((l) => l.length), mcd = (a, b) => (b ? mcd(b, a % b) : a);
+  dice("color", "Son " + mil(2 ** 24) + ".");                                              // que están todos, y una vez, lo comprueba dear.test.mjs
+  assert.equal(Math.round(OBRA.PARTE), 74); dice("color", "Cada uno tarda setenta y cuatro segundos");
+  dice("color", `vueltas de ${L[0]}, ${L[1]} y ${L[2]} pasos, números sin divisores comunes`);
+  assert.deepEqual([mcd(L[0], L[1]), mcd(L[1], L[2]), mcd(L[0], L[2])], [1, 1, 1]);
+  /* El blanco: cuántos colores hay hasta él, en qué pieza cae y qué día nace. Allí la luz del centro no añade nada. */
+  const blanco = (c) => c !== null && c !== undefined && c.every((v) => v === 255);
+  let j = 0, n = 0;
+  for (let k = 0; ; k++) { const c = OBRA.viene(k); if (c) j++; if (blanco(c)) break; }
+  for (let q = j; q > 0; q -= G.phi(n)) n++;
+  assert.ok(OBRA.pieza(n).some(blanco)); dice("color", "llega el " + dia(VIDA.color[n - 1]) + ".");
+  assert.equal(Math.max(...tramo(0, 1000).map((i) => W.luz(i / 1000 * W.VUELTA))), 255);
 });
 
 test("la teoría: los pasos de Time y la luz de White", () => {
-  const coma = (x, d) => x.toFixed(d).replace(".", ","), W = obra("Dear_White.html").OBRA;
-  dice("time", `cambia cada ${coma(R.PASO[0], 2)} segundos; el del centro, cada ${Math.round(R.PASO[2] / 86400)} días`);
-  /* «ningún valor dura menos de 35 horas»: en una vuelta entera, minuto a minuto */
+  dice("time", `El primero cambia cada ${coma(R.PASO[0], 2)} segundos; el del centro, cada ${Math.round(R.PASO[2] / 86400)} días.`);
+  /* «Ningún valor dura menos de 35 horas»: en una vuelta entera, minuto a minuto */
   let menos = Infinity, desde = null, v = W.luz(0);
   for (let s = 60; s < W.VUELTA; s += 60) if (W.luz(s) !== v) { if (desde !== null) menos = Math.min(menos, s - desde); desde = s; v = W.luz(s); }
-  assert.equal(Math.floor(menos / 3600), 35); dice("white", "ningún valor dura menos de 35 horas");
+  dice("white", `Ningún valor dura menos de ${Math.floor(menos / 3600)} horas.`);
+  assert.ok(Math.abs(W.VUELTA - 5 * R.PASO[2]) < 1); dice("white", "baja y vuelve en una vuelta de la manecilla más lenta");
+  assert.ok([...R.obra("Dear: White").nacimientos(0, 5 * R.PASO[2])].length > 0); dice("white", "Cuando las manecillas marcan su genoma no nace nada.");
 });
