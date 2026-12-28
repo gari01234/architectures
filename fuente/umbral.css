@@ -18,6 +18,8 @@
   font: 13px Georgia, serif; letter-spacing: .12em; text-decoration: none; color: rgba(var(--tinta), .4);
 }
 @media (hover: hover) { #mostrar:hover, #serie:hover { color: rgba(var(--tinta), .8); } }
+/* El panel, solo para el admin (fuente/pantalla.js). */
+:root:not(.admin) #mostrar { display: none; }
 /* El título y el enlace a la serie solo aparecen con el panel abierto. */
 body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
 /* En pantalla completa, solo la obra. */

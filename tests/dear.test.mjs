@@ -581,15 +581,25 @@ test("la portada: la firma, el calendario cerrado al entrar y la teoría al pie"
   assert.ok(html.indexOf('href="information.html"') > html.indexOf("</details>"));
 });
 
-test("en sala, la obra de la estación en que está la manecilla más lenta; ni la obra ni los años están escritos", () => {
+test("en sala, la obra que dice la cifra de la segunda manecilla más rápida; ni la obra ni los años están escritos", () => {
   const html = leer("index.html"), { RELOJ } = obra("dear_poems.html");
-  assert.match(html, /const LENTA = RELOJ\.PASO\.indexOf\(Math\.max\.apply\(null, RELOJ\.PASO\)\)/);
-  assert.match(html, /const e = RELOJ\.cifra\(LENTA, RELOJ\.segundos\(Date\.now\(\)\)\)/);
-  assert.match(html, /const a = enlaces\[e - 1\]/);
+  assert.match(html, /const c = RELOJ\.pasos\(Date\.now\(\)\) % 5 \+ 1;/);
+  assert.match(html, /const a = enlaces\[c - 1\]/);
   assert.doesNotMatch(html.replace(/<script data-modulo[\s\S]*?<\/script>/g, ""), /\b20[2-9]\d\b/);
-  /* La obra que cuelga en su estación es la que nace en ella. */
-  const orden = [...html.matchAll(/<a href="([Dd]ear_\w+\.html)"><span>/g)].map((m) => m[1]);
-  for (const f of VIVAS) { const { OBRA } = obra(f), s = OBRA.reloj.nacimientos(0, Infinity).next().value; assert.equal(orden[RELOJ.cifra(2, s) - 1], f); }
+  /* Es la cifra que enseña Time, y las cinco primeras de la lista son las que tienen esa estación. */
+  const i = RELOJ.PASO.indexOf([...RELOJ.PASO].sort((x, y) => x - y)[1]), orden = [...html.matchAll(/<a href="([Dd]ear_\w+\.html)"><span>/g)].map((m) => m[1]);
+  for (let k = 0; k < 12; k++) { const ms = RELOJ.ORIGEN + (k + 0.5) * RELOJ.PASO[i] * 1000; assert.equal(RELOJ.pasos(ms) % 5 + 1, RELOJ.cifra(i, RELOJ.segundos(ms))); }
+  for (const f of VIVAS) assert.equal(orden[obra(f).OBRA.reloj.genoma[2] - 1], f);
+  assert.equal(orden[RELOJ.obra("Dear: White").genoma[2] - 1], "Dear_White.html");
+  assert.equal(orden[5], "dear_time.html");
+});
+
+test("el panel es del admin: no se ofrece, y el número que lo abre no está escrito en ninguna parte", () => {
+  const { RELOJ } = obra("dear_poems.html"), huella = Number(leer("fuente/pantalla.js").match(/const HUELLA = (\d+);/)[1]);
+  for (const f of VIVAS) assert.match(leer(f), /:root:not\(\.admin\) #mostrar \{ display: none; \}/, f);
+  const abre = (t) => Math.floor(RELOJ.desde(t)() * 4294967296) === huella;
+  for (const f of [...paginas, "README.md", "tests/dear.test.mjs", "tests/teoria.test.mjs", "tests/thoughts-embed.test.mjs", "tests/cargar.mjs"])
+    for (const m of leer(f).matchAll(/(?=(\d{6}))/g)) assert.ok(!abre(m[1]), f);
 });
 
 test("el calendario anuncia el final de las cuatro obras", () => {

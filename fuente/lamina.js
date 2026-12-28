@@ -1,8 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════
    LA LÁMINA
 
-   El panel de la obra ("Show UI") y su copia en papel: A3 vertical, una
-   versión con leyenda y otra sin ella.
+   El panel de la obra ("Show UI", solo para el admin) y su copia en papel: A3
+   vertical, una versión con leyenda y otra sin ella.
    ══════════════════════════════════════════════════════════════════════ */
 function LAMINA(obra) {
   "use strict";

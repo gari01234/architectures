@@ -28,6 +28,10 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-
   position: fixed; z-index: 300; left: -50px; top: -50px; width: 7px; height: 7px; border-radius: 50%;
   background: rgb(var(--tinta)); transform: translate(-50%, -50%); pointer-events: none;
 }
+/* Donde el teléfono escribe el número del admin: está y no se ve. */
+#numero { position: fixed; z-index: 250; left: 0; top: 0; width: 64px; height: 56px; margin: 0; padding: 0; border: 0; border-radius: 0; opacity: 0; font-size: 16px; }
+.admin #numero { display: none; }
+@media (hover: hover) and (pointer: fine) { #numero { display: none; } }
 .quieto #punto, .sola #pantalla, .sola #salida { display: none !important; }
 .quieto, .quieto * { cursor: none !important; }
 @media (hover: none), (pointer: coarse) { #punto { display: none; } }
@@ -54,6 +58,8 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-
   font: 13px Georgia, serif; letter-spacing: .12em; text-decoration: none; color: rgba(var(--tinta), .4);
 }
 @media (hover: hover) { #mostrar:hover, #serie:hover { color: rgba(var(--tinta), .8); } }
+/* El panel, solo para el admin (fuente/pantalla.js). */
+:root:not(.admin) #mostrar { display: none; }
 /* El título y el enlace a la serie solo aparecen con el panel abierto. */
 body:not(.ui) #titulo, body:not(.ui) #serie { display: none; }
 /* En pantalla completa, solo la obra. */
@@ -521,7 +527,7 @@ const OBRA = (function () {
    LA PANTALLA
 
    Lo que comparten las seis obras: la salida, la pantalla completa, el paso de una a otra,
-   el gesto y el puntero.
+   el gesto, el admin y el puntero.
    ══════════════════════════════════════════════════════════════════════ */
 const PANTALLA = (function () {
   "use strict";
@@ -629,6 +635,33 @@ const PANTALLA = (function () {
     if (t[0] && (e.repeat || dentro(e, "#panel"))) return;   // una tecla que se queda pulsada no recorre la serie
     mover(t[0], t[1]);
   });
+
+  /* ── Admin ── El panel de las obras, Show UI, no se ofrece a quien mira. Se abre al escribir un
+     número, y al escribirlo otra vez se va. En el ordenador se escribe sin más, con la página
+     delante. En un teléfono no hay teclado si nada lo pide: lo pide la esquina de arriba a la
+     izquierda, donde no se ve nada. Vale mientras dure la pestaña, también al pasar de una obra a
+     otra. El número no está aquí, sino lo que el motor da con él. No es una cerradura, porque
+     el código es público, pero el panel tampoco guarda nada que cerrar. */
+  const HUELLA = 1668050585;
+  function probar(escrito) {
+    if (Math.floor(RELOJ.desde(escrito)() * 4294967296) !== HUELLA) return false;
+    const si = raiz.classList.toggle("admin"), mostrar = d.getElementById("mostrar");
+    if (!enMarco) window.name = si ? String(HUELLA) : "";
+    if (mostrar && d.body.classList.contains("ui") !== si) mostrar.click();
+    return true;
+  }
+  if (!enMarco && window.name === String(HUELLA)) raiz.classList.add("admin");
+  let escrito = "";
+  d.addEventListener("keydown", function (e) {
+    if (!/^\d$/.test(e.key) || e.repeat || e.altKey || e.ctrlKey || e.metaKey || dentro(e, "input, select, textarea")) return;
+    escrito = (escrito + e.key).slice(-6);
+    if (probar(escrito)) escrito = "";
+  });
+  const campo = d.createElement("input");
+  campo.id = "numero"; campo.inputMode = "numeric"; campo.autocomplete = "off"; campo.tabIndex = -1; campo.setAttribute("aria-hidden", "true");
+  campo.addEventListener("input", function () { if (probar(campo.value.slice(-6))) campo.blur(); });
+  campo.addEventListener("blur", function () { campo.value = ""; });
+  d.body.appendChild(campo);
 
   /* ── Reposo ── Tres segundos sin mover el puntero ni tocar, o fuera de la
      ventana, y el puntero desaparece; en White y en Time, también los botones. Donde la
