@@ -48,8 +48,8 @@
     header h1 { grid-column: 3; }
     header span { grid-column: 1 / 3; }
 
-    /* ── En sala ── Una obra, viva: la de la estación en que está la manecilla más lenta. La página
-       toma su fondo y su tinta: no hay cuadro ni marco. */
+    /* ── En sala ── Una obra, viva: la que da el reloj. La página toma su fondo y su tinta: no hay
+       cuadro ni marco. */
     #sala { position: relative; height: calc(var(--celda) * 7); margin: calc(var(--celda) / -4) 0; }
     #sala iframe { display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .4s; }
     #sala a { position: absolute; inset: 0; }               /* encima de la obra: tocarla es entrar en ella */
@@ -352,15 +352,17 @@ const RELOJ = (function () {
     a.append(anios);
   });
 
-  /* ── En sala ── La estación es el paso, de 1 a 5, en que está la manecilla más lenta. Cuál de
-     las piezas se ve lo da también el reloj, dentro de la obra: la misma que al entrar en ella. */
-  const LENTA = RELOJ.PASO.indexOf(Math.max.apply(null, RELOJ.PASO)), sala = $("#sala"), marco = $("#sala iframe"), entrada = $("#sala a");
-  let estacion = 0;
+  /* ── En sala ── La segunda manecilla más rápida cuenta de 1 a 5, y cinco son las obras con
+     estación: su cifra dice cuál está en sala, y a cada paso suyo, 29,7 minutos, entra otra. Cuál
+     de las piezas se ve lo da la misma manecilla, dentro de la obra: es la que se ve al entrar en
+     ella. Time no está: es quien lo da. */
+  const sala = $("#sala"), marco = $("#sala iframe"), entrada = $("#sala a");
+  let cifra = 0;
   function colgar() {
-    const e = RELOJ.cifra(LENTA, RELOJ.segundos(Date.now()));
-    if (e !== estacion) {
-      const a = enlaces[e - 1];
-      estacion = e;
+    const c = RELOJ.pasos(Date.now()) % 5 + 1;
+    if (c !== cifra) {
+      const a = enlaces[c - 1];
+      cifra = c;
       enlaces.forEach(function (x) { x.classList.toggle("ahora", x === a); });
       entrada.href = a.href;
       entrada.setAttribute("aria-label", "Dear: " + a.firstElementChild.textContent);
@@ -383,7 +385,7 @@ const RELOJ = (function () {
     raiz.style.setProperty("--tinta", tinta);
   }
   marco.addEventListener("load", function () {
-    if (!estacion) return;
+    if (!cifra) return;
     try { marco.contentDocument.documentElement.classList.add("sola"); } catch (x) {}      // solo la obra, sin sus botones
     sala.classList.add("lista");
     vestir();
@@ -403,7 +405,7 @@ const RELOJ = (function () {
   /* Las piezas nacen por ráfagas: entre dos de la misma pasa menos de día y medio. Se
      anuncia la siguiente de cada obra y, si empieza antes de una vuelta de la manecilla
      más lenta, también la que va detrás. */
-  const VUELTA = 5 * RELOJ.PASO[LENTA];
+  const VUELTA = 5 * Math.max.apply(null, RELOJ.PASO);
   function rafagas(obra, desde) {
     const grupos = [];
     for (const s of obra.nacimientos(desde, Infinity)) {
