@@ -7,7 +7,7 @@ Cinco obras y su reloj, por el orden de sus estaciones: Poems, Words, White, Let
 ## Qué hay aquí
 
 - `dear_*.html`, `Dear_White.html` — las obras. Cada archivo se basta a sí mismo; Thoughts usa además `lib/`.
-- `index.html` — la portada. Las obras van por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su genoma, de 1 a 5. En sala hay una, viva: la que dice la cifra de la segunda manecilla más rápida. Cada 29,7 minutos entra otra, y la página toma su fondo y su tinta. Los años de cada obra y el calendario los calcula el reloj.
+- `index.html` — la portada. Las obras van por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su genoma, de 1 a 5. En sala hay una, viva: la que dice la cifra de la segunda manecilla más rápida. Cada 29,7 minutos entra otra, y la página toma su fondo y su tinta. La pieza, los años de cada obra y el calendario los calcula el reloj.
 - Dentro de una obra, de lado se pasa de pieza; hacia arriba o hacia abajo, de obra, en el orden de la portada y en redondo. Con el dedo, el ratón, el panel táctil o las flechas (`fuente/pantalla.js`). En Thoughts, el gesto empieza fuera del cubo, y la rueda acerca. En pantalla completa o dentro de otra página, la obra se queda.
 - El panel de las obras, Show UI, es solo para el admin: aparece al escribir un número. En el código está su huella (`fuente/pantalla.js`), no el número.
 - `information.html` — la teoría. `tests/teoria.test.mjs` calcula otra vez las cifras y las fechas que cita: si una obra cambia y el texto no, lo dice.

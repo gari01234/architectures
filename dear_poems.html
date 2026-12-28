@@ -819,8 +819,8 @@ function LAMINA(obra) {
       img.src = url;
     });
   }
-  /* El título de la lámina: la obra, la semilla con que se regenera la pieza y la fecha de
-     las reglas. */
+  /* El título de la lámina: la firma, la obra, la semilla con que se regenera la pieza y la
+     fecha de las reglas. */
   function leyenda(svg, texto, x, y, cuerpo, ancla) {
     const t = document.createElementNS(SVG, "text");
     t.setAttribute("x", x); t.setAttribute("y", y);
@@ -1063,7 +1063,7 @@ const OBRA = (function () {
       const lado = 2970 * 5 / 6;
       OBRA.dibujar(svg, actual, (2970 - lado) / 2, conLeyenda ? 4200 * 0.15 : (4200 - lado) / 2, lado / 5);
       if (!conLeyenda) return;
-      lamina.leyenda(svg, "DEAR: POEMS — " + actual.semilla + " — RULES " + RELOJ.REGLAS, 2770, 3947, 35, "end");
+      lamina.leyenda(svg, "EDGAR M.I. — DEAR: POEMS — " + actual.semilla + " — RULES " + RELOJ.REGLAS, 2770, 3947, 35, "end");
       lamina.leyenda(svg, actual.recintos.map(function (r) { return "(" + r.perm.join(",") + ")"; }).join("  "), 2770, 4000, 35, "end");
     }
   });

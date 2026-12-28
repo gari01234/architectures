@@ -583,8 +583,8 @@ test("la portada: la firma, el calendario cerrado al entrar y la teoría al pie"
 
 test("en sala, la obra que dice la cifra de la segunda manecilla más rápida; ni la obra ni los años están escritos", () => {
   const html = leer("index.html"), { RELOJ } = obra("dear_poems.html");
-  assert.match(html, /const c = RELOJ\.pasos\(Date\.now\(\)\) % 5 \+ 1;/);
-  assert.match(html, /const a = enlaces\[c - 1\]/);
+  assert.match(html, /k = RELOJ\.pasos\(ahora\), c = k % 5 \+ 1, a = enlaces\[c - 1\];/);
+  assert.match(html, /lista\[o\.reloj\.vista\(lista, ahora\)\]/);                          // y su pieza, la que enseña la obra
   assert.doesNotMatch(html.replace(/<script data-modulo[\s\S]*?<\/script>/g, ""), /\b20[2-9]\d\b/);
   /* Es la cifra que enseña Time, y las cinco primeras de la lista son las que tienen esa estación. */
   const i = RELOJ.PASO.indexOf([...RELOJ.PASO].sort((x, y) => x - y)[1]), orden = [...html.matchAll(/<a href="([Dd]ear_\w+\.html)"><span>/g)].map((m) => m[1]);
@@ -592,6 +592,11 @@ test("en sala, la obra que dice la cifra de la segunda manecilla más rápida; n
   for (const f of VIVAS) assert.equal(orden[obra(f).OBRA.reloj.genoma[2] - 1], f);
   assert.equal(orden[RELOJ.obra("Dear: White").genoma[2] - 1], "Dear_White.html");
   assert.equal(orden[5], "dear_time.html");
+});
+
+test("la leyenda de las láminas A3 lleva la firma, la obra, la semilla y la fecha de las reglas", () => {
+  for (const n of ["poems", "words", "letters"])
+    assert.ok(leer("dear_" + n + ".html").includes(`lamina.leyenda(svg, "EDGAR M.I. — DEAR: ${n.toUpperCase()} — " + actual.semilla + " — RULES " + RELOJ.REGLAS`), n);
 });
 
 test("el panel es del admin: no se ofrece, y el número que lo abre no está escrito en ninguna parte", () => {

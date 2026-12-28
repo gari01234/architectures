@@ -50,10 +50,16 @@
 
     /* ── En sala ── Una obra, viva: la que da el reloj. La página toma su fondo y su tinta: no hay
        cuadro ni marco. */
-    #sala { position: relative; height: calc(var(--celda) * 7); margin: calc(var(--celda) / -4) 0; }
+    #sala { position: relative; height: calc(var(--celda) * 7); margin: calc(var(--celda) / -4) 0 0; }
     #sala iframe { display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .4s; }
     #sala a { position: absolute; inset: 0; }               /* encima de la obra: tocarla es entrar en ella */
-    #sala.lista iframe { opacity: 1; }
+    /* La pieza y el día en que nació, en la media celda que las cinco obras dejan libre alrededor. */
+    #pieza {
+      position: absolute; left: var(--borde); bottom: 0; height: calc(var(--celda) / 2); margin: 0;
+      display: flex; align-items: center; font-size: .72em; line-height: 1; white-space: nowrap;
+      color: rgba(var(--tinta),.58); pointer-events: none; opacity: 0; transition: opacity .4s;
+    }
+    #sala.lista iframe, #sala.lista #pieza { opacity: 1; }
 
     #serie { padding: 0 var(--borde) calc(var(--linea) / 2); }
     #serie .dear { grid-area: 1 / 1; }
@@ -75,7 +81,7 @@
 
     /* En una tableta de pie o en una ventana casi cuadrada, la obra deja sitio al texto. */
     @media (min-width: 600px) {
-      :root { --letra: 20px; --linea: 34px; --celda: min(100vw / 7, (var(--alto) - 290px) / 7.5); }
+      :root { --letra: 20px; --linea: 34px; --celda: min(100vw / 7, (var(--alto) - 290px) / 7.75); }
     }
     /* En una pantalla apaisada, el texto a la izquierda y la obra a la derecha, quieta, a toda la
        altura. */
@@ -98,7 +104,7 @@
     }
 
     @media (hover: hover) { #serie a:hover, .info:hover, #calendar summary:hover { color: rgb(var(--tinta)); } }
-    @media (prefers-reduced-motion: reduce) { html, #sala iframe { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { html, #sala iframe, #pieza { transition: none; } }
   </style>
 </head>
 <body>
@@ -108,7 +114,7 @@
       <h1>Architectures</h1>
     </header>
 
-    <div id="sala"><iframe tabindex="-1" aria-hidden="true"></iframe><a></a></div>
+    <div id="sala"><iframe tabindex="-1" aria-hidden="true"></iframe><a></a><p id="pieza"></p></div>
 
     <!-- Por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su
          genoma, de 1 a 5. Time es el reloj. Es también el orden en que se pasa de una a otra (fuente/pantalla.js). -->
@@ -341,6 +347,13 @@ const RELOJ = (function () {
   /* Las cuatro se acaban: tras el nombre, el número de su última pieza, la vacía. */
   const OBRAS = [["Poems", 539], ["Words", 1258], ["Letters", 641], ["Thoughts", 2851]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
   const fecha = function (s) { return RELOJ.fecha(RELOJ.ORIGEN + s * 1000); };
+  const MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dia(f) { return f.dia + " " + MES[f.mes - 1]; }
+  function intervalo(a, b) {
+    if (a.texto === b.texto) return dia(a) + " " + a.anio;
+    if (a.mes === b.mes && a.anio === b.anio) return a.dia + "–" + dia(b) + " " + b.anio;
+    return dia(a) + (a.anio === b.anio ? "" : " " + a.anio) + " – " + dia(b) + " " + b.anio;
+  }
 
   /* ── Los años ── El de la primera pieza y el de la última. White y Time empiezan con el reloj
      y no acaban. */
@@ -357,17 +370,24 @@ const RELOJ = (function () {
      de las piezas se ve lo da la misma manecilla, dentro de la obra: es la que se ve al entrar en
      ella. Time no está: es quien lo da. */
   const sala = $("#sala"), marco = $("#sala iframe"), entrada = $("#sala a");
-  let cifra = 0;
+  let cifra = 0, paso = NaN, proxima = 0;
   function colgar() {
-    const c = RELOJ.pasos(Date.now()) % 5 + 1;
+    const ahora = Date.now(), k = RELOJ.pasos(ahora), c = k % 5 + 1, a = enlaces[c - 1];
     if (c !== cifra) {
-      const a = enlaces[c - 1];
       cifra = c;
       enlaces.forEach(function (x) { x.classList.toggle("ahora", x === a); });
       entrada.href = a.href;
       entrada.setAttribute("aria-label", "Dear: " + a.firstElementChild.textContent);
       sala.classList.remove("lista");
       marco.contentWindow.location.replace(a.href);
+    }
+    /* La pieza, con la cuenta que hace también la obra: cambia con el paso, y si nace una. */
+    if (k !== paso || ahora >= proxima + 20) {
+      const o = OBRAS.find(function (x) { return x.nombre === a.firstElementChild.textContent; }), lista = o ? o.reloj.piezas(ahora) : [];
+      const p = o && lista[o.reloj.vista(lista, ahora)];
+      paso = k;
+      proxima = o ? o.reloj.proxima(ahora) : Infinity;
+      $("#pieza").textContent = p ? "Piece " + String(p.n).replace("-", "−") + (p.n < 0 ? " (prenatal), " : ", ") + intervalo(RELOJ.fecha(p.ms), RELOJ.fecha(p.ms)) : "";
     }
     vestir();
   }
@@ -394,14 +414,7 @@ const RELOJ = (function () {
   setInterval(colgar, 1000);
 
   /* ── El calendario ── Las obras no muestran el futuro; aquí se anuncia cuándo, no qué. */
-  const MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DIA = 86400;
-  function dia(f) { return f.dia + " " + MES[f.mes - 1]; }
-  function intervalo(a, b) {
-    if (a.texto === b.texto) return dia(a) + " " + a.anio;
-    if (a.mes === b.mes && a.anio === b.anio) return a.dia + "–" + dia(b) + " " + b.anio;
-    return dia(a) + (a.anio === b.anio ? "" : " " + a.anio) + " – " + dia(b) + " " + b.anio;
-  }
   /* Las piezas nacen por ráfagas: entre dos de la misma pasa menos de día y medio. Se
      anuncia la siguiente de cada obra y, si empieza antes de una vuelta de la manecilla
      más lenta, también la que va detrás. */
