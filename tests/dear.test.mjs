@@ -539,6 +539,20 @@ test("la portada va en el orden de las estaciones", () => {
   assert.equal(orden.at(-1), "Time");
 });
 
+test("de una obra a otra se pasa en el orden de la portada, y las seis llevan el gesto", () => {
+  const archivos = [...leer("index.html").matchAll(/<a href="([Dd]ear_\w+)\.html">/g)].map((m) => m[1]);
+  const lista = leer("fuente/pantalla.js").match(/const OBRAS = \[([^\]]+)\]/)[1].match(/\w+/g);
+  assert.deepEqual(lista, archivos);
+  assert.deepEqual([...archivos].map((f) => f + ".html").sort(), paginas.filter((f) => /^dear_/i.test(f)).sort());
+  for (const f of archivos) assert.match(leer(f + ".html"), /<script data-modulo="pantalla\.js">/, f);
+});
+
+test("la portada: el calendario se abre a mano, y la teoría va al pie", () => {
+  const html = leer("index.html");
+  assert.match(html, /<details id="calendar">\s*<summary>next pieces/);         // se entra con él cerrado
+  assert.ok(html.indexOf('href="information.html"') > html.indexOf("</details>"));
+});
+
 test("el calendario anuncia el final de las cuatro obras", () => {
   const lista = [...leer("index.html").matchAll(/\["(\w+)", (\d+)\]/g)].map((m) => [m[1], Number(m[2])]);
   assert.deepEqual(lista, [["Poems", 539], ["Words", 1258], ["Letters", 641], ["Thoughts", 2851]]);

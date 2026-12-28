@@ -17,11 +17,19 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      padding: 0 24px;
+    }
+
+    /* La serie y, al pie, lo demás llenan justo una pantalla. Al abrir el calendario la página
+       crece hacia abajo: lo de arriba no se mueve. */
+    main {
+      min-height: calc(100vh - 158px);
+      min-height: calc(100svh - 158px);
+      padding: 48px 0 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      /* Crece con el contenido: en pantallas bajas se desplaza, no se corta. */
-      position: relative;
-      padding: 48px 24px 56px;
-      min-height: 100%;
     }
 
     h1 {
@@ -36,48 +44,56 @@
     nav {
       display: flex;
       flex-direction: column;
-      gap: 15px;
       align-items: center;
     }
 
     nav .dear {
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 15px;
       font-size: 12px;
       letter-spacing: 0.20em;
       color: rgba(0,0,0,0.38);
     }
 
-    nav a {
+    nav a, .info {
+      padding: 7px 16px 8px;                /* se toca la línea entera, no solo la palabra */
       font-weight: 400;
       font-size: 13px;
       letter-spacing: 0.20em;
       color: rgba(0,0,0,0.60);
       text-decoration: none;
       transition: color 0.2s;
+      -webkit-tap-highlight-color: transparent;
     }
-    nav a:hover { color: #111111; }
-    /* La teoría no es una obra: va aparte, con la misma letra. */
-    nav a.info { margin-top: 28px; }
 
     /* ── Calendario: cuándo nacen las piezas que vienen ──
        La obra no muestra el futuro; el calendario sí: arqueología
-       en las obras, previsión solo aquí. */
+       en las obras, previsión solo aquí. Se entra con él cerrado. */
     #calendar {
-      margin-top: 64px;
       width: 100%;
       max-width: 440px;
       border-top: 1px solid rgba(0,0,0,0.08);
-      padding-top: 22px;
     }
-    #calendar .cal-head {
+    #calendar summary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 60px;
+      list-style: none;
+      cursor: pointer;
       font-size: 9px;
       letter-spacing: 0.24em;
-      color: rgba(0,0,0,0.28);
-      text-align: center;
-      margin-bottom: 18px;
       text-transform: uppercase;
+      color: rgba(0,0,0,0.38);
+      transition: color 0.2s;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
+    #calendar summary::-webkit-details-marker { display: none; }
+    #calendar summary svg { width: 9px; height: 5px; margin-left: 9px; }
+    #calendar[open] summary svg { transform: scaleY(-1); }
+    #calBody { padding: 2px 0 30px; }
     #calendar .cal-row {
       display: flex;
       justify-content: space-between;
@@ -108,38 +124,50 @@
     }
 
     footer {
-      position: absolute;
-      bottom: 20px;
-      left: 0; right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 97px;
       text-align: center;
+    }
+    .natal {
+      margin-top: 14px;
       font-size: 10px;
       letter-spacing: 0.18em;
       color: rgba(0,0,0,0.30);
     }
+    @media (hover: hover) {
+      nav a:hover, .info:hover { color: #111111; }
+      #calendar summary:hover { color: rgba(0,0,0,0.75); }
+    }
   </style>
 </head>
 <body>
-  <h1>Architectures</h1>
+  <main>
+    <h1>Architectures</h1>
 
-  <!-- Por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su
-       genoma, de 1 a 5. Time es el reloj. -->
-  <nav>
-    <span class="dear">Dear:</span>
-    <a href="dear_poems.html">Poems</a>
-    <a href="dear_words.html">Words</a>
-    <a href="Dear_White.html">White</a>
-    <a href="dear_letters.html">Letters</a>
-    <a href="dear_thoughts.html">Thoughts</a>
-    <a href="dear_time.html">Time</a>
-    <a class="info" href="information.html">Information</a>
-  </nav>
+    <!-- Por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su
+         genoma, de 1 a 5. Time es el reloj. Es también el orden en que se pasa de una a otra (fuente/pantalla.js). -->
+    <nav>
+      <span class="dear">Dear:</span>
+      <a href="dear_poems.html">Poems</a>
+      <a href="dear_words.html">Words</a>
+      <a href="Dear_White.html">White</a>
+      <a href="dear_letters.html">Letters</a>
+      <a href="dear_thoughts.html">Thoughts</a>
+      <a href="dear_time.html">Time</a>
+    </nav>
+  </main>
 
-  <section id="calendar">
-    <div class="cal-head">next pieces</div>
+  <details id="calendar">
+    <summary>next pieces<svg viewBox="0 0 9 5" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg></summary>
     <div id="calBody"></div>
-  </section>
+  </details>
 
-  <footer>t&#8320; <span id="natal"></span></footer>
+  <footer>
+    <a class="info" href="information.html">Information</a>
+    <span class="natal">t&#8320; <span id="natal"></span></span>
+  </footer>
 
 <script data-modulo="reloj.js">
 /* ══════════════════════════════════════════════════════════════════════

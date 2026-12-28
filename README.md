@@ -8,6 +8,7 @@ Cinco obras y su reloj, por el orden de sus estaciones: Poems, Words, White, Let
 
 - `dear_*.html`, `Dear_White.html` — las obras. Cada archivo se basta a sí mismo; Thoughts usa además `lib/`.
 - `index.html` — la portada y el calendario. Las obras van por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su genoma, de 1 a 5.
+- Dentro de una obra, de lado se pasa de pieza; hacia arriba o hacia abajo, de obra, en el orden de la portada y en redondo. Con el dedo, el ratón, el panel táctil o las flechas (`fuente/pantalla.js`). En Thoughts, el gesto empieza fuera del cubo, y la rueda acerca. En pantalla completa o dentro de otra página, la obra se queda.
 - `information.html` — la teoría. `tests/teoria.test.mjs` calcula otra vez casi todas las cifras y las fechas que cita: si una obra cambia y el texto no, lo dice.
 - `fuente/` — lo que comparten, escrito una sola vez: el reloj, la curva, la letra, la navegación, la lámina A3. `node fuente/armar.mjs` lo copia dentro de cada página.
 - `tests/` — lo que no debe cambiar. Se ejecuta con `node --test` y en cada subida a `main`.
