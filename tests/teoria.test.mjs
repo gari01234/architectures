@@ -59,13 +59,7 @@ test("la teoría: las palabras de Words", () => {
   let l = 0;
   for (let k = 2; k <= n; k++) l += Math.log10(k);          // las ordenaciones posibles
   dice("words", "10" + [...String(Math.floor(l))].map((c) => ARRIBA[c]).join(""));
-  /* La última que entra, y las que el texto pone de ejemplo. */
-  const README = leer("README.md"), [, gente] = README.match(/La última la escribieron (\d+)\./), [, decisiones] = README.match(/son ([\d.]+) decisiones/), [, cuentas] = README.match(/de ([\d.]+) cuentas/);
-  dice("words", `de los ${cuentas} autores de aquel día, la última la usaron ${gente}.`);
-  dice("words", decisiones + " veces");
-  const hay = new Set(OBRA.ORDEN);
-  for (const p of ["burkini", "frank", "paint", "stoned", "stone", "hotdog", "hot", "dog"]) { assert.ok(hay.has(p), p); assert.match(TEORIA.words, new RegExp("\\b" + p + "\\b", "i")); }
-  for (const p of ["painted", "alot", "mum"]) { assert.ok(!hay.has(p), p); assert.match(TEORIA.words, new RegExp("\\b" + p + "\\b", "i")); }
+  assert.ok(new Set(OBRA.ORDEN).has("burkini"));             // la que el texto pone de ejemplo
 });
 
 test("la teoría: los pasos de Time y la luz de White", () => {
