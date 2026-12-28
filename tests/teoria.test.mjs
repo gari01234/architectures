@@ -4,8 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { obra, leer, tramo } from "./cargar.mjs";
 
-const html = leer("information.html"), ARRIBA = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-const texto = (h) => h.replace(/<sup>(\d+)<\/sup>/g, (_, n) => [...n].map((c) => ARRIBA[c]).join("")).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+const html = leer("information.html");
+const texto = (h) => h.replace(/<sup>(\d+)<\/sup>/g, "$1").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const TEORIA = Object.fromEntries([...html.matchAll(/<section id="(\w+)">([\s\S]*?)<\/section>/g)].map((m) => [m[1], texto(m[2])]));
 const dice = (seccion, frase) => assert.ok(TEORIA[seccion].includes(frase), seccion + " no dice: " + frase);
 
@@ -19,59 +19,50 @@ const piezas = (n, prenatales) => [...(prenatales ? tramo(-O[n].OBRA.reloj.prena
 
 test("la teoría está enlazada desde la portada, y vuelve a ella", () => {
   assert.match(leer("index.html"), /<a class="info" href="information\.html">Information<\/a>/);
-  assert.match(html, /href="index\.html"/);
-  assert.deepEqual(Object.keys(TEORIA), ["tiempo", "serie", "thoughts", "poems", "words", "letters", "time", "white"]);
-  for (const [, id] of html.matchAll(/href="#(\w+)"/g)) assert.ok(TEORIA[id], id);
-  assert.doesNotMatch(html, /https?:|<script/);            // no pide nada fuera
+  assert.match(html, /<a href="index\.html">/);
+  const portada = [...leer("index.html").matchAll(/<a href="[Dd]ear_(\w+)\.html">/g)].map((m) => m[1].toLowerCase());
+  assert.deepEqual(Object.keys(TEORIA), ["tiempo", "serie", ...portada]);                  // las obras, en el orden de la portada
+  assert.deepEqual([...html.matchAll(/<a class="\w+" href="#(\w+)"/g)].map((m) => m[1]), Object.keys(TEORIA));
+  assert.doesNotMatch(html, /https?:|<script/);                                            // no pide nada fuera
+  assert.doesNotMatch(html, /==|<mark/);                                                   // ni lleva marcas de una propuesta
 });
 
-test("la teoría: el origen, la vuelta y las estaciones", () => {
+test("la teoría: el origen, la vuelta, las estaciones y las fechas de cada obra", () => {
   dice("tiempo", "el " + dia(0) + ", contado en la hora universal");
-  dice("serie", (5 * R.PASO[2] / 86400).toFixed(2).replace(".", ",") + " días");
+  dice("tiempo", `los ${Math.floor(5 * R.PASO[2] / 86400)} días que tarda en dar la vuelta la manecilla más lenta`);
+  assert.equal(Math.max(...R.PASO), R.PASO[2]);
   const estaciones = ["primera", "segunda", "tercera", "cuarta", "quinta"];
   for (const n in O) {
-    assert.match(TEORIA[n], new RegExp(`[Oo]cupa la ${estaciones[O[n].OBRA.reloj.genoma[2] - 1]} estación y (nace|nació) el ${dia(VIDA[n][0])}`), n);
+    assert.match(TEORIA[n], new RegExp(`[Oo]cupa la ${estaciones[O[n].OBRA.reloj.genoma[2] - 1]} estación\\. (Nace|Nació) el ${dia(VIDA[n][0])} y termina el ${dia(VIDA[n].at(-1))}, en`), n);
   }
+  const W = R.obra("Dear: White");                                                         // en la suya, el reloj marca su genoma y no nace nada
+  assert.match(TEORIA.white, new RegExp(`ocupa la ${estaciones[W.genoma[2] - 1]} estación`));
+  assert.ok([...W.nacimientos(0, 5 * R.PASO[2])].length > 0);
 });
 
-test("la teoría: las plantas de Poems, los lugares de Letters y las escenas de Thoughts", () => {
-  const ultima = (n) => `pieza ${mil(VIDA[n].length)}, el ${dia(VIDA[n].at(-1))}`;
-  for (const n of ["poems", "letters", "thoughts"]) dice(n, ultima(n));
-  const plantas = piezas("poems", true).map((p) => p.recintos.map((r) => r.perm.join("")).sort().join()).filter(Boolean);
-  assert.equal(new Set(plantas).size, plantas.length);
-  dice("poems", `la obra da ${plantas.length}.`);
-  dice("letters", `son ${mil(16224 - piezas("letters", true).reduce((s, p) => s + p.letras.length, 0))} de los ${mil(26 * 624)}`);
-  assert.equal(O.letters.OBRA.pieza(1).letras.length, 24);   // «con veinticuatro letras»
-  assert.equal(O.letters.OBRA.pieza(2).letras.length, 1);    // «La segunda pieza tiene una»
-  dice("thoughts", `la obra da ${mil(piezas("thoughts", true).filter((p) => p.length).length)}.`);
-  const vuelta = 120 * R.PASO[0];
-  dice("thoughts", `dura ${Math.round(vuelta)} segundos y la más rápida, ${Math.round(vuelta / 5)}.`);
-  dice("thoughts", `cada ${Math.round(vuelta / 2)} segundos`);
-  dice("thoughts", mil(256 ** 3));
+test("la teoría: lo que dice de Poems, de Letters y de Thoughts", () => {
+  const P = O.poems.OBRA, poemas = R.P120.map((p) => P.poema(p).map((t) => t.toLowerCase()));
+  assert.equal(new Set(poemas.map(String)).size, 120);                                     // «los ciento veinte poemas»
+  assert.ok(poemas.every((p) => p.length === 5 && p.filter((t) => !t).length === 1));      // «uno de los cinco renglones […] está vacío»
+  for (const t of ["bone", "fold"]) assert.ok(poemas.some((p) => p.includes("kitchen") && p.includes(t)), t);
+  const letras = piezas("letters", true).map((p) => p.letras.map((l) => l.texto));
+  assert.ok(letras.every((l) => new Set(l).size === l.length && l.length < 26));           // «nunca están las veintiséis a la vez»
+  const T = O.thoughts.OBRA;
+  assert.equal(T.LADO, 30); dice("thoughts", "su total es siempre 30");
+  assert.ok(R.P120.every((p) => p.reduce((s, c, i) => s + c + p[(i + 1) % 5], 0) === T.LADO));
+  assert.equal(T.LECTURAS.length, 120); dice("thoughts", "ciento veinte apariciones");
 });
 
 test("la teoría: las palabras de Words", () => {
-  const { OBRA } = O.words, n = OBRA.ORDEN.length, fin = VIDA.words.length;
-  dice("words", `sin contar el cero son ${mil(n)}.`);
-  dice("serie", `de ${mil(n + 1)} en Words`);
-  dice("serie", `de ${mil(26 * 624 + 1)} en Letters`);
-  dice("words", `dan para ${mil(piezas("words").filter((p) => p.palabras.length).length)} piezas. La ${mil(fin)}, el ${dia(VIDA.words.at(-1))}`);
-  let l = 0;
-  for (let k = 2; k <= n; k++) l += Math.log10(k);          // las ordenaciones posibles
-  dice("words", "10" + [...String(Math.floor(l))].map((c) => ARRIBA[c]).join(""));
-  assert.ok(new Set(OBRA.ORDEN).has("burkini"));             // la que el texto pone de ejemplo
+  dice("words", `El recinto le da uno, ${mil(O.words.OBRA.ORDEN.length)}.`);
+  dice("words", "el 22 de junio de 2022");
 });
 
 test("la teoría: los pasos de Time y la luz de White", () => {
-  const coma = (x, d) => x.toFixed(d).replace(".", ","), T = R.obra("Dear: Time"), W = R.obra("Dear: White");
+  const coma = (x, d) => x.toFixed(d).replace(".", ","), W = obra("Dear_White.html").OBRA;
   dice("time", `cambia cada ${coma(R.PASO[0], 2)} segundos; el del centro, cada ${Math.round(R.PASO[2] / 86400)} días`);
-  dice("time", "un genoma, " + T.genoma.join(""));
-  assert.equal(R.PASO[4] / R.PASO[3], 128);
-  dice("time", "del cuarto, 128 veces");
-  dice("time", "Hay " + mil(5 ** 5));
-  dice("white", `${W.genoma.join("")} es la permutación ${W.L + 1} de las 120, y la luz baja ${W.L + 1} valores, de 255 a ${255 - W.L - 1}`);
-  const marcas = [...W.nacimientos(0, 5 * R.PASO[2])];
-  assert.equal(marcas.length, 65);                           // «sesenta y cinco veces entre enero y abril de 2027»
-  assert.match(dia(marcas[0]) + " " + dia(marcas.at(-1)), /enero de 2027 .* abril de 2027/);
-  dice("white", "el " + dia(2.5 * R.PASO[2]).replace(" de 2027", "") + ".");
+  /* «ningún valor dura menos de 35 horas»: en una vuelta entera, minuto a minuto */
+  let menos = Infinity, desde = null, v = W.luz(0);
+  for (let s = 60; s < W.VUELTA; s += 60) if (W.luz(s) !== v) { if (desde !== null) menos = Math.min(menos, s - desde); desde = s; v = W.luz(s); }
+  assert.equal(Math.floor(menos / 3600), 35); dice("white", "ningún valor dura menos de 35 horas");
 });

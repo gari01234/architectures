@@ -3,170 +3,132 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dear: Architectures</title>
+  <title>Dear: Architectures — Edgar M.I.</title>
+  <meta name="author" content="Edgar M.I." />
   <meta name="theme-color" content="#ffffff" />
   <style>
     * { box-sizing: border-box; }
-    html { height: 100%; }
-    html, body { width: 100%; margin: 0; }
 
+    /* ── La retícula ── La de las obras: el lado corto de la pantalla son siete celdas, cinco de
+       campo y una de margen a cada lado. El texto empieza donde el muro de Words por fuera, media
+       letra antes que su eje: 3,77 / 2 de las 25 partes de una celda. */
+    :root {
+      --tinta: 0,0,0;
+      --alto: 100vh;
+      --celda: calc(100vw / 7);
+      --borde: calc(var(--celda) * .9246);
+      --linea: calc(var(--celda) / 2);
+      --letra: clamp(14px, var(--celda) * .305, 19px);
+      --a: var(--celda);                    /* la columna de los nombres; la de los años va a --b de ella */
+      --b: calc(var(--celda) * 2);
+      --pie: calc(var(--linea) + var(--celda) / 2);
+    }
+    @supports (height: 100svh) { :root { --alto: 100svh; } }
+
+    html { background: #ffffff; transition: background-color .4s; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body {
-      background: #ffffff;
-      color: #111111;
-      font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0 24px;
+      margin: 0;
+      color: rgb(var(--tinta));
+      font: 400 var(--letra)/var(--linea) Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, sans-serif;
     }
+    a, summary { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    h1 { margin: 0; font: inherit; }
 
-    /* La serie y, al pie, lo demás llenan justo una pantalla. Al abrir el calendario la página
-       crece hacia abajo: lo de arriba no se mueve. */
+    /* Lo de arriba y la línea del pie llenan justo una pantalla. Al abrir el calendario la página
+       crece hacia abajo: nada se mueve. */
+    main, footer { position: relative; width: calc(var(--celda) * 7); margin: 0 auto; }
     main {
-      min-height: calc(100vh - 158px);
-      min-height: calc(100svh - 158px);
-      padding: 48px 0 40px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: calc(var(--alto) - var(--pie));
     }
+    header, #serie, #serie a { display: grid; grid-template-columns: var(--a) var(--b) max-content; white-space: nowrap; }
+    /* El margen de la obra entra un cuarto de celda en el sitio de los textos: van encima, y no los tapa. */
+    header, #serie { position: relative; z-index: 1; }
+    header { padding: calc(var(--celda) / 2) var(--borde) 0; }
+    header h1 { grid-column: 3; }
+    header span { grid-column: 1 / 3; }
 
-    h1 {
-      font-weight: 400;
-      font-size: 13px;
-      letter-spacing: 0.20em;
-      color: rgba(0,0,0,0.38);
-      margin: 0 0 60px 0;
-      text-align: center;
-    }
+    /* ── En sala ── Una obra, viva: la de la estación en que está la manecilla más lenta. La página
+       toma su fondo y su tinta: no hay cuadro ni marco. */
+    #sala { position: relative; height: calc(var(--celda) * 7); margin: calc(var(--celda) / -4) 0; }
+    #sala iframe { display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .4s; }
+    #sala a { position: absolute; inset: 0; }               /* encima de la obra: tocarla es entrar en ella */
+    #sala.lista iframe { opacity: 1; }
 
-    nav {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+    #serie { padding: 0 var(--borde) calc(var(--linea) / 2); }
+    #serie .dear { grid-area: 1 / 1; }
+    #serie a { grid-column: 2 / 4; grid-template-columns: var(--b) max-content; color: rgba(var(--tinta),.58); transition: color .2s; }
+    #serie a.ahora { color: rgb(var(--tinta)); }
 
-    nav .dear {
-      display: block;
-      margin-bottom: 15px;
-      font-size: 12px;
-      letter-spacing: 0.20em;
-      color: rgba(0,0,0,0.38);
-    }
-
-    nav a, .info {
-      padding: 7px 16px 8px;                /* se toca la línea entera, no solo la palabra */
-      font-weight: 400;
-      font-size: 13px;
-      letter-spacing: 0.20em;
-      color: rgba(0,0,0,0.60);
-      text-decoration: none;
-      transition: color 0.2s;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* ── Calendario: cuándo nacen las piezas que vienen ──
-       La obra no muestra el futuro; el calendario sí: arqueología
-       en las obras, previsión solo aquí. Se entra con él cerrado. */
-    #calendar {
-      width: 100%;
-      max-width: 440px;
-      border-top: 1px solid rgba(0,0,0,0.08);
-    }
-    #calendar summary {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 60px;
-      list-style: none;
-      cursor: pointer;
-      font-size: 9px;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: rgba(0,0,0,0.38);
-      transition: color 0.2s;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+    /* ── El pie ── El calendario y la teoría. */
+    footer { min-height: var(--pie); padding: 0 var(--borde) calc(var(--celda) / 2); }
+    .info { position: absolute; top: 0; left: calc(var(--borde) + var(--a) + var(--b)); }
+    #calendar summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
     #calendar summary::-webkit-details-marker { display: none; }
-    #calendar summary svg { width: 9px; height: 5px; margin-left: 9px; }
+    #calendar summary svg { width: .62em; height: .34em; margin-left: .5em; }
     #calendar[open] summary svg { transform: scaleY(-1); }
-    #calBody { padding: 2px 0 30px; }
-    #calendar .cal-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      padding: 5px 0;
-      font-size: 10px;
-      letter-spacing: 0.10em;
-      color: rgba(0,0,0,0.55);
+    #calBody { padding-top: calc(var(--linea) / 2); font-size: .85em; line-height: 1.75; }
+    .cal-row { display: grid; grid-template-columns: 1fr max-content 5.2em; white-space: nowrap; }
+    .cal-row .when, .cal-row .n { color: rgba(var(--tinta),.58); }
+    .cal-row .n { text-align: right; }
+    .cal-row.natal { margin-top: .9em; }
+
+    /* En una tableta de pie o en una ventana casi cuadrada, la obra deja sitio al texto. */
+    @media (min-width: 600px) {
+      :root { --letra: 20px; --linea: 34px; --celda: min(100vw / 7, (var(--alto) - 290px) / 7.5); }
     }
-    #calendar .cal-row .obra {
-      color: rgba(0,0,0,0.75);
-      letter-spacing: 0.14em;
-      white-space: nowrap;
-    }
-    #calendar .cal-row .when {
-      text-align: right;
-      color: rgba(0,0,0,0.45);
-      white-space: nowrap;
-    }
-    #calendar .cal-row .n {
-      color: rgba(0,0,0,0.30);
-      font-size: 9px;
-    }
-    #calendar .cal-empty {
-      text-align:center; font-size:10px; letter-spacing:.14em;
-      color: rgba(0,0,0,0.30);
+    /* En una pantalla apaisada, el texto a la izquierda y la obra a la derecha, quieta, a toda la
+       altura. */
+    @media (min-aspect-ratio: 7/5) {
+      :root {
+        --celda: calc(var(--alto) / 7);
+        --linea: max(var(--celda) / 4, 24px);
+        --letra: clamp(14px, var(--celda) * .155, 24px);
+        --a: max(var(--celda), var(--letra) * 6);             /* un teléfono tumbado: que quepan los nombres */
+        --b: var(--a);
+        --pie: calc(var(--linea) * .75 + var(--borde));       /* las líneas de fuera, a ras del muro */
+      }
+      main, footer { width: auto; margin: 0; }
+      header { padding-top: calc(var(--borde) - var(--linea) / 4); }
+      header h1 { grid-column: 2 / 4; }
+      header span { grid-column: 1; }
+      #sala { position: fixed; right: 0; top: 0; width: var(--alto); height: var(--alto); margin: 0; }
+      #serie { padding-bottom: var(--linea); }
+      footer { width: calc(var(--borde) * 2 + var(--a) * 3); padding-bottom: calc(var(--borde) - var(--linea) / 4); }
     }
 
-    footer {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 97px;
-      text-align: center;
-    }
-    .natal {
-      margin-top: 14px;
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      color: rgba(0,0,0,0.30);
-    }
-    @media (hover: hover) {
-      nav a:hover, .info:hover { color: #111111; }
-      #calendar summary:hover { color: rgba(0,0,0,0.75); }
-    }
+    @media (hover: hover) { #serie a:hover, .info:hover, #calendar summary:hover { color: rgb(var(--tinta)); } }
+    @media (prefers-reduced-motion: reduce) { html, #sala iframe { transition: none; } }
   </style>
 </head>
 <body>
   <main>
-    <h1>Architectures</h1>
+    <header>
+      <span>Edgar M.I.</span>
+      <h1>Architectures</h1>
+    </header>
+
+    <div id="sala"><iframe tabindex="-1" aria-hidden="true"></iframe><a></a></div>
 
     <!-- Por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su
          genoma, de 1 a 5. Time es el reloj. Es también el orden en que se pasa de una a otra (fuente/pantalla.js). -->
-    <nav>
+    <nav id="serie">
       <span class="dear">Dear:</span>
-      <a href="dear_poems.html">Poems</a>
-      <a href="dear_words.html">Words</a>
-      <a href="Dear_White.html">White</a>
-      <a href="dear_letters.html">Letters</a>
-      <a href="dear_thoughts.html">Thoughts</a>
-      <a href="dear_time.html">Time</a>
+      <a href="dear_poems.html"><span>Poems</span></a>
+      <a href="dear_words.html"><span>Words</span></a>
+      <a href="Dear_White.html"><span>White</span></a>
+      <a href="dear_letters.html"><span>Letters</span></a>
+      <a href="dear_thoughts.html"><span>Thoughts</span></a>
+      <a href="dear_time.html"><span>Time</span></a>
     </nav>
   </main>
 
-  <details id="calendar">
-    <summary>next pieces<svg viewBox="0 0 9 5" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5.5l4 4 4-4"/></svg></summary>
-    <div id="calBody"></div>
-  </details>
-
   <footer>
+    <details id="calendar">
+      <summary>Next pieces<svg viewBox="0 0 11 6" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5.5l5 5 5-5"/></svg></summary>
+      <div id="calBody"></div>
+    </details>
     <a class="info" href="information.html">Information</a>
-    <span class="natal">t&#8320; <span id="natal"></span></span>
   </footer>
 
 <script data-modulo="reloj.js">
@@ -262,6 +224,10 @@ const RELOJ = (function () {
   const PASO = elegir(desde(escribir(natal)), 5).map(function (p) { return Math.pow(2, (119 - rango(p)) / 5); });
   function cifra(i, s) { return ((Math.floor(s / PASO[i]) % 5) + 5) % 5 + 1; }
   function segundos(ms) { return (ms - ORIGEN) / 1000; }
+  /* Los pasos que ha dado desde el origen la segunda más rápida, uno cada 29,7 minutos. La
+     milésima es lo que puede perderse al escribir un instante. */
+  const SEGUNDA = PASO.slice().sort(function (a, b) { return a - b; })[1];
+  function pasos(ms) { return Math.floor((segundos(ms) + 0.001) / SEGUNDA); }
 
   /* 5 · OBRAS
      El título de una obra da su genoma: una permutación. La obra engendra una
@@ -318,6 +284,13 @@ const RELOJ = (function () {
       const primera = vivas.length ? 1 : -lista.length;
       return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
     }
+    /* Cuál de ellas se ve en el instante ms: su lugar en la lista. Al nacer una, se ve ella. En
+       cada paso de la segunda manecilla más rápida, la anterior, porque hacia adelante no hay
+       ninguna; tras la primera, otra vez la última. */
+    function vista(lista, ms) {
+      const ultima = lista.length - 1;
+      return ultima - (pasos(ms) - pasos(lista[ultima].ms)) % lista.length;
+    }
     /* Instante del primer nacimiento posterior a ms. */
     function proxima(ms) {
       const s = Math.max(0, segundos(ms));
@@ -327,7 +300,7 @@ const RELOJ = (function () {
     }
     return {
       titulo: titulo, genoma: genoma, L: L,
-      nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, proxima: proxima,
+      nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, vista: vista, proxima: proxima,
       phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
       semilla: function (n) { return genoma.join(",") + "#" + n; },
       /* El número de un elemento de la obra, una palabra o una letra: el genoma y su texto dan
@@ -350,19 +323,75 @@ const RELOJ = (function () {
   return {
     REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
-    rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha, desde: desde, elegir: elegir
+    rango: rango, segundos: segundos, cifra: cifra, pasos: pasos, obra: obra, fecha: fecha, desde: desde, elegir: elegir
   };
 })();
 </script>
 <script id="pagina">
 /* ══════════════════════════════════════════════════════════════════════
-   EL CALENDARIO
+   LA PORTADA
 
-   Las obras no muestran el futuro; aquí se anuncia cuándo, no qué. No es una
-   lista escrita a mano: sale del mismo reloj que engendra las piezas.
+   Una obra en sala, los años de cada una y cuándo nacen las piezas que vienen. Nada está
+   escrito a mano: lo da el reloj que engendra las piezas.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
+  const $ = function (q) { return document.querySelector(q); }, raiz = document.documentElement;
+  const enlaces = Array.from(document.querySelectorAll("#serie a"));
+  /* Las cuatro se acaban: tras el nombre, el número de su última pieza, la vacía. */
+  const OBRAS = [["Poems", 539], ["Words", 1258], ["Letters", 641], ["Thoughts", 2851]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
+  const fecha = function (s) { return RELOJ.fecha(RELOJ.ORIGEN + s * 1000); };
+
+  /* ── Los años ── El de la primera pieza y el de la última. White y Time empiezan con el reloj
+     y no acaban. */
+  enlaces.forEach(function (a) {
+    const nombre = a.textContent, o = OBRAS.find(function (x) { return x.nombre === nombre; }), anios = document.createElement("span");
+    let primera = 0, ultima = null;
+    if (o) for (const s of o.reloj.nacimientos(0, Infinity)) { if (ultima === null) primera = s; ultima = s; }
+    anios.textContent = fecha(primera).anio + "–" + (o ? fecha(ultima).anio : "");
+    a.append(anios);
+  });
+
+  /* ── En sala ── La estación es el paso, de 1 a 5, en que está la manecilla más lenta. Cuál de
+     las piezas se ve lo da también el reloj, dentro de la obra: la misma que al entrar en ella. */
+  const LENTA = RELOJ.PASO.indexOf(Math.max.apply(null, RELOJ.PASO)), sala = $("#sala"), marco = $("#sala iframe"), entrada = $("#sala a");
+  let estacion = 0;
+  function colgar() {
+    const e = RELOJ.cifra(LENTA, RELOJ.segundos(Date.now()));
+    if (e !== estacion) {
+      const a = enlaces[e - 1];
+      estacion = e;
+      enlaces.forEach(function (x) { x.classList.toggle("ahora", x === a); });
+      entrada.href = a.href;
+      entrada.setAttribute("aria-label", "Dear: " + a.firstElementChild.textContent);
+      sala.classList.remove("lista");
+      marco.contentWindow.location.replace(a.href);
+    }
+    vestir();
+  }
+  /* El fondo y la tinta de la obra, que en White y en Thoughts cambian. */
+  function vestir() {
+    let fondo = "rgb(255, 255, 255)", tinta = "0,0,0";
+    try {
+      const v = marco.contentWindow, d = marco.contentDocument;
+      if (!sala.classList.contains("lista")) return;
+      const propio = [d.documentElement, d.body].map(function (x) { return v.getComputedStyle(x).backgroundColor; }).find(function (c) { return /^rgb\(/.test(c); });
+      fondo = propio || fondo;
+      tinta = v.getComputedStyle(d.documentElement).getPropertyValue("--tinta").trim() || tinta;
+    } catch (x) {}                                          // abierta como archivo suelto, el navegador no deja mirar dentro
+    if (raiz.style.background !== fondo) raiz.style.background = $('meta[name="theme-color"]').content = fondo;
+    raiz.style.setProperty("--tinta", tinta);
+  }
+  marco.addEventListener("load", function () {
+    if (!estacion) return;
+    try { marco.contentDocument.documentElement.classList.add("sola"); } catch (x) {}      // solo la obra, sin sus botones
+    sala.classList.add("lista");
+    vestir();
+  });
+  colgar();
+  setInterval(colgar, 1000);
+
+  /* ── El calendario ── Las obras no muestran el futuro; aquí se anuncia cuándo, no qué. */
   const MES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DIA = 86400;
   function dia(f) { return f.dia + " " + MES[f.mes - 1]; }
@@ -374,7 +403,7 @@ const RELOJ = (function () {
   /* Las piezas nacen por ráfagas: entre dos de la misma pasa menos de día y medio. Se
      anuncia la siguiente de cada obra y, si empieza antes de una vuelta de la manecilla
      más lenta, también la que va detrás. */
-  const VUELTA = 5 * Math.max.apply(null, RELOJ.PASO);
+  const VUELTA = 5 * RELOJ.PASO[LENTA];
   function rafagas(obra, desde) {
     const grupos = [];
     for (const s of obra.nacimientos(desde, Infinity)) {
@@ -385,24 +414,23 @@ const RELOJ = (function () {
     }
     return grupos;
   }
-  /* Las cuatro se acaban: tras el nombre, el número de su última pieza, la vacía. */
-  const OBRAS = [["Poems", 539], ["Words", 1258], ["Letters", 641], ["Thoughts", 2851]].map(function (o) { return { nombre: o[0], reloj: RELOJ.obra("Dear: " + o[0], o[1]) }; });
-  function mostrar() {
+  function anunciar() {
     const ahora = Math.max(0, RELOJ.segundos(Date.now())), filas = [];
     OBRAS.forEach(function (o) {
       rafagas(o.reloj, ahora).forEach(function (g) { filas.push({ obra: o.nombre, g: g }); });
     });
     filas.sort(function (a, b) { return a.g[0] - b.g[0]; });
-    document.getElementById("calBody").innerHTML = filas.map(function (f) {
-      const fecha = function (s) { return RELOJ.fecha(RELOJ.ORIGEN + s * 1000); };
-      return '<div class="cal-row"><span class="obra">' + f.obra.toUpperCase() + '</span><span class="when">' +
-        intervalo(fecha(f.g[0]), fecha(f.g[f.g.length - 1])) + ' &nbsp;<span class="n">' +
-        (f.g.length === 1 ? "1 piece" : f.g.length + " pieces") + "</span></span></div>";
-    }).join("") || '<div class="cal-empty">—</div>';
+    const fila = function (nombre, cuando, cuantas, clase) { return '<div class="cal-row' + (clase || "") + '"><span>' + nombre + '</span><span class="when">' + cuando + '</span><span class="n">' + cuantas + "</span></div>"; };
+    $("#calBody").innerHTML = filas.map(function (f) {
+      return fila(f.obra, intervalo(fecha(f.g[0]), fecha(f.g[f.g.length - 1])), f.g.length === 1 ? "1 piece" : f.g.length + " pieces");
+    }).join("") + fila("t&#8320;", intervalo(fecha(0), fecha(0)), "", " natal");           // el origen del reloj
   }
-  mostrar();
-  setInterval(mostrar, 60000);
-  document.getElementById("natal").textContent = RELOJ.NATAL;
+  anunciar();
+  setInterval(anunciar, 60000);
+  /* Se abre bajo la última línea de la pantalla: hay que traerlo a la vista. */
+  $("#calendar").addEventListener("toggle", function () {
+    if (this.open) $("footer").scrollIntoView({ block: "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
 })();
 </script>
 </body>

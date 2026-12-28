@@ -7,9 +7,9 @@ Cinco obras y su reloj, por el orden de sus estaciones: Poems, Words, White, Let
 ## Qué hay aquí
 
 - `dear_*.html`, `Dear_White.html` — las obras. Cada archivo se basta a sí mismo; Thoughts usa además `lib/`.
-- `index.html` — la portada y el calendario. Las obras van por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su genoma, de 1 a 5.
+- `index.html` — la portada. Las obras van por su estación: el paso de la manecilla más lenta en el que nacen, que es la tercera cifra de su genoma, de 1 a 5. En sala hay una, viva: la de la estación de ahora. Cambia cada 97 días, y la página toma su fondo y su tinta. Los años de cada obra y el calendario los calcula el reloj.
 - Dentro de una obra, de lado se pasa de pieza; hacia arriba o hacia abajo, de obra, en el orden de la portada y en redondo. Con el dedo, el ratón, el panel táctil o las flechas (`fuente/pantalla.js`). En Thoughts, el gesto empieza fuera del cubo, y la rueda acerca. En pantalla completa o dentro de otra página, la obra se queda.
-- `information.html` — la teoría. `tests/teoria.test.mjs` calcula otra vez casi todas las cifras y las fechas que cita: si una obra cambia y el texto no, lo dice.
+- `information.html` — la teoría. `tests/teoria.test.mjs` calcula otra vez las cifras y las fechas que cita: si una obra cambia y el texto no, lo dice.
 - `fuente/` — lo que comparten, escrito una sola vez: el reloj, la curva, la letra, la navegación, la lámina A3. `node fuente/armar.mjs` lo copia dentro de cada página.
 - `tests/` — lo que no debe cambiar. Se ejecuta con `node --test` y en cada subida a `main`.
 - `lib/`, `licencias/` — la biblioteca 3D (three.js 0.128, MIT) y la letra de reserva (derivada de Jost*, OFL).
@@ -32,6 +32,8 @@ Sumando siempre el mismo punto se da una vuelta por la curva y se llega al cero.
 2. Lo que no cabe espera a la pieza siguiente.
 3. La suma decide lo que es de toda la pieza: el lugar de los recintos y de las puertas, los vanos.
 4. Nada sale dos veces, tampoco lo que salió en una pieza prenatal: ni una planta en Poems, ni una palabra en Words, ni un lugar en Letters. Cuando no queda nada, nace una pieza vacía y la obra se acaba. Thoughts sigue la misma ley: ninguna escena sale dos veces.
+
+**Qué pieza se ve** lo dice también el reloj, al entrar en una obra, con la página abierta y en la portada. Al nacer una pieza, se ve ella. Después, en cada paso de la segunda manecilla más rápida, 29,7 minutos, la anterior, porque hacia adelante no hay ninguna; tras la primera se vuelve a la última. Quien desliza la cambia a mano hasta el paso siguiente. Es la manecilla que trae los nacimientos: 5.276 de los 5.289 caen al empezar un paso suyo.
 
 Thoughts es la obra de origen. No usa la curva:
 
