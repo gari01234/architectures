@@ -115,7 +115,7 @@ test("la curva: ningún plano menor de lado primo da la vuelta que la obra neces
 
 /* Si cambia una huella, han cambiado las reglas: cambia también su fecha, en fuente/reloj.js. */
 test("lo nacido no cambia, y lo que falta por nacer ya está fijado", () => {
-  assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.27.2026");
+  assert.equal(obra("dear_poems.html").RELOJ.REGLAS, "DEC.28.2026");
   const HUELLAS = {
     "dear_poems.html": { "-55..-1": "b3fba5be0c0bb0dc7fc3403161ffe471", "1..27": "57812fbf55f4c039693ac17297712e65", "28..539": "f2553333e00d3ca80419b730ce63bbc7" },
     "dear_words.html": { "1..47": "cd0b4ed58bdcd75ba617b3a0a2f5b8ca", "48..1258": "902b644c89a861513e3d4cb90dbbf0af" },
