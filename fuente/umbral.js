@@ -20,10 +20,10 @@ function UMBRAL(obra) {
   const titulo = crear("header", "titulo", "");
   crear("a", "serie", "Dear: Architectures", { href: "index.html" });
 
-  /* ── Qué pieza se ve ── Se entra siempre en la vigente. */
-  let piezas = reloj.piezas(Date.now());
-  let proxima = reloj.proxima(Date.now());
-  let aqui = piezas.length - 1;
+  /* ── Qué pieza se ve ── La que da el reloj, al entrar y con la página abierta: la segunda
+     manecilla más rápida pasa de una a otra. Quien desliza la cambia a mano, y vale hasta que
+     el reloj da otra. */
+  let piezas = [], proxima = 0, paso = NaN, aqui = 0;
 
   function marcar() {
     const p = piezas[aqui];
@@ -42,18 +42,19 @@ function UMBRAL(obra) {
   PANTALLA.pieza = mover;
   if (obra.libre) PANTALLA.libre = obra.libre;
 
-  /* ── Nacimientos con la página abierta ── Quien mira la última pieza pasa a la
-     nueva; quien recorre las anteriores no se mueve. */
-  setInterval(function () {
-    if (Date.now() < proxima + 20) return;
-    const n = piezas[aqui].n, enLaUltima = aqui === piezas.length - 1;
-    piezas = reloj.piezas(Date.now());
-    proxima = reloj.proxima(Date.now());
-    const i = piezas.findIndex(function (p) { return p.n === n; });
-    if (enLaUltima || i < 0) ver(piezas.length - 1);
-    else { aqui = i; marcar(); }
-  }, 1000);
+  /* `quieta` dice si la obra está detenida o enseña algo hecho a mano, como puede estar
+     Thoughts: entonces no cambia. */
+  function dar() {
+    const ahora = Date.now();
+    if (RELOJ.pasos(ahora) === paso && ahora < proxima + 20) return;
+    if (piezas.length && obra.quieta && obra.quieta()) return;
+    piezas = reloj.piezas(ahora);
+    proxima = reloj.proxima(ahora);
+    paso = RELOJ.pasos(ahora);
+    ver(reloj.vista(piezas, ahora));
+  }
+  setInterval(dar, 1000);
 
-  ver(aqui);
+  dar();
   return { ver: ver, mover: mover, redibujar: function () { ver(aqui); }, pieza: function () { return piezas[aqui]; } };
 }

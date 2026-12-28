@@ -146,6 +146,10 @@ const RELOJ = (function () {
   const PASO = elegir(desde(escribir(natal)), 5).map(function (p) { return Math.pow(2, (119 - rango(p)) / 5); });
   function cifra(i, s) { return ((Math.floor(s / PASO[i]) % 5) + 5) % 5 + 1; }
   function segundos(ms) { return (ms - ORIGEN) / 1000; }
+  /* Los pasos que ha dado desde el origen la segunda más rápida, uno cada 29,7 minutos. La
+     milésima es lo que puede perderse al escribir un instante. */
+  const SEGUNDA = PASO.slice().sort(function (a, b) { return a - b; })[1];
+  function pasos(ms) { return Math.floor((segundos(ms) + 0.001) / SEGUNDA); }
 
   /* 5 · OBRAS
      El título de una obra da su genoma: una permutación. La obra engendra una
@@ -202,6 +206,13 @@ const RELOJ = (function () {
       const primera = vivas.length ? 1 : -lista.length;
       return lista.map(function (s, i) { return { n: primera + i, ms: ORIGEN + s * 1000 }; });
     }
+    /* Cuál de ellas se ve en el instante ms: su lugar en la lista. Al nacer una, se ve ella. En
+       cada paso de la segunda manecilla más rápida, la anterior, porque hacia adelante no hay
+       ninguna; tras la primera, otra vez la última. */
+    function vista(lista, ms) {
+      const ultima = lista.length - 1;
+      return ultima - (pasos(ms) - pasos(lista[ultima].ms)) % lista.length;
+    }
     /* Instante del primer nacimiento posterior a ms. */
     function proxima(ms) {
       const s = Math.max(0, segundos(ms));
@@ -211,7 +222,7 @@ const RELOJ = (function () {
     }
     return {
       titulo: titulo, genoma: genoma, L: L,
-      nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, proxima: proxima,
+      nacimientos: nacimientos, prenatales: prenatales, piezas: piezas, vista: vista, proxima: proxima,
       phi: function (n) { return 1 + (((L + n + (n < 0 ? 1 : 0)) % 24) + 24) % 24; },   // Φ, de 1 a 24
       semilla: function (n) { return genoma.join(",") + "#" + n; },
       /* El número de un elemento de la obra, una palabra o una letra: el genoma y su texto dan
@@ -234,7 +245,7 @@ const RELOJ = (function () {
   return {
     REGLAS: REGLAS, REFERENCIA: escribir(referencia), NATAL: escribir(natal), ORIGEN: ORIGEN,
     P120: P120, PASO: PASO,
-    rango: rango, segundos: segundos, cifra: cifra, obra: obra, fecha: fecha, desde: desde, elegir: elegir
+    rango: rango, segundos: segundos, cifra: cifra, pasos: pasos, obra: obra, fecha: fecha, desde: desde, elegir: elegir
   };
 })();
 </script>
