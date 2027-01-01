@@ -662,11 +662,16 @@ test("de una obra a otra se pasa en el orden de la portada, y las siete llevan e
   for (const f of archivos) assert.match(leer(f + ".html"), /<script data-modulo="pantalla\.js">/, f);
 });
 
-test("la portada: la firma, el calendario cerrado al entrar y la teoría al pie", () => {
+test("la portada: al entrar, la obra, la firma y el título; la lista y lo que viene, tras la flecha", () => {
   const html = leer("index.html");
-  assert.match(html, /<header>\s*<span>Edgar M\.I\.<\/span>\s*<h1>Architectures<\/h1>/);
+  assert.match(html, /<header>\s*<span>Edgar M\.I\.<\/span>\s*<h1><a href="information\.html">Architectures<\/a><\/h1>\s*<\/header>/);      // el título abre la teoría
+  assert.match(html, /<html lang="en">/);                                                 // y la página empieza cerrada
+  assert.match(html, /:root:not\(\.abierta\) #serie, :root:not\(\.abierta\) #calendar \{ display: none; \}/);
+  assert.match(html, /<button id="flecha" type="button" aria-label="[^"]+" aria-controls="serie calendar" aria-expanded="false">/);
   assert.match(html, /<details id="calendar">\s*<summary>Next pieces/);
-  assert.ok(html.indexOf('href="information.html"') > html.indexOf("</details>"));
+  for (const f of ["index.html", "information.html"]) assert.doesNotMatch(leer(f), /Information</, f);
+  /* La obra en sala mide lo que dentro de su página: siete celdas, el lado corto de la pantalla. */
+  assert.equal([...html.matchAll(/--celda: ([^;]+);/g)].map((m) => m[1]).join(), "calc(min(100vw, var(--alto)) / 7)");
 });
 
 test("en sala, la obra que dice la cifra de la segunda manecilla más rápida; ni la obra ni los años están escritos", () => {

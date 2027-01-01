@@ -22,8 +22,8 @@ const VIDA = Object.fromEntries(Object.entries(O).map(([n, o]) => {
 }));
 
 test("la teoría: enlazada desde la portada, y vuelve a ella", () => {
-  assert.match(leer("index.html"), /<a class="info" href="information\.html">Information<\/a>/);
-  assert.match(html, /<a href="index\.html">/);
+  assert.match(leer("index.html"), /<h1><a href="information\.html">Architectures<\/a><\/h1>/);
+  assert.match(html, /<a href="index\.html"><span class="autor">Edgar M\.I\.<\/span><span>Architectures<\/span><\/a>/);
   /* Diez afirmaciones, las obras en el orden de la portada y, al final, las hipótesis. */
   assert.deepEqual(Object.keys(TEORIA), [...tramo(1, 10).map((n) => "s" + n), ...PORTADA, "hipotesis"]);
   assert.deepEqual([...html.matchAll(/<a class="\w+" href="#(\w+)"/g)].map((m) => m[1]), ["titulo", ...PORTADA, "hipotesis"]);

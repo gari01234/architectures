@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dear: Architectures — Information</title>
+  <title>Dear: Architectures — Arquitecturas para lo que no tiene lugar</title>
   <meta name="author" content="Edgar M.I." />
   <meta name="theme-color" content="#ffffff" />
   <!-- La teoría de la serie. Las cifras y las fechas que cita salen de las obras: tests/teoria.test.mjs
@@ -35,8 +35,8 @@
     #cabeza a, nav { display: grid; grid-template-columns: var(--a) var(--b) max-content; width: max-content; white-space: nowrap; }
     #cabeza .autor { grid-column: 1 / 3; }
     nav { margin: var(--celda) 0; grid-template-columns: var(--a) max-content; color: rgba(0,0,0,.58); }
-    nav h1, nav a.raiz { grid-column: 1 / 3; }
-    nav h1, nav .dear { color: #000000; }
+    nav a.raiz { grid-column: 1 / 3; }
+    nav .dear { color: #000000; }
     nav .dear { grid-column: 1; }
     nav a.obra { grid-column: 2; }
 
@@ -71,26 +71,27 @@
         --linea: max(var(--celda) / 4, 24px); --letra: clamp(14px, var(--celda) * .155, 24px);
         --a: max(var(--celda), var(--letra) * 6); --b: var(--a);
       }
-      #cabeza { position: fixed; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--borde) - var(--linea) / 4) 0 calc(var(--borde) - var(--linea) / 4) var(--borde); }
-      #cabeza .autor { grid-column: 1; }
+      /* La firma y el título, donde en la portada: se entra y se sale por el mismo sitio. El texto pasa por debajo. */
+      #cabeza > a { position: fixed; z-index: 1; inset: 0 0 auto; width: auto; height: calc(var(--celda) / 2); display: flex; justify-content: space-between; align-items: center; padding: 0 calc(var(--celda) / 4); background: #ffffff; }
+      /* Y las obras, donde en su lista. */
+      #cabeza { position: fixed; left: 0; bottom: 0; padding: 0 0 calc(var(--celda) / 4 - var(--linea) / 2) calc(var(--celda) / 4); }
       nav { margin: 0; }
-      nav a.raiz + .dear, nav a.raiz + .dear + a, nav a.obra + a.raiz { margin-top: calc(var(--linea) / 2); }
+      nav a.raiz + .dear, nav a.raiz + .dear + a { margin-top: calc(var(--linea) / 2); }
+      nav a.obra + a.raiz { margin-top: var(--linea); }
       nav { grid-template-columns: var(--a) var(--b) max-content; }
-      nav h1 { grid-area: 11 / 3; margin-top: var(--linea); }
       main { width: calc(var(--alto) - 2 * var(--borde)); max-width: none; margin-left: calc(100vw - var(--alto) + var(--borde)); padding: calc(var(--borde) - .3em) 0 var(--borde); }
       main { box-sizing: border-box; font-size: .92em; }
       html { scroll-padding-top: calc(var(--borde) - .3em); }
     }
     @media (hover: hover) { nav a:hover { color: #000000; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    @media print { #cabeza { position: static; } nav, #arriba { display: none; } main { margin: 0; width: auto; font-size: 11pt; } section { break-inside: avoid; } #s10 { break-after: page; } }
+    @media print { #cabeza, #cabeza > a { position: static; } nav, #arriba { display: none; } main { margin: 0; width: auto; font-size: 11pt; } section { break-inside: avoid; } #s10 { break-after: page; } }
   </style>
 </head>
 <body>
   <div id="cabeza">
     <a href="index.html"><span class="autor">Edgar M.I.</span><span>Architectures</span></a>
-    <nav>
-      <h1>Information</h1>
+    <nav aria-label="Índice">
       <a class="raiz" href="#titulo">La serie</a>
       <span class="dear">Dear:</span>
       <a class="obra" href="#poems">Poems</a>

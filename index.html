@@ -15,13 +15,15 @@
     :root {
       --tinta: 0,0,0;
       --alto: 100vh;
-      --celda: calc(100vw / 7);
+      --celda: calc(min(100vw, var(--alto)) / 7);
       --borde: calc(var(--celda) * .9246);
-      --linea: clamp(22px, calc((var(--alto) - var(--celda) * 7.75) / 9.5), calc(var(--celda) / 2));   /* son nueve líneas y media: que quepan bajo la obra */
+      --linea: clamp(22px, calc((var(--alto) - var(--celda) * 7.75) / 9.5), calc(var(--celda) / 2));   /* abierta la lista, son nueve líneas y media: que quepan bajo la obra */
       --letra: clamp(14px, var(--celda) * .305, 19px);
       --a: var(--celda);                    /* la columna de los nombres; la de los años va a --b de ella */
       --b: calc(var(--celda) * 2);
-      --pie: calc(var(--linea) + var(--celda) / 2);
+      --aire: calc(var(--celda) / 2);       /* entre los textos de fuera y el borde de la pantalla, arriba y abajo */
+      --lado: var(--borde);                 /* y a los lados */
+      --pie: calc(var(--linea) + var(--aire));
     }
     @supports (height: 100svh) { :root { --alto: 100svh; } }
 
@@ -35,7 +37,7 @@
     h1 { margin: 0; font: inherit; }
 
     /* Lo de arriba y la línea del pie llenan justo una pantalla. Al abrir el calendario la página
-       crece hacia abajo: nada se mueve. */
+       crece hacia abajo. */
     main, footer { position: relative; width: calc(var(--celda) * 7); margin: 0 auto; }
     main {
       display: flex; flex-direction: column; justify-content: space-between;
@@ -43,14 +45,20 @@
     }
     header, #serie, #serie a { display: grid; grid-template-columns: var(--a) var(--b) max-content; white-space: nowrap; }
     /* El margen de la obra entra un cuarto de celda en el sitio de los textos: van encima, y no los tapa. */
-    header, #serie { position: relative; z-index: 1; }
-    header { padding: calc(var(--celda) / 2) var(--borde) 0; }
+    header, #serie, footer { position: relative; z-index: 1; }
+    header { padding: var(--aire) var(--lado) 0; }
     header h1 { grid-column: 3; }
     header span { grid-column: 1 / 3; }
+    header a { padding: 10px 12px; margin: 0 -12px; }        /* del tamaño de un dedo */
 
     /* ── En sala ── Una obra, viva: la que da el reloj. La página toma su fondo y su tinta: no hay
-       cuadro ni marco. */
-    #sala { position: relative; height: calc(var(--celda) * 7); margin: calc(var(--celda) / -4) 0 0; }
+       cuadro ni marco. Está en el centro de la pantalla y a su tamaño, como dentro de la obra:
+       al entrar en ella no se mueve. */
+    #sala {
+      position: absolute; width: calc(var(--celda) * 7); height: calc(var(--celda) * 7);
+      left: calc(50% - var(--celda) * 3.5); top: calc(var(--alto) / 2 - var(--celda) * 3.5);
+    }
+    .abierta #sala { position: relative; left: 0; top: 0; margin-top: calc(var(--celda) / -4); }
     #sala iframe { display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .4s; }
     #sala a { position: absolute; inset: 0; }               /* encima de la obra: tocarla es entrar en ella */
     /* La pieza y el día en que nació, en la media celda que las obras dejan libre alrededor. */
@@ -63,14 +71,24 @@
     /* La obra ya está en sala: la página va con ella sin retraso, que en Color el fondo no para. */
     .con-ella { transition: none; }
 
-    #serie { padding: 0 var(--borde) calc(var(--linea) / 2); }
+    #serie { padding: 0 var(--lado) calc(var(--linea) / 2); }
     #serie .dear { grid-area: 1 / 1; }
     #serie a { grid-column: 2 / 4; grid-template-columns: var(--b) max-content; color: rgba(var(--tinta),.58); transition: color .2s; }
     #serie a.ahora { color: rgb(var(--tinta)); }
 
-    /* ── El pie ── El calendario y la teoría. */
-    footer { min-height: var(--pie); padding: 0 var(--borde) calc(var(--celda) / 2); }
-    .info { position: absolute; top: 0; left: calc(var(--borde) + var(--a) + var(--b)); }
+    /* ── El pie ── La flecha, abajo a la derecha, donde las obras tienen su línea, y tan larga como ella. Abre
+       la lista y el calendario, y no cambia de sitio. */
+    footer { min-height: var(--pie); padding: 0 var(--lado) var(--aire); }
+    #flecha {
+      position: absolute; top: calc(var(--linea) / 2 - 22px); right: calc(var(--lado) - 12px); width: 44px; height: 44px; padding: 0;
+      display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    #flecha svg { width: 20px; height: 10.5px; }
+    .abierta #flecha svg { transform: scaleY(-1); }
+    :root:not(.abierta) #serie, :root:not(.abierta) #calendar { display: none; }
+    .abierta #serie, .abierta #calendar { animation: entrar .4s .2s backwards; }
+    @keyframes entrar { from { opacity: 0; } }
     #calendar summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
     #calendar summary::-webkit-details-marker { display: none; }
     #calendar summary svg { width: .62em; height: .34em; margin-left: .5em; }
@@ -81,39 +99,37 @@
     .cal-row .n { text-align: right; }
     .cal-row.natal { margin-top: .9em; }
 
-    /* En una tableta de pie o en una ventana casi cuadrada, la obra deja sitio al texto. */
-    @media (min-width: 600px) {
-      :root { --letra: 20px; --linea: 34px; --celda: min(100vw / 7, (var(--alto) - 323px) / 7.75); }
-    }
-    /* En una pantalla apaisada, el texto a la izquierda y la obra a la derecha, quieta, a toda la
-       altura. */
+    @media (min-width: 600px) { :root { --letra: 20px; --linea: 34px; } }
+    /* Donde la obra ocupa todo el alto, los textos de fuera van en la media celda que deja libre, también
+       Poems, que es la que más ocupa: ninguno la toca. */
+    @media (min-aspect-ratio: 9/10) { :root { --aire: calc((var(--celda) / 2 - var(--linea)) / 2); } }
+    /* En una pantalla apaisada, la firma a un lado y el título al otro; abierta la lista, el texto a la
+       izquierda y la obra a la derecha, quieta, a toda la altura. */
     @media (min-aspect-ratio: 7/5) {
       :root {
-        --celda: calc(var(--alto) / 7);
         --linea: max(var(--celda) / 4, 24px);
         --letra: clamp(14px, var(--celda) * .155, 24px);
         --a: max(var(--celda), var(--letra) * 6);             /* un teléfono tumbado: que quepan los nombres */
         --b: var(--a);
-        --pie: calc(var(--linea) * .75 + var(--borde));       /* las líneas de fuera, a ras del muro */
+        --lado: calc(var(--celda) / 4);
       }
       main, footer { width: auto; margin: 0; }
-      header { padding-top: calc(var(--borde) - var(--linea) / 4); }
-      header h1 { grid-column: 2 / 4; }
-      header span { grid-column: 1; }
-      #sala { position: fixed; right: 0; top: 0; width: var(--alto); height: var(--alto); margin: 0; }
+      header { display: flex; justify-content: space-between; }
+      .abierta #sala { position: fixed; left: auto; right: 0; margin: 0; }
       #serie { padding-bottom: var(--linea); }
-      footer { width: calc(var(--borde) * 2 + var(--a) * 3); padding-bottom: calc(var(--borde) - var(--linea) / 4); }
+      #calendar { width: calc(var(--a) * 3); }
+      #flecha { position: fixed; top: auto; bottom: calc(var(--aire) + var(--linea) / 2 - 22px); }      /* quieta también con el calendario abierto */
     }
 
-    @media (hover: hover) { #serie a:hover, .info:hover, #calendar summary:hover { color: rgb(var(--tinta)); } }
-    @media (prefers-reduced-motion: reduce) { html, #sala iframe, #pieza { transition: none; } }
+    @media (hover: hover) { #serie a:hover, #calendar summary:hover { color: rgb(var(--tinta)); } }
+    @media (prefers-reduced-motion: reduce) { html, #sala iframe, #pieza { transition: none; } .abierta #serie, .abierta #calendar { animation: none; } }
   </style>
 </head>
 <body>
   <main>
     <header>
       <span>Edgar M.I.</span>
-      <h1>Architectures</h1>
+      <h1><a href="information.html">Architectures</a></h1>
     </header>
 
     <div id="sala"><iframe tabindex="-1" aria-hidden="true"></iframe><a></a><p id="pieza"></p></div>
@@ -138,7 +154,7 @@
       <summary>Next pieces<svg viewBox="0 0 11 6" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5.5l5 5 5-5"/></svg></summary>
       <div id="calBody"></div>
     </details>
-    <a class="info" href="information.html">Information</a>
+    <button id="flecha" type="button" aria-label="Works and next pieces" aria-controls="serie calendar" aria-expanded="false"><svg viewBox="0 0 20 10.5" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5.5l9.5 9.5 9.5-9.5"/></svg></button>
   </footer>
 
 <script data-modulo="reloj.js">
@@ -424,6 +440,19 @@ const RELOJ = (function () {
   colgar();
   setInterval(colgar, 1000);
   setInterval(function () { if (raiz.classList.contains("con-ella")) vestir(); }, 50);
+
+  /* ── La flecha ── Al entrar se ve solo la obra. La flecha enseña la lista y lo que viene, y la obra les
+     hace sitio: va de un lugar al otro sin saltar. Donde no cabe todo, la página baja hasta el pie. */
+  const flecha = $("#flecha");
+  flecha.addEventListener("click", function () {
+    const antes = sala.getBoundingClientRect(), abierta = raiz.classList.toggle("abierta");
+    flecha.setAttribute("aria-expanded", abierta);
+    $("#calendar").open = false;
+    if (abierta) window.scrollTo(0, raiz.scrollHeight);
+    const ahora = sala.getBoundingClientRect();
+    if (sala.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      sala.animate([{ transform: "translate(" + (antes.left - ahora.left) + "px, " + (antes.top - ahora.top) + "px)" }, { transform: "none" }], { duration: 400, easing: "ease" });
+  });
 
   /* ── El calendario ── Las obras no muestran el futuro; aquí se anuncia cuándo, no qué. */
   const DIA = 86400;
